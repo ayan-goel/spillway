@@ -20,3 +20,14 @@ Each group of eight SIMD lanes evaluates one row. Alternating blocks feed separa
 ## Q6_K output kernel
 
 The Qwen3.5 vocabulary head uses 248,320 rows of 2,048 weights. Sixteen lanes process the signed groups of one row, combine the integer products and only then apply the FP16 weight scale and FP32 activation scale. Q8_K input packing is shared with the CPU to eliminate a second quantizer. The shader performs one final ordered FP32 accumulation per 256 weights.
+
+## 35B vocabulary measurement
+
+The optional `--metal-head` switch in `spillway-run` shares only the page-aligned region around the 417,177,600-byte output matrix with Metal. The expert cache stays in CPU memory. With both this switch and `--prefetch`, the standalone executable reproduced all 12 free-running code tokens on the M3 Pro.
+
+```sh
+build/check-head .local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf
+python3 -m bench.check_text code --metal-head --prefetch
+```
+
+The projection test compares every vocabulary score on six deterministic input vectors. All 1,489,920 scores agreed exactly. After one warmup, median projection latency was 10.30 ms on eight CPU tasks versus 7.90 ms on Metal with a completion fence. [Timing samples](results/metal-head.json) are pairs in milliseconds, CPU first on every pass. Both paths include activation packing. These are isolated matrix timings. They do not measure full decoding or a speedup over llama.cpp.

@@ -10,7 +10,7 @@ The native CPU path accepts text token IDs for the pinned Q4_K_M checkpoint on A
 4. After the residual and post-attention normalization, compute router logits and select the exact top eight. Fetch missing gate, up and down projections concurrently into LRU slots. Run the eight experts in parallel, combine in router order and add the sigmoid-gated shared expert.
 5. Project the final normalized hidden vector through the Q6_K vocabulary matrix. The command reports the top choice, the ordered routes, miss count and elapsed model-step nanoseconds.
 
-The original file is mapped read-only. Routed projections use [positional reads](routing.md#positional-reads) from a separate descriptor. Other tensors remain file backed. The explicit cache cap does not include model state, framework memory or OS file cache. The implementation uses Accelerate for the top-eight probability sum and ARM SIMD for quantized arithmetic. The 35B path currently uses no Metal kernels.
+The original file is mapped read-only. Routed projections use [positional reads](routing.md#positional-reads) from a separate descriptor. Other tensors remain file backed. The explicit cache cap does not include model state, framework memory or OS file cache. The implementation uses Accelerate for the top-eight probability sum and ARM SIMD for quantized arithmetic. The default 35B path uses no Metal kernels. The standalone text command can offload the final projection with [--metal-head](metal.md#35b-vocabulary-measurement).
 
 ## Check an input path
 

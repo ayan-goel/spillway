@@ -1,11 +1,14 @@
 #pragma once
 #include "expert_cache.hpp"
+#include <functional>
 
 namespace spillway {
 
 class Qwen35 {
 public:
-    explicit Qwen35(const std::filesystem::path& path, unsigned slots, bool prefetch = false);
+    using Head = std::function<Vec(std::span<const float>)>;
+    explicit Qwen35(const std::filesystem::path& path, unsigned slots, bool prefetch = false,
+                    Head head = {});
     Vec step(unsigned id, bool forecast = false);
     const auto& forecasts() const { return forecasts_; }
     void reset();
@@ -30,6 +33,7 @@ private:
     std::array<Attention, 10> attention_;
     std::array<Choices, 40> routes_{}, forecasts_{};
     unsigned position_ = 0;
+    Head output_;
     bool prefetch_;
     bool failed_ = false;
     static constexpr float eps = 1e-6f;

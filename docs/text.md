@@ -19,3 +19,5 @@ Place flags before the final prompt. Use `--raw` for an unformatted continuation
 `python3 -m bench.check_text code` runs the executable under the resource guards, feeding it the original code prompt text and asking for 12 greedy predictions. It checks each against the continuation from the saved reference trace. Only the prompt is supplied to the engine, so it must feed back its own choices.
 
 Run `python3 -m bench.check_text chat` for a guarded smoke test of the default chat formatter and plain-text decoding. The test asks for the capital of France and checks for “Paris”. These checks use only public test prompts because the benchmark harness records its command arguments.
+
+Use `--metal-head` to run the final vocabulary projection on the GPU. It works with `--prefetch`. Both flags are experimental and off by default.

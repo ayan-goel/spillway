@@ -1,6 +1,7 @@
 #pragma once
 #include "math.hpp"
 #include <memory>
+#include <functional>
 
 namespace spillway {
 
@@ -17,5 +18,8 @@ private:
     struct Impl;
     std::unique_ptr<Impl> impl_;
 };
+
+// The returned function borrows the output tensor's page-backed mapping.
+std::function<Vec(std::span<const float>)> make_metal_head(Bytes matrix);
 
 } // namespace spillway

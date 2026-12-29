@@ -171,3 +171,7 @@ The default chat formatter produced “The capital of France is **Paris**.” an
 ## 2026-12-28 · Metal Q6_K primitive
 
 Added the packed Q6_K matrix kernel for the vocabulary head. Its 37-row fixtures and zero input matched the native CPU exactly. All six native test groups passed, and the CPU K-type checker still matched its 1,536 reference products after sharing activation packing.
+
+## 2026-12-28 · 35B CPU/Metal generation
+
+All 1,489,920 output scores matched CPU across six full-width projections. The warmed median projection took 7.90 ms on Metal versus 10.30 ms on CPU. The combined Metal-head and prefetch path passed the free-running code test. All six CTest groups and 45 Python tests passed.

@@ -1,0 +1,125 @@
+{
+  "head_timings": [
+    [
+      17.1246,
+      6.35463
+    ],
+    [
+      10.2981,
+      7.07608
+    ],
+    [
+      10.5184,
+      7.90354
+    ],
+    [
+      10.009,
+      8.26208
+    ],
+    [
+      9.95617,
+      8.96592
+    ]
+  ],
+  "head_host": [
+    {
+      "args": [
+        "build/check-head",
+        ".local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf"
+      ],
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.1,
+      "swap": 248.5,
+      "background_cpu_pct": 236.0
+    },
+    {
+      "seconds": 0.6706000410013075,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.1,
+      "swap": 248.5,
+      "background_cpu_pct": 160.7
+    }
+  ],
+  "code_output": [
+    271,
+    1206,
+    10562,
+    1330,
+    10300,
+    11140,
+    11,
+    567,
+    628,
+    958,
+    264,
+    1330
+  ],
+  "code_host": [
+    {
+      "args": [
+        "build/spillway-run",
+        ".local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf",
+        "--metal-head",
+        "--prefetch",
+        "--raw",
+        "--ids",
+        "--tokens",
+        "12",
+        "Write a Python function that merges two sorted lists. Explain the running time."
+      ],
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.086,
+      "swap": 248.5,
+      "background_cpu_pct": 234.7
+    },
+    {
+      "seconds": 2.0635632499979693,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.086,
+      "swap": 248.5,
+      "background_cpu_pct": 177.9
+    },
+    {
+      "seconds": 4.14176949999819,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.086,
+      "swap": 248.5,
+      "background_cpu_pct": 206.6
+    },
+    {
+      "seconds": 6.212999332998152,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.086,
+      "swap": 248.5,
+      "background_cpu_pct": 185.4
+    },
+    {
+      "seconds": 6.6536450419989706,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.086,
+      "swap": 248.5,
+      "background_cpu_pct": 167.1
+    }
+  ]
+}

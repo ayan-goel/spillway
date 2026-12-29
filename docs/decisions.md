@@ -107,3 +107,7 @@ Deduct four payload slots from the fixed total before constructing the resident 
 ## 2026-12-28 · Tokenize without a runtime llama.cpp dependency
 
 Use the checkpoint's byte-pair merge ranks and a Foundation Unicode regex. Keep the short-prompt interface separate from token replay. This avoids loading the full vocabulary index during kernel measurements and keeps the runtime independent of the reference program.
+
+## 2026-12-28 · Use one large GPU projection on 35B
+
+The earlier dense trial paid for 197 synchronization points per step. Offloading only the vocabulary matrix requires one submission, has no dependencies on routed slots and limits the GPU mapping to about 398 MiB. Keep it opt-in until end-to-end measurements justify a default change.

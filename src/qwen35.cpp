@@ -5,8 +5,8 @@
 
 namespace spillway {
 
-Qwen35::Qwen35(const std::filesystem::path& path, unsigned slots, bool prefetch)
-    : model_(path), cache_(path, slots, prefetch), prefetch_(prefetch) {
+Qwen35::Qwen35(const std::filesystem::path& path, unsigned slots, bool prefetch, Head head)
+    : model_(path), cache_(path, slots, prefetch), output_(std::move(head)), prefetch_(prefetch) {
     // These dimensions define both recurrent state and expert slot layout.
     // Reject unsupported variants before any layer can consume a tensor.
     for (auto [name, value] : std::initializer_list<std::pair<std::string, unsigned>>{
@@ -89,14 +89,20 @@ Vec Qwen35::step(unsigned id, bool forecast) {
         for (unsigned j = 0; j < x.size(); ++j) x[j] += ffn[j];
     }
     rms_norm(x, weights("output_norm.weight", 2048), eps);
-    const auto head = model_.data("output.weight");
-    // Output rows are independent. Split the 417 MB head without changing
-    // the reduction order of a single logit or copying the vocabulary matrix.
-    Vec result(248320);
-    parallel_eight(8, [&](unsigned i) {
-        auto logits = matvec_k(14, head.subspan(i*(head.size()/8), head.size()/8), x);
-        std::copy(logits.begin(), logits.end(), result.begin()+i*logits.size());
-    });
+    Vec result;
+    if (output_) {
+        result = output_(x);
+        if (result.size() != 248320) throw std::runtime_error("Vocabulary size mismatch");
+    } else {
+        const auto head = model_.data("output.weight");
+        // Output rows are independent. Split the 417 MB head without changing
+        // the reduction order of a single logit or copying the vocabulary matrix.
+        result.resize(248320);
+        parallel_eight(8, [&](unsigned i) {
+            auto logits = matvec_k(14, head.subspan(i*(head.size()/8), head.size()/8), x);
+            std::copy(logits.begin(), logits.end(), result.begin()+i*logits.size());
+        });
+    }
     ++position_;
     failed_ = false;
     return result;

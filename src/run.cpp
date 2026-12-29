@@ -1,5 +1,6 @@
 #include "qwen35.hpp"
 #include "tokenizer.hpp"
+#include "metal.hpp"
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -10,7 +11,7 @@ using namespace spillway;
 
 struct Options {
     unsigned tokens = 32, slots = 384;
-    bool raw = false, ids = false, prefetch = false;
+    bool raw = false, ids = false, prefetch = false, metal = false;
 };
 
 Options parse(int argc, char** argv) {
@@ -19,6 +20,7 @@ Options parse(int argc, char** argv) {
         std::string_view name(argv[i]);
         if (name == "--raw") options.raw = true;
         else if (name == "--ids") options.ids = true;
+        else if (name == "--metal-head") options.metal = true;
         else if (name == "--prefetch") options.prefetch = true;
         else if ((name == "--slots" || name == "--tokens") && i+1 < argc-1) {
             std::string_view arg(argv[++i]);
@@ -65,7 +67,7 @@ unsigned choose(const Vec& logits) {
 int main(int argc, char** argv) try {
     if (argc < 3) {
         std::cerr << "Usage: spillway-run MODEL [--tokens N] [--slots N] [--raw] "
-                     "[--prefetch] [--ids] PROMPT\n";
+                     "[--prefetch] [--metal-head] [--ids] PROMPT\n";
         return 2;
     }
     const auto options = parse(argc, argv);
@@ -74,7 +76,10 @@ int main(int argc, char** argv) try {
     auto input = prompt(tokenizer, argv[argc-1], options.raw);
     if (input.empty() || input.size() + options.tokens - 1 > 128)
         throw std::invalid_argument("Prompt and generation exceed 128 model steps");
-    Qwen35 model(argv[1], options.slots, options.prefetch);
+    // Keep file alive until the borrowed GPU buffer has been released.
+    Qwen35::Head head;
+    if (options.metal) head = make_metal_head(file.data("output.weight"));
+    Qwen35 model(argv[1], options.slots, options.prefetch, std::move(head));
     Vec logits;
     for (auto id : input) logits = model.step(id);
     if (options.ids) std::cout << '[';

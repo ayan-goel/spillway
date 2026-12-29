@@ -10,7 +10,9 @@ from .reference import capture, MODELS
 from .routes import PROMPTS
 
 
-def check(label):
+def check(label, *flags):
+    if not set(flags) <= {"--metal-head", "--prefetch"}:
+        raise ValueError("Unknown decoder option")
     host = Host.read()
     if reason := host.blocker():
         raise SystemExit(reason)
@@ -18,7 +20,7 @@ def check(label):
     root.mkdir(parents=True)
     print(root, flush=True)
     if label == "chat":
-        args = ["build/spillway-run", ".local/models/"+MODELS["qwen"][0], "--tokens", "12",
+        args = ["build/spillway-run", ".local/models/"+MODELS["qwen"][0], *flags, "--tokens", "12",
                 "What is the capital of France?"]
         text = capture(args, root, host, plain_text=True)
         if "Paris" not in text:
@@ -27,7 +29,7 @@ def check(label):
         return
     rows = json.loads(Path(f"docs/results/routes/{label}.json").read_text())
     expected = [r["token"] for r in rows if not r["prompt"]][:12]
-    args = ["build/spillway-run", ".local/models/"+MODELS["qwen"][0], "--raw", "--ids",
+    args = ["build/spillway-run", ".local/models/"+MODELS["qwen"][0], *flags, "--raw", "--ids",
             "--tokens", str(len(expected)), PROMPTS[label]]
     actual = capture(args, root, host)
     if expected != actual:
@@ -36,4 +38,4 @@ def check(label):
 
 
 if __name__ == "__main__":
-    check(sys.argv[1])
+    check(*sys.argv[1:])

@@ -111,4 +111,19 @@ MetalMatrix::~MetalMatrix() = default;
 Vec MetalMatrix::multiply(Bytes matrix, std::span<const float> input) {
     @autoreleasepool { return impl_->run(matrix, input); }
 }
+std::function<Vec(std::span<const float>)> make_metal_head(Bytes matrix) {
+    if (matrix.size() != 248320 * 8 * 210)
+        throw std::invalid_argument("Unexpected Q6_K vocabulary size");
+    // Metal registration starts on a page boundary. Bind just the output
+    // pages and leave the 18.125 GiB of routed experts outside this buffer.
+    const auto page = static_cast<std::uintptr_t>(getpagesize());
+    const auto prefix = reinterpret_cast<std::uintptr_t>(matrix.data()) % page;
+    Bytes region(matrix.data() - prefix, matrix.size() + prefix);
+    auto gpu = std::make_shared<MetalMatrix>(region, MetalFormat::q6_k);
+    return [gpu, matrix](std::span<const float> input) {
+        if (input.size() != 2048) throw std::invalid_argument("Invalid vocabulary input");
+        return gpu->multiply(matrix, input);
+    };
+}
+
 } // namespace spillway
