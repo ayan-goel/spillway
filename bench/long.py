@@ -54,27 +54,40 @@ def difference(native, reference):
     return None
 
 
-def metrics(native, reference, prompts):
-    # Exclude the first token of each turn from decode. Weight by actual
-    # token counts and include all waits, not just the fastest iterations.
+def turn_rates(sample, prompts, limit):
+    steps = elapsed = position = pending = 0
+    per_turn = []
+    for row, prompt in zip(sample["turns"], prompts, strict=True):
+        output = row["output"]
+        if not prompt or row["input"] != prompt or not 2 <= len(output) <= limit:
+            raise ValueError("Invalid prompt or reply length")
+        if any(type(t) is not int or not 0 <= t < 248320 or t in (248046, 248044) for t in output):
+            raise ValueError("Invalid visible token")
+        # A capped reply leaves its final ID and the delimiter unconsumed.
+        # With early EOS only the delimiter remains for the following turn.
+        capped = len(output) == limit
+        position += pending + len(prompt) + len(output) - int(capped)
+        pending = 2 if capped else 1
+        if position > 2048 or row["position"] != position:
+            raise ValueError("Conversation state does not match the token sequence")
+        if any(type(row[k]) is not int or row[k] <= 0 for k in ("ttft_ns", "decode_ns")):
+            raise ValueError("Invalid timing")
+        steps += len(output)-1
+        elapsed += row["decode_ns"]
+        per_turn.append((len(output)-1)*1e9 / row["decode_ns"])
+    if not steps:
+        raise ValueError("Empty trial")
+    # Sum durations so short replies never receive disproportionate weight.
+    return {"steps": steps, "tokens_per_sec": steps*1e9/elapsed, "per_turn": per_turn}
+
+
+def metrics(native, reference, prompts, limit):
     mismatch = difference(native, reference)
     if mismatch:
         raise ValueError("Generation differs at turn %d, token %d: %s vs %s" % mismatch)
-    steps = 0
-    durations = [0, 0]
-    for a, b, prompt in zip(native["turns"], reference["turns"], prompts, strict=True):
-        if a["input"] != prompt or b["input"] != prompt:
-            raise ValueError("Different prompt IDs")
-        if len(a["output"]) < 2:
-            raise ValueError("No measurable decode interval")
-        steps += len(a["output"]) - 1
-        for i, row in enumerate((a, b)):
-            if row["ttft_ns"] <= 0 or row["decode_ns"] <= 0:
-                raise ValueError("Invalid timing")
-            durations[i] += row["decode_ns"]
-    if steps == 0:
-        raise ValueError("Empty trial")
-    return {"steps": steps, "rates": [steps*1e9/t for t in durations], "ratio": durations[1]/durations[0]}
+    a, b = [turn_rates(sample, prompts, limit) for sample in (native, reference)]
+    rates = [a["tokens_per_sec"], b["tokens_per_sec"]]
+    return {"steps": a["steps"], "rates": rates, "ratio": rates[0]/rates[1]}
 
 
 def inputs(label):
@@ -108,7 +121,7 @@ def compare(label, layers, limit, first, ready=Host.read):
         if name == "reference":
             size = placement((stage/"stderr.log").read_text(), layers)
             print("Metal weight buffer MiB", size, flush=True)
-    result = metrics(captures["native"], captures["reference"], prompts)
+    result = metrics(captures["native"], captures["reference"], prompts, limit)
     print(result, flush=True)
     return result
 

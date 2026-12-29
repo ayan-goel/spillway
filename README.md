@@ -21,7 +21,7 @@ model=.local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf
 build/spillway-run "$model" --prefetch --metal-head --tokens 12 "What is the capital of France?"
 ```
 
-The default is a single turn with greedy decoding, 384 expert slots (696 MiB of payload) and up to 32 generated tokens per reply. Use `--interactive` in place of the prompt to keep a conversation across lines. The new 35B limit is **2,048 model steps** across all turns. The published speed results use short sequences. The standalone executable does not monitor system pressure. Use AC power with memory headroom.
+The default is a single turn with greedy decoding, 384 expert slots (696 MiB of payload) and up to 32 generated tokens per reply. Use `--interactive` in place of the prompt to keep a conversation across lines. The new 35B limit is **2,048 model steps** across all turns. The longest measured conversation used 340 steps. The standalone executable does not monitor system pressure. Use AC power with memory headroom.
 
 | Option | Effect |
 | --- | --- |
@@ -43,13 +43,14 @@ The CPU handles the hybrid recurrent and attention layers and the routed experts
 
 | Experiment | Observed result |
 | --- | --- |
+| [35B two-turn generation](docs/long.md#first-two-turn-generation) | Spillway generated 128 tokens per reply at 6.34 tokens/s across both turns. No paired reference completed. |
 | [35B hybrid vs eight-thread llama.cpp CPU](docs/moe.md#first-combined-results) | 1.51× synthetic, 2.16× prose, 1.56× math and 1.88× code. 384 total expert slots. |
 | [35B demand reads vs six-thread llama.cpp CPU](docs/moe.md#matched-short-replays) | 5.94–6.50 vs 3.85–4.60 tokens/s on synthetic inputs. Single short code, prose and math pairs measured 2.16×, 1.96× and 1.96×, all with Spillway first. |
 | [35B prefetch vs demand](docs/routing.md#first-completed-prefetch-pairs) | +10.4% on code and +11.6% on prose with 384 slots. One pair each, with different background loads. |
 | [35B output matrix only](docs/metal.md#35b-vocabulary-measurement) | 7.90 ms on Metal vs 10.30 ms on CPU, median of five warmed samples. |
 | [Dense 1.7B control](docs/benchmarks.md#first-dense-comparison) | Spillway CPU 23.04, synchronous Metal 20.02, llama.cpp Metal 66.61 tokens/s. The dense Metal path loses. |
 
-The 35B replay tests used fixed token IDs. The [standalone generation check](docs/text.md) supplies only the original prompt. Longer conversations and the fastest llama.cpp placement remain open. [Benchmark protocol](docs/benchmarks.md) · [Roadmap](SPEC.md) · [Prior work and Qnow](docs/prior-art.md)
+The 35B replay tests used fixed token IDs. The [standalone generation check](docs/text.md) supplies only the original prompt. Repeated conversations and the fastest llama.cpp placement remain open. [Benchmark protocol](docs/benchmarks.md) · [Roadmap](SPEC.md) · [Prior work and Qnow](docs/prior-art.md)
 
 ## Inspect and verify
 

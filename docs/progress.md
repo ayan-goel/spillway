@@ -239,3 +239,7 @@ Added a runner that preserves the original launch schedule across windows. The i
 ## 2026-12-29 · Partial Metal replication drivers
 
 The second synthetic attempt completed 64 native steps at 6.46 tokens/s, matching all saved predictions. The CPU reference hit warning pressure at 2.07 seconds during loading. Cleanup confirmed exit after escalation, with no swap growth. The pair was excluded. Built four- and twelve-layer llama.cpp drivers for the same short inputs, with separate evidence and configuration checks. No GPU throughput is inferred from a successful build.
+
+## 2026-12-29 · First live two-turn result
+
+Spillway generated 256 visible tokens across two turns. The follow-up retained the three-worker setting. The combined decode rate was 6.34 tokens/s. The scorer now checks positions after both capped and early-ending replies. The CPU reference exited under the background-load guard at 2.11 seconds and was reaped in under 5 ms. No reference speed was recorded.

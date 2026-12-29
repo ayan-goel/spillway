@@ -22,6 +22,19 @@ The arguments are conversation label (`queue`, `orchard`, `library`), reference 
 - Spillway uses the Metal vocabulary head, top-four prefetch and 384 total slots. The eight-thread b13791 reference disables repacking and leaves the 18.125 GiB routed matrices CPU-mapped. With Metal enabled, the last four or twelve repeating layers may offload their dense work. The captured log must confirm the requested offloaded count and a nonzero Metal weight buffer. This is a partial offload test. It is not a fully resident GPU benchmark.
 - If trajectories diverge, record the first disagreement and do not report a matched generation speedup. A fixed-ID replay can still diagnose which stage is expensive. A pressure stop is an incomplete trial, not a throughput value.
 
+## First two-turn generation
+
+On December 29, 2026 the native driver built from `f614b69` ran `queue` with 384 slots, predictive reads and the Metal head. Both answers hit the 128-token cap. The follow-up referred to the three-worker image service from the first turn. The cap cut off both responses, so this tests continuity and speed only. [Token IDs, timings and host readings](results/queue-native-128.json)
+
+| Turn | Input IDs | Output IDs | Context position | First token (s) | Decode (s) | Tokens/s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Initial design | 41 | 128 | 168 | 6.21 | 19.86 | 6.40 |
+| Follow-up | 43 | 128 | 340 | 6.77 | 20.20 | 6.29 |
+
+The 254 post-first tokens took 40.06 seconds, or **6.34 tokens/s**. The process took 56.39 seconds including both prompts, 0.06 seconds of setup and a 3.16-second warmup. Peak RSS was 2.28 GiB. Pressure stayed normal and system swap stayed at 863.75 MiB. This single run covers 340 of the 2,048 available positions.
+
+The CPU-only llama.cpp driver stopped on background load during Metal library initialization before loading the model. Even a CPU placement can trigger backend initialization. The native sample is retained separately and carries no paired speedup or reference parity claim.
+
 ## Bottleneck measurement
 
 Build `spillway-moe` in `build/context`, then run `python3 -m bench.profile code hybrid` with the same pinned inputs on AC. The diagnostic driver records nanoseconds for attention, early prediction, routing, exposed read waits, routed expert math, shared expert math, normalization and residuals, and the vocabulary projection. The CPU mode runs without prefetch or GPU projection.

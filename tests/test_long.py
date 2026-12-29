@@ -4,12 +4,12 @@ from bench.long import metrics, placement
 
 class LongTests(TestCase):
     def sample(self, generated):
-        return {"turns": [{"input": [1, 2], "output": generated, "ttft_ns": 100, "decode_ns": 200},
-                          {"input": [5], "output": [8, 9], "ttft_ns": 200, "decode_ns": 100}]}
+        return {"turns": [{"input": [1, 2], "output": generated, "position": 4, "ttft_ns": 100, "decode_ns": 200},
+                          {"input": [5], "output": [8, 9], "position": 9, "ttft_ns": 200, "decode_ns": 100}]}
 
     def test_excludes_first_tokens_from_decode(self):
         record = self.sample([3, 4, 5])
-        result = metrics(record, record, [[1, 2], [5]])
+        result = metrics(record, record, [[1, 2], [5]], 3)
         self.assertEqual(result["steps"], 3)
         self.assertEqual(result["rates"], [1e7, 1e7])
 
@@ -17,9 +17,9 @@ class LongTests(TestCase):
         data = self.sample([3, 4, 5])
         for bad in (self.sample([3, 4, 7]), self.sample([3, 4]), {"turns": []}):
             with self.assertRaises(ValueError):
-                metrics(data, bad, [[1, 2], [5]])
+                metrics(data, bad, [[1, 2], [5]], 3)
         with self.assertRaises(ValueError):
-            metrics(data, data, [[1, 2], [6]])
+            metrics(data, data, [[1, 2], [6]], 3)
 
     def test_metal_claim_needs_real_offload(self):
         self.assertEqual(placement("offloaded 4/41 layers to GPU\n MTL0_Mapped model buffer size = 182.23 MiB\nCPU_Mapped model buffer size = 20803.41 MiB", 4), 182.23)
@@ -37,3 +37,27 @@ class LongTests(TestCase):
         self.assertEqual(difference(a, b), (2, 2, 9, 11))
         b["turns"][1]["output"] = [8]
         self.assertEqual(difference(a, b), (2, 2, 9, None))
+
+    def test_standalone_rates_weight_steps_and_check_context(self):
+        from bench.long import turn_rates
+        sample = self.sample([3, 4, 5])
+        # The capped answer leaves two pending IDs. An early stop in
+        # turn two includes one final, non-visible model step.
+        sample["turns"][1]["decode_ns"] = 50
+        measured = turn_rates(sample, [[1, 2], [5]], 3)
+        self.assertEqual(measured["steps"], 3)
+        self.assertEqual(measured["tokens_per_sec"], 12e6)
+        self.assertEqual(measured["per_turn"], [1e7, 2e7])
+        for change in (dict(position=8), dict(decode_ns=0), dict(output=[7, 8, 9, 10]),
+                       dict(input=[7]), dict(output=[248046, 8])):
+            bad = dict(turns=[sample["turns"][0], dict(sample["turns"][1], **change)])
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                turn_rates(bad, [[1, 2], [5]], 3)
+
+    def test_published_native_trial_recomputes(self):
+        from bench.long import turn_rates
+        import json
+        from pathlib import Path
+        data = json.loads(Path("docs/results/queue-native-128.json").read_text())
+        prompts = [list(map(int, ids.split(","))) for ids in data["host"][0]["args"][4:]]
+        self.assertEqual(turn_rates(data["sample"], prompts, data["limit"]), data["metrics"])
