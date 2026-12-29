@@ -1,0 +1,76 @@
+{
+  "host": [
+    {
+      "args": [
+        "build/spillway-run",
+        ".local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf",
+        "--raw",
+        "--ids",
+        "--tokens",
+        "12",
+        "Write a Python function that merges two sorted lists. Explain the running time."
+      ],
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.229,
+      "swap": 248.5,
+      "background_cpu_pct": 144.4
+    },
+    {
+      "seconds": 2.081474167000124,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.229,
+      "swap": 248.5,
+      "background_cpu_pct": 134.1
+    },
+    {
+      "seconds": 4.150970000002417,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.229,
+      "swap": 248.5,
+      "background_cpu_pct": 139.8
+    },
+    {
+      "seconds": 6.2283124170025985,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.229,
+      "swap": 248.5,
+      "background_cpu_pct": 136.9
+    },
+    {
+      "seconds": 7.699486625002464,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.229,
+      "swap": 248.5,
+      "background_cpu_pct": 121.6
+    }
+  ],
+  "generated": [
+    271,
+    1206,
+    10562,
+    1330,
+    10300,
+    11140,
+    11,
+    567,
+    628,
+    958,
+    264,
+    1330
+  ]
+}

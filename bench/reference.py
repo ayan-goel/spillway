@@ -57,10 +57,10 @@ def summarize(rows, *, decode_only=False):
     return scores
 
 
-def capture(args, directory, initial, timeout=900, *, swap_baseline=None):
+def capture(args, directory, initial, timeout=900, *, swap_baseline=None, plain_text=False):
     if swap_baseline is None:
         swap_baseline = initial.swap
-    raw = directory / "samples.json"
+    raw = directory / ("output.txt" if plain_text else "samples.json")
     start = time.monotonic()
     with (raw.open("x") as out, (directory / "stderr.log").open("x") as err,
           (directory / "host.jsonl").open("x") as log):
@@ -97,7 +97,7 @@ def capture(args, directory, initial, timeout=900, *, swap_baseline=None):
             raise
         if child.returncode:
             raise subprocess.CalledProcessError(child.returncode, args)
-    return json.loads(raw.read_text())
+    return raw.read_text() if plain_text else json.loads(raw.read_text())
 
 
 def measure(args, directory, initial, timeout=900, *, decode_only=False):

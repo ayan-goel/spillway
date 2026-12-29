@@ -155,3 +155,11 @@ Connected the four-slot staging queue to the live decoder under `--prefetch`. De
 ## 2026-12-28 · Text tokenization
 
 The checkpoint-driven Qwen3.5 tokenizer matched all 54 recorded prompt IDs and passed six byte round-trip cases. The token-ID and timing executables remain independent of the optional text vocabulary index.
+
+## 2026-12-28 · Pressure stop on prefetch
+
+The original 768-slot attempt and the first 384-slot attempt both stopped on a memory warning during prefetch. The harness confirmed exit in 47 ms and 23 ms respectively. Neither pair was scored. Subsequent runs require two stable preflight readings while the Mac is doing background media analysis.
+
+## 2026-12-28 · First free-running 35B text continuation
+
+The standalone text command encoded the original code prompt and generated 12 token IDs with no reference IDs fed back. All 12 matched the [saved continuation](results/text-code.json). Verified that the executable links only system libraries. A separate 384-slot prefetch trial stopped due to sustained background CPU load. Shutdown was confirmed in 39 ms. No partial timing was scored.

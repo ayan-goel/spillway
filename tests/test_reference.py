@@ -68,6 +68,15 @@ class ReferenceTests(unittest.TestCase):
             self.assertEqual(scores, summarize(rows))
             self.assertEqual(json.loads((Path(temp) / "samples.json").read_text()), rows)
 
+    def test_plain_text_capture_keeps_output_out_of_timing_json(self):
+        from bench.reference import capture
+        host = Host(True, 1, False, False, 50, 0)
+        with tempfile.TemporaryDirectory() as temp, patch.object(Host, "read", return_value=host):
+            args = [sys.executable, "-c", "print('Paris')"]
+            output = capture(args, Path(temp), host, plain_text=True)
+            self.assertEqual(output, "Paris\n")
+            self.assertFalse((Path(temp) / "samples.json").exists())
+
     def test_pressure_terminates_only_the_owned_child(self):
         host = Host(True, 1, False, False, 50, 0)
         with tempfile.TemporaryDirectory() as temp, patch.object(Host, "read", return_value=replace(host, pressure=2)):

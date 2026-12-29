@@ -8,6 +8,14 @@ Can an 18 GiB MacBook Pro generate text faster than llama.cpp from a 22 GB model
 
 The [standalone CPU decoder](docs/cpu.md) and [Metal projection path](docs/metal.md) generate Qwen3-1.7B token IDs. Both matched all 77 logit rows and 48 generated tokens in six short tests against llama.cpp. The [35B CPU decoder](docs/moe.md) streams exact experts and matched all 64 next-token predictions and 2,560 ordered expert groups on a synthetic replay.
 
+## Run the 35B model
+
+After building, use the [pinned Q4_K_M checkpoint](docs/benchmarks.md#pinned-inputs) on Apple silicon. The [text interface](docs/text.md) accepts one user turn, or a raw prompt with `--raw`. The default is 384 expert slots (696 MiB of payload) and up to 32 generated tokens, with 128 model steps total. The standalone executable does not monitor system pressure. Run on AC with memory headroom.
+
+```sh
+build/spillway-run .local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf --tokens 12 "What is the capital of France?"
+```
+
 ## Inspect a model
 
 Build the standalone reader with CMake 3.20 or newer and a C++20 compiler. The test fixtures need Python. The reader itself has no llama.cpp dependency.
