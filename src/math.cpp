@@ -12,12 +12,6 @@
 namespace spillway {
 namespace {
 
-struct Block {
-    _Float16 scale;
-    std::int8_t values[32];
-};
-static_assert(sizeof(Block) == 34);
-
 Block load(const std::byte* src) {
     Block b;
     std::memcpy(&b, src, sizeof(b));
@@ -72,16 +66,22 @@ Vec decode_q8(Bytes blocks) {
     return result;
 }
 
-Vec matvec_q8(Bytes matrix, std::span<const float> input) {
+std::vector<Block> pack_q8(std::span<const float> input) {
     if (input.empty() || input.size() % 32) throw std::invalid_argument("Invalid input width");
     const auto blocks = input.size() / 32;
-    const auto stride = blocks * sizeof(Block);
-    if (matrix.empty() || matrix.size() % stride) throw std::invalid_argument("Incomplete Q8_0 row");
 
     // Quantize once per input. Every output row reuses these blocks, so the
     // inner loop needs no full-size floating-point copy of the weight matrix.
     std::vector<Block> x(blocks);
     for (std::size_t k = 0; k < blocks; ++k) x[k] = quantize(input.data() + k * 32);
+    return x;
+}
+
+Vec matvec_q8(Bytes matrix, std::span<const float> input) {
+    const auto x = pack_q8(input);
+    const auto blocks = x.size();
+    const auto stride = blocks * sizeof(Block);
+    if (matrix.empty() || matrix.size() % stride) throw std::invalid_argument("Incomplete Q8_0 row");
     Vec out(matrix.size() / stride);
     for (std::size_t i = 0; i < out.size(); ++i) {
         const auto* row = matrix.data() + i * stride;

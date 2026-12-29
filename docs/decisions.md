@@ -59,3 +59,7 @@ Use Q8_0 activation blocks and integer dot products alongside Q8_0 weights. This
 ## 2026-12-28 · Separate tokenization from CPU inference
 
 Keep the initial engine interface at token IDs so tokenizer differences cannot mask numerical regressions. Use the pinned library only in an independent test program. Compare both fixed-path logits and free-running IDs. Keep a plain C++ fallback for CPU dot products, with ARM SIMD on the M3 Pro for the same reduction order as the reference.
+
+## 2026-12-28 · Match Q8 arithmetic before reducing dispatch overhead
+
+Use eight Metal lanes per output row to mirror the two groups of four ARM accumulators. Share packed activations and page-aligned weights through unified memory. Compile the embedded kernel with safe math at runtime. The first version waits after each projection to make staging ownership unambiguous. It exposes the cost of per-matrix synchronization before any batching work.

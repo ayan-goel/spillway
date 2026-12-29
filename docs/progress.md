@@ -75,3 +75,7 @@ The C++ decoder produced the first continuation for “The capital of France is�
 ## 2026-12-28 · Held-out CPU regression check
 
 Three additional prompts unseen during CPU tuning matched b13791 on all 42 full logit rows and 24 generated IDs. The six-prompt set is now a fixed regression test. It is no longer held out for Metal tuning.
+
+## 2026-12-28 · First Metal kernel
+
+The Q8_0 matrix-vector kernel compiled and ran on the M3 Pro. The Metal test matched the CPU exactly on 37-row matrices of widths 64, 2,048 and 6,144, including zero inputs and a nonzero buffer offset. It rejected an invalid row stride. The other two CTest groups passed.
