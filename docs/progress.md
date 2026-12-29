@@ -191,3 +191,7 @@ The combined Metal vocabulary projection and predictive cache path completed fou
 ## 2026-12-29 · Replication plan
 
 Prepared a 16-pair counterbalanced test of the existing 35B hybrid build. The initial preflight found battery power and warning pressure. Three focused tests passed for launch order, paired statistics and host rejections. No launch thresholds were loosened.
+
+## 2026-12-29 · Multi-turn implementation
+
+Added interactive input, reset, turn-boundary accounting and a 2,048-step limit in the 35B engine. The C++ fixture verified overflow rejection without state changes, the final token at a length cap and an early stop. The real tokenizer passed whitespace and marker-boundary checks. The full-model long-context run is pending a safe power and memory window.

@@ -115,3 +115,7 @@ The earlier dense trial paid for 197 synchronization points per step. Offloading
 ## 2026-12-28 · Check a second CPU reference configuration
 
 The original reference used the M3 Pro's six performance cores as the thread-count heuristic. Since native work can dispatch eight tasks at a time, test an eight-thread reference as well. The operating system still decides where those threads execute. Keep this comparison separate from the isolated Metal latency test and the same-size prefetch comparisons.
+
+## 2026-12-29 · Retain multi-turn state across 2,048 positions
+
+The 35B model has ten full attention layers with two 256-element KV heads each. Half-precision K and V use 20 KiB per position, or 40 MiB at 2,048 positions. DeltaNet memory is constant in context length. Use a separate build for context work to leave the replication binaries unchanged. Keep the original prompt, all generated IDs and the turn boundary in sequence order. Reject a request that exceeds remaining capacity before consuming any input.

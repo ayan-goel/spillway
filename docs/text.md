@@ -8,7 +8,7 @@ Build `check-tokenizer` with CMake and run `python3 -m bench.check_tokenizer`. T
 
 ## Generate text locally
 
-The macOS executable `build/spillway-run` reads the 35B checkpoint, formats a single user turn with the checkpoint's non-thinking assistant prefix and streams greedy output. It does not use llama.cpp at runtime. The default limit is 32 generated tokens with 384 expert slots (696 MiB of payload), plus mapped model pages and working state. The total prompt and continuation must fit within 128 model steps.
+The macOS executable `build/spillway-run` reads the 35B checkpoint, formats user turns with the checkpoint's non-thinking assistant prefix and streams greedy output. It does not use llama.cpp at runtime. The default limit is 32 generated tokens with 384 expert slots (696 MiB of payload), plus mapped model pages and working state. The prompt and requested reply must fit within the remaining 2,048 model steps. The dense 1.7B control retains its 128-position cap.
 
 ```sh
 build/spillway-run .local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf --tokens 16 "What is the capital of France?"
@@ -21,3 +21,11 @@ Place flags before the final prompt. Use `--raw` for an unformatted continuation
 Run `python3 -m bench.check_text chat` for a guarded smoke test of the default chat formatter and plain-text decoding. The test asks for the capital of France and checks for “Paris”. These checks use only public test prompts because the benchmark harness records its command arguments.
 
 Use `--metal-head` to run the final vocabulary projection on the GPU. It works with `--prefetch`. Both flags are experimental and off by default.
+
+## Multi-turn mode
+
+```sh
+build/spillway-run .local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf --tokens 128 --prefetch --metal-head --interactive
+```
+
+Enter one message per line. The process retains recurrent state, key/value history and cached expert weights between lines. Use `/reset` to clear the conversation while keeping immutable weights hot. Use `/quit` or end input to exit. In `--ids` mode each reply is a JSON array. Raw completions are single-turn only. A reply stopped at the length cap contributes its final token to the next turn's history, then a turn delimiter. The engine refuses an oversized turn before modifying sequence state. It does not truncate older messages.

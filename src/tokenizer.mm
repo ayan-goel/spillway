@@ -105,6 +105,29 @@ std::string Tokenizer::decode(unsigned id) const {
     return bytes;
 }
 
+std::vector<unsigned> Tokenizer::turn(std::string_view text, bool follow_up) const {
+    if (text.empty()) throw std::invalid_argument("Empty prompt");
+    // Insert only template markers as special IDs. User-supplied marker
+    // strings remain ordinary byte-pair text inside the user turn.
+    std::vector<unsigned> ids;
+    auto append = [&](std::string_view part) {
+        auto tokens = encode(part);
+        ids.insert(ids.end(), tokens.begin(), tokens.end());
+    };
+    if (follow_up) append("\n");
+    ids.push_back(special("<|im_start|>"));
+    append("user\n" + std::string(text));
+    ids.push_back(special("<|im_end|>"));
+    append("\n");
+    ids.push_back(special("<|im_start|>"));
+    append("assistant\n");
+    ids.push_back(special("<think>"));
+    append("\n\n");
+    ids.push_back(special("</think>"));
+    append("\n\n");
+    return ids;
+}
+
 bool Tokenizer::stop(unsigned id) const {
     return id == special("<|im_end|>") || id == special("<|endoftext|>");
 }

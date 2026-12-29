@@ -21,7 +21,7 @@ model=.local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf
 build/spillway-run "$model" --prefetch --metal-head --tokens 12 "What is the capital of France?"
 ```
 
-The default is a single turn with greedy decoding, 384 expert slots (696 MiB of payload) and up to 32 generated tokens. The current limit is **128 model steps** including the prompt. The standalone executable does not monitor system pressure. Use AC power with memory headroom.
+The default is a single turn with greedy decoding, 384 expert slots (696 MiB of payload) and up to 32 generated tokens per reply. Use `--interactive` in place of the prompt to keep a conversation across lines. The new 35B limit is **2,048 model steps** across all turns. The published speed results use short sequences. The standalone executable does not monitor system pressure. Use AC power with memory headroom.
 
 | Option | Effect |
 | --- | --- |

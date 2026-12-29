@@ -11,6 +11,7 @@ class Tokenizer {
 public:
     explicit Tokenizer(const ModelFile& file);
     std::vector<unsigned> encode(std::string_view text) const;
+    std::vector<unsigned> turn(std::string_view text, bool follow_up) const;
     std::string decode(unsigned id) const;
     unsigned special(std::string_view symbol) const { return ids_.at(symbol); }
     bool stop(unsigned id) const;

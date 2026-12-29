@@ -1,9 +1,8 @@
 #include "qwen35.hpp"
+#include "conversation.hpp"
 #include "tokenizer.hpp"
 #include "metal.hpp"
-#include <algorithm>
 #include <charconv>
-#include <cmath>
 #include <iostream>
 
 namespace {
@@ -34,71 +33,63 @@ Options parse(int argc, char** argv) {
     return options;
 }
 
-std::vector<unsigned> prompt(const Tokenizer& tokenizer, std::string_view text, bool raw) {
-    if (text.empty()) throw std::invalid_argument("Empty prompt");
-    if (raw) return tokenizer.encode(text);
-    // Insert only template markers as special IDs. User-supplied marker
-    // strings remain ordinary byte-pair text inside the user turn.
-    std::vector<unsigned> ids;
-    auto append = [&](std::string_view part) {
-        auto tokens = tokenizer.encode(part);
-        ids.insert(ids.end(), tokens.begin(), tokens.end());
-    };
-    ids.push_back(tokenizer.special("<|im_start|>"));
-    append("user\n" + std::string(text));
-    ids.push_back(tokenizer.special("<|im_end|>"));
-    append("\n");
-    ids.push_back(tokenizer.special("<|im_start|>"));
-    append("assistant\n");
-    ids.push_back(tokenizer.special("<think>"));
-    append("\n\n");
-    ids.push_back(tokenizer.special("</think>"));
-    append("\n\n");
-    return ids;
-}
-
-unsigned choose(const Vec& logits) {
-    if (!std::all_of(logits.begin(), logits.end(), [](float x) { return std::isfinite(x); }))
-        throw std::runtime_error("Nonfinite model output");
-    return std::max_element(logits.begin(), logits.end()) - logits.begin();
+void reply(Qwen35& model, const Tokenizer& vocab, Conversation& chat,
+           const Options& options, std::string_view text) {
+    const auto input = options.raw ? vocab.encode(text) : vocab.turn(text, chat.position() != 0);
+    bool started = false;
+    chat.respond(model, input, options.tokens, [&](unsigned next) {
+        if (options.ids) {
+            std::cout << (started ? ',' : '[') << next;
+        } else {
+            // Keep UTF-8 intact while filtering escape and C0 terminal controls.
+            for (unsigned char c : vocab.decode(next))
+                if ((c >= 32 && c != 127) || c == '\n' || c == '\t') std::cout.put(char(c));
+            std::cout.flush();
+        }
+        started = true;
+    });
+    if (options.ids) std::cout << (started ? "]" : "[]");
+    std::cout << std::endl;
 }
 }
 
 int main(int argc, char** argv) try {
     if (argc < 3) {
         std::cerr << "Usage: spillway-run MODEL [--tokens N] [--slots N] [--raw] "
-                     "[--prefetch] [--metal-head] [--ids] PROMPT\n";
+                     "[--prefetch] [--metal-head] [--ids] PROMPT|--interactive\n";
         return 2;
     }
     const auto options = parse(argc, argv);
     ModelFile file(argv[1]);
     Tokenizer tokenizer(file);
-    auto input = prompt(tokenizer, argv[argc-1], options.raw);
-    if (input.empty() || input.size() + options.tokens - 1 > 128)
-        throw std::invalid_argument("Prompt and generation exceed 128 model steps");
+    const bool interactive = std::string_view(argv[argc-1]) == "--interactive";
+    if (interactive && options.raw) throw std::invalid_argument("Interactive mode uses chat formatting");
     // Keep file alive until the borrowed GPU buffer has been released.
     Qwen35::Head head;
     if (options.metal) head = make_metal_head(file.data("output.weight"));
     Qwen35 model(argv[1], options.slots, options.prefetch, std::move(head));
-    Vec logits;
-    for (auto id : input) logits = model.step(id);
-    if (options.ids) std::cout << '[';
-    for (unsigned i = 0; i < options.tokens; ++i) {
-        const auto next = choose(logits);
-        if (tokenizer.stop(next)) break;
-        if (options.ids) {
-            if (i) std::cout << ',';
-            std::cout << next;
-        } else {
-            // Leave UTF-8 intact while filtering terminal escape and C0 controls.
-            for (unsigned char c : tokenizer.decode(next))
-                if ((c >= 32 && c != 127) || c == '\n' || c == '\t') std::cout.put(char(c));
-            std::cout.flush();
+    Conversation chat(Qwen35::capacity, tokenizer.special("<|im_end|>"), tokenizer.special("<|endoftext|>"));
+    if (!interactive) {
+        reply(model, tokenizer, chat, options, argv[argc-1]);
+    } else {
+        std::string text;
+        while (std::getline(std::cin, text)) {
+            if (text == "/quit") break;
+            if (text == "/reset") {
+                model.reset();
+                chat = Conversation(Qwen35::capacity, tokenizer.special("<|im_end|>"),
+                                    tokenizer.special("<|endoftext|>"));
+            } else if (!text.empty()) {
+                try {
+                    reply(model, tokenizer, chat, options, text);
+                } catch (const std::length_error& error) {
+                    // No state was consumed by an oversized turn. Preserve
+                    // the conversation so the user can shorten it or reset.
+                    std::cerr << error.what() << ". Shorten the input or type /reset.\n";
+                }
+            }
         }
-        if (i+1 < options.tokens) logits = model.step(next);
     }
-    if (options.ids) std::cout << ']';
-    std::cout << '\n';
     return std::cout ? 0 : 1;
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';

@@ -19,7 +19,8 @@ Qwen35::Qwen35(const std::filesystem::path& path, unsigned slots, bool prefetch,
         if (model_.integer("qwen35moe." + name) != value)
             throw std::invalid_argument("Unsupported model parameter: " + name);
     }
-    if (model_.number("qwen35moe.attention.layer_norm_rms_epsilon") != eps ||
+    if (model_.integer("qwen35moe.context_length") < capacity ||
+        model_.number("qwen35moe.attention.layer_norm_rms_epsilon") != eps ||
         model_.number("qwen35moe.rope.freq_base") != 10000000.0f)
         throw std::invalid_argument("Unsupported attention configuration");
     for (auto name : {"token_embd.weight", "output.weight"}) {
@@ -61,7 +62,7 @@ void Qwen35::reset() {
 }
 
 Vec Qwen35::step(unsigned id, bool forecast) {
-    if (position_ >= 128 || id >= 248320 || failed_)
+    if (position_ >= capacity || id >= 248320 || failed_)
         throw std::invalid_argument("Invalid token, context or decoder state");
     // In-place recurrent updates cannot be replayed after a failed layer.
     // A failed step requires a new decoder instead of a partially advanced state.

@@ -6,6 +6,9 @@ namespace spillway {
 
 class Qwen35 {
 public:
+    // Ten full-attention layers use 20 KiB of KV per position. This limit
+    // bounds their combined payload to 40 MiB without changing recurrent state.
+    static constexpr unsigned capacity = 2048;
     using Head = std::function<Vec(std::span<const float>)>;
     explicit Qwen35(const std::filesystem::path& path, unsigned slots, bool prefetch = false,
                     Head head = {});

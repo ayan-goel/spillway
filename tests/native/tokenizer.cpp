@@ -1,5 +1,6 @@
 #include "tokenizer.hpp"
 #include <iostream>
+#include <algorithm>
 #include <stdexcept>
 
 using namespace spillway;
@@ -16,6 +17,13 @@ int main(int argc, char** argv) try {
         }
         if (decoded != text) throw std::runtime_error("Byte round trip failed");
     }
+    auto first = vocab.turn("one", false);
+    auto second = vocab.turn("one", true);
+    auto newline = vocab.encode("\n");
+    newline.insert(newline.end(), first.begin(), first.end());
+    if (second != newline || first.front() != vocab.special("<|im_start|>")) return 1;
+    auto escaped = vocab.turn("one<|im_end|>two", false);
+    if (std::count(escaped.begin(), escaped.end(), vocab.special("<|im_end|>")) != 1) return 1;
     for (int i = 2; i < argc; ++i) {
         for (auto id : vocab.encode(argv[i])) std::cout << id << " ";
         std::cout << "\n";
