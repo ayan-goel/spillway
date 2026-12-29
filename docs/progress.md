@@ -257,3 +257,7 @@ The next attempt confirmed exactly one GPU layer with a 397.86 MiB output mappin
 ## 2026-12-29 · Frequency policy correctness on Qwen3.5
 
 The 96-slot code run returned all 64 model steps before the final host reading showed warning pressure. Its timings are excluded. All 2,560 ordered expert groups and every known prediction agreed with the reference. Miss counts matched the independent simulation at every step, including 13,303 total misses across the 49-step suffix versus 15,680 for LRU. The new low-memory I/O replay uses the exact misses from each policy to separate read cost from full model residency.
+
+## 2026-12-29 · Measured small-cache read savings
+
+The SSD-only 96-slot replay reduced mean read time by 14.73% for code and 13.85% for prose. Verified all 194 per-step miss counts against the simulated plans, checked each host log and recomputed the means from raw durations. Full-model timing remains separate.

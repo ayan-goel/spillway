@@ -38,3 +38,23 @@ class FrequencyTests(unittest.TestCase):
                                  cases["96"][key])
         with self.assertRaises(ValueError):
             retention_plan(rows, "oracle")
+
+    def test_archived_replay_matches_each_step_and_duration(self):
+        import json
+        from pathlib import Path
+        from bench.storage import retention_plan
+        from bench.archive_pair import verify_readings
+        root = Path("docs/results")
+        data = json.loads((root/"retention-io-96.json").read_text())
+        self.assertEqual(list(data), ["code-lru", "code-frequency", "prose-frequency", "prose-lru"])
+        baseline = data["code-lru"]["host"][0]["swap"]
+        for key, run in data.items():
+            label, policy = key.split("-")
+            rows = json.loads((root/f"routes/{label}.json").read_text())
+            plan = retention_plan(rows, policy)
+            verify_readings(run["host"], baseline)
+            counts, times = zip(*run["samples"])
+            self.assertEqual(list(counts), [sum(map(len, step)) for step in plan])
+            self.assertEqual(sum(counts), run["misses"])
+            self.assertTrue(all(t > 0 for t in times))
+            self.assertAlmostEqual(sum(times)/len(times)/1e6, run["ms"])

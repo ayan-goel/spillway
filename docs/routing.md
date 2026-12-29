@@ -85,3 +85,14 @@ All 2,560 ordered groups per run matched the oracle, and next-token choices matc
 Run `python3 -m bench.storage --retention` with the existing `read-trace` executable. Each policy starts with empty simulated state. Prompt positions seed the simulation, and only the misses from the generated suffix become physical read requests. Code runs LRU first and prose runs frequency first. Both use the same layer barriers, uncached file descriptor and eight scratch slots (14.5 MiB).
 
 The frequency simulator emits the missed IDs in router order for each layer. Each 96-slot LRU request misses because the traversal crosses at least 312 other keys before reuse. The test checks the exact per-step request counts and includes all timed steps. These timings exclude model math, prediction, hit handling and the cost of maintaining the policy. A lower read time alone cannot establish a gain in tokens per second.
+
+### Measured read savings with 96 simulated slots
+
+On December 29, 2026 the M3 Pro completed one pass of each policy per trace with normal pressure and unchanged system swap. Each time is the sum of all recorded read intervals divided by the number of suffix positions. [Per-step counts, nanoseconds and host samples](results/retention-io-96.json)
+
+| Trace | Steps | LRU reads | Frequency reads | LRU ms/step | Frequency ms/step | Time saved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Code | 49 | 15,680 | 13,303 | 172.83 | 147.38 | 14.73% |
+| Prose | 48 | 15,360 | 13,093 | 171.96 | 148.14 | 13.85% |
+
+The two traces saved 25.45 and 23.82 ms per step respectively. These timings test the SSD work in isolation. They do not include the CPU cost of selecting victims, and the traces give no basis for switching the larger 384-slot default to frequency eviction.
