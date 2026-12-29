@@ -15,7 +15,7 @@ python3 -m unittest discover -s tests -v
 python3 -m bench.host
 ```
 
-For the timed runs, [download and verify the pinned files](docs/benchmarks.md) and start with `python3 -m bench.reference gemma`.
+For the timed runs, [download and verify the pinned files](docs/benchmarks.md) and start with `python3 -m bench.reference small`.
 
 ## What counts as a win
 
@@ -23,7 +23,7 @@ Compare sustained, single-user decode in tokens per second on the same M3 Pro wi
 
 | Milestone | Evidence |
 | --- | --- |
-| llama.cpp reference | Gemma 4 12B, then Qwen3.5 35B, with raw timing samples |
+| llama.cpp reference | Qwen3 1.7B and Qwen3.5 35B with raw timing samples, plus Gemma 4 12B when memory permits |
 | C++ reference | A small real GGUF decoded on CPU, checked against llama.cpp |
 | Metal backend | Matching logits and tokens with synchronized timings |
 | SSD streaming | Demand reads, bounded caching and prediction compared separately |

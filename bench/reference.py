@@ -13,6 +13,7 @@ from .host import Host
 
 
 MODELS = {
+    "small": ("Qwen3-1.7B-Q8_0.gguf", 1_834_426_016, 0),
     "gemma": ("gemma-4-12b-it-Q4_K_M.gguf", 7_121_861_440, 0),
     "qwen": ("Qwen3.5-35B-A3B-Q4_K_M.gguf", 22_016_023_168, 40),
 }

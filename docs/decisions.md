@@ -27,3 +27,7 @@ In b13791, [CPU placement](https://github.com/ggml-org/llama.cpp/blob/b13791/src
 ## 2026-12-28 · Record background CPU before interpreting throughput
 
 The initial 150% aggregate limit could block on one active macOS media analysis process plus ordinary services. No model timings had been collected. For the first reference runs, flag 300% aggregate CPU on this 12-core machine and log every sample, counting 100% per core. That leaves nominal capacity for six inference threads and dispatch, without guaranteeing memory bandwidth or performance-core availability. Builds and busy collectors still block independently. Compare paired runs at similar load and repeat in quieter conditions before making a speed claim.
+
+## 2026-12-28 · Separate the control from the memory stress test
+
+Gemma 4 12B hit warning pressure before it returned any samples. Use the 1.83 GB Qwen3-1.7B Q8_0 as the resident control and first dense CPU target. Its simpler quantization makes it easier to test matrix math against llama.cpp. This does not measure 12B performance. Keep Gemma for a later attempt and retain the exact same Qwen3.5-35B target and memory protections.

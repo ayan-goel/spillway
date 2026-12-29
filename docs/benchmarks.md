@@ -4,11 +4,12 @@ No measured throughput yet. Report results here with raw sanitized JSON and the 
 
 ## Pinned inputs
 
-Use the [macOS arm64 archive for llama.cpp b13791](https://github.com/ggml-org/llama.cpp/releases/tag/b13791), commit `fb89eb95f8936e56d5ca22241a37f5cb1075dadb`. Extract into `.local/llama/` without the parent directory. Save the two GGUFs by their original filenames under `.local/models/`. Verify SHA-256 before use.
+Use the [macOS arm64 archive for llama.cpp b13791](https://github.com/ggml-org/llama.cpp/releases/tag/b13791), commit `fb89eb95f8936e56d5ca22241a37f5cb1075dadb`. Extract into `.local/llama/` without the parent directory. Save the GGUFs by their original filenames under `.local/models/`. Verify SHA-256 before use.
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
 | [llama-b13791-bin-macos-arm64.tar.gz](https://github.com/ggml-org/llama.cpp/releases/download/b13791/llama-b13791-bin-macos-arm64.tar.gz) | 17,968,692 | `c9f4df19633a383999d9821a9293bfccdfee9f6465f95b92e5dd751756788621` |
+| [Qwen3-1.7B-Q8_0.gguf](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/blob/90862c4b9d2787eaed51d12237eafdfe7c5f6077/Qwen3-1.7B-Q8_0.gguf) | 1,834,426,016 | `061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a` |
 | [gemma-4-12b-it-Q4_K_M.gguf](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/fc034cfff751157913579611efad8462ac1be606/gemma-4-12b-it-Q4_K_M.gguf) | 7,121,861,440 | `0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42` |
 | [Qwen3.5-35B-A3B-Q4_K_M.gguf](https://huggingface.co/unsloth/Qwen3.5-35B-A3B-GGUF/blob/bc014a17be43adabd7066b7a86075ff935c6a4e2/Qwen3.5-35B-A3B-Q4_K_M.gguf) | 22,016,023,168 | `3b46d1066bc91cc2d613e3bc22ce691dd77e6f0d33c9060690d24ce6de494375` |
 
@@ -25,6 +26,7 @@ Use Python 3.10 or newer, with no additional Python dependencies. After verifyin
 ```sh
 python3 -m unittest discover -s tests -v
 python3 -m bench.host
+python3 -m bench.reference small
 python3 -m bench.reference gemma
 python3 -m bench.reference qwen
 ```
@@ -33,11 +35,17 @@ The wrapper checks host conditions before launch and about every two seconds dur
 
 Each run gets a UTC-stamped folder under `.local/runs/` containing the exact argument list and host readings in `host.jsonl`, raw `samples.json`, `stderr.log` and, on success, `rates.json`. Check the build ID, device and placement in the raw output before publishing.
 
+## Interrupted attempts
+
+On December 28, the first Gemma run stopped after 8.32 seconds. Pressure rose from normal to warning, background CPU reached 331.3% and system swap rose from 88.56 to 256.50 MiB. The output file contained zero bytes. There is no rate to report from this attempt.
+
 ## First measurements
 
 On the 12-core M3 Pro (six performance cores), 18 GiB, macOS 27.2.1 build 26B131, check power, calls, other builds, CPU load, memory pressure and free space before starting. Run one model at a time on AC while quiet. Monitor pressure and swap while running. Do not force a cold cache or adjust system limits.
 
 ```sh
+.local/llama/llama-bench -m .local/models/Qwen3-1.7B-Q8_0.gguf \
+  -t 6 -ngl 99 -ncmoe 0 -lm mmap --repack 1 -fa auto -b 128 -ub 128 -p 128 -n 64 -r 3 -o json
 .local/llama/llama-bench -m .local/models/gemma-4-12b-it-Q4_K_M.gguf \
   -t 6 -ngl 99 -ncmoe 0 -lm mmap --repack 1 -fa auto -b 128 -ub 128 -p 128 -n 64 -r 3 -o json
 .local/llama/llama-bench -m .local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf \

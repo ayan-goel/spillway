@@ -29,12 +29,12 @@ class ReferenceTests(unittest.TestCase):
                 summarize(rows)
 
     def test_cpu_expert_placement(self):
-        for model, layers in (("gemma", "0"), ("qwen", "40")):
+        for model, layers in (("small", "0"), ("gemma", "0"), ("qwen", "40")):
             args = command(model)
             self.assertEqual(args[args.index("-ncmoe") + 1], layers)
 
     def test_oversized_model_avoids_extra_cpu_weight_copies(self):
-        for model, repack in (("gemma", "1"), ("qwen", "0")):
+        for model, repack in (("small", "1"), ("gemma", "1"), ("qwen", "0")):
             args = command(model)
             self.assertEqual(args[args.index("--repack") + 1], repack)
 

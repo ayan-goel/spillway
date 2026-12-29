@@ -70,8 +70,6 @@ class Host:
             return "battery power"
         if self.call:
             return "possible call or audio activity"
-        if self.busy:
-            return "other workload"
         # Only normal pressure (1) permits a run. Unknown levels fail closed.
         if self.pressure != 1:
             return "memory pressure"
@@ -80,6 +78,8 @@ class Host:
         # Existing swap can persist for days. New paging affects other applications.
         if starting_swap is not None and self.swap - starting_swap >= 256:
             return "swap grew by at least 256 MiB"
+        if self.busy:
+            return "other workload"
         return None
 
 

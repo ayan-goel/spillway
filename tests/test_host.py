@@ -16,6 +16,9 @@ class HostTests(unittest.TestCase):
             with self.subTest(key=key):
                 self.assertTrue(replace(self.ready, **{key: value}).blocker())
 
+    def test_pressure_is_reported_even_if_background_load_also_spikes(self):
+        self.assertEqual(replace(self.ready, pressure=2, busy=True).blocker(), "memory pressure")
+
     def test_swap_growth(self):
         self.assertTrue(replace(self.ready, swap=400).blocker(self.ready.swap))
 

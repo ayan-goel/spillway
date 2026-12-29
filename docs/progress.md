@@ -31,3 +31,7 @@ Qwen matched its pinned SHA-256 with 53 GiB free after the download. The referen
 ## 2026-12-28 · Benchmark scheduling
 
 After restart, memory pressure normalized. Spotlight indexing used about five cores, and the signed browser suite had priority. Added background CPU measurements and documented the revised aggregate cutoff before collecting any timing data. All 18 tests passed. A live check still blocked when a protected workload was running below the aggregate cutoff.
+
+## 2026-12-28 · First Gemma attempt
+
+The runner stopped before any timing samples when memory pressure and background load rose together. Updated the runner to report memory pressure first in that case. Added the smaller Qwen3 control and tested placement for all three models.

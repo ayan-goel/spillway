@@ -8,7 +8,7 @@ The primary goal is to beat llama.cpp on the same model file and Mac. Run text-o
 
 Advance after checking each slice. Record the commands, observations and limitations in [docs](docs/progress.md).
 
-1. **Measure the reference.** Establish a resident control with Gemma 4 12B, then test the larger Qwen GGUF. Record configurations that cannot run safely as such. Keep synthetic throughput separate from real prompts.
+1. **Measure the reference.** Use Qwen3-1.7B Q8_0 as a resident control after the Gemma 4 12B pressure stop. Measure the Qwen3.5-35B target next. Retest Gemma when headroom allows. Record configurations that cannot run safely as such. Keep synthetic throughput separate from real prompts.
 2. **Build a CPU reference.** Read GGUF metadata and tensor ranges with bounds checks. Test malformed files, quantized block decoding and matrix products before a complete small-model forward pass. Check fixed input IDs, per-step logits and greedy output against llama.cpp. Use a small dense model to isolate loader and math bugs.
 3. **Move math to Metal.** Start with matrix-vector products. Compare each kernel to CPU, then compare complete sequences. Synchronize the GPU at timing boundaries. Measure the crossover for small operations.
 4. **Run the target.** Validate the hybrid recurrent and attention blocks, shared expert and router against captured reference outputs. Trace real routing. Compare demand reads, bounded caching and then causal prediction at equal memory. Reject policies that require future routes or lose end-to-end throughput.
