@@ -61,7 +61,8 @@ void Qwen35::reset() {
     position_ = 0;
 }
 
-Vec Qwen35::step(unsigned id, bool forecast) {
+Vec Qwen35::step(unsigned id, bool forecast, StepProfile* profile) {
+    StageClock clock(profile);
     if (position_ >= capacity || id >= 248320 || failed_)
         throw std::invalid_argument("Invalid token, context or decoder state");
     // In-place recurrent updates cannot be replayed after a failed layer.
@@ -72,6 +73,7 @@ Vec Qwen35::step(unsigned id, bool forecast) {
     for (unsigned l = 0; l < 40; ++l) {
         auto p = "blk." + std::to_string(l) + ".";
         auto norm = x;
+        clock.mark(Stage::residual);
         if (forecast || prefetch_) {
             // Omit the unknown attention update for speculative I/O only.
             // The true post-attention ranking always selects the weights.
@@ -80,15 +82,19 @@ Vec Qwen35::step(unsigned id, bool forecast) {
             forecasts_[l] = rank(p, norm, scores);
             if (prefetch_) cache_.predict(l, forecasts_[l]);
             norm = x;
+            clock.mark(Stage::forecast);
         }
         rms_norm(norm, weights(p+"attn_norm.weight", 2048), eps);
         auto update = l%4 == 3 ? full(l, p, norm) : linear(l, p, norm);
+        clock.mark(Stage::attention);
         for (unsigned j = 0; j < x.size(); ++j) x[j] += update[j];
         norm = x;
         rms_norm(norm, weights(p+"post_attention_norm.weight", 2048), eps);
-        auto ffn = experts(l, p, norm);
+        clock.mark(Stage::residual);
+        auto ffn = experts(l, p, norm, clock);
         for (unsigned j = 0; j < x.size(); ++j) x[j] += ffn[j];
     }
+    clock.mark(Stage::residual);
     rms_norm(x, weights("output_norm.weight", 2048), eps);
     Vec result;
     if (output_) {
@@ -104,6 +110,7 @@ Vec Qwen35::step(unsigned id, bool forecast) {
             std::copy(logits.begin(), logits.end(), result.begin()+i*logits.size());
         });
     }
+    clock.mark(Stage::output);
     ++position_;
     failed_ = false;
     return result;

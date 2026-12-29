@@ -32,7 +32,7 @@ Choices Qwen35::rank(const std::string& p, const Vec& x, std::array<float, 256>&
     return ids;
 }
 
-Vec Qwen35::experts(unsigned layer, const std::string& p, const Vec& x) {
+Vec Qwen35::experts(unsigned layer, const std::string& p, const Vec& x, StageClock& clock) {
     std::array<float, 256> scores{};
     auto& ids = routes_[layer];
     ids = rank(p, x, scores);
@@ -42,7 +42,9 @@ Vec Qwen35::experts(unsigned layer, const std::string& p, const Vec& x) {
     std::array<float, 8> picked;
     for (unsigned i = 0; i < 8; ++i) picked[i] = scores[ids[i]];
     vDSP_sve(picked.data(), 1, &selected, picked.size());
+    clock.mark(Stage::route);
     auto slots = cache_.acquire(layer, ids);
+    clock.mark(Stage::reads);
     std::array<Vec, 8> results;
     parallel_eight(8, [&](unsigned i) {
         auto slot = slots[i];
@@ -61,6 +63,7 @@ Vec Qwen35::experts(unsigned layer, const std::string& p, const Vec& x) {
     for (unsigned i = 1; i < 8; ++i)
         for (unsigned j = 0; j < 2048; ++j) result[j] += results[i][j];
 
+    clock.mark(Stage::experts);
     auto gate = project(p+"ffn_gate_shexp.weight", x, 512);
     auto up = project(p+"ffn_up_shexp.weight", x, 512);
     for (unsigned i = 0; i < 512; ++i) gate[i] = silu(gate[i]) * up[i];
@@ -69,6 +72,7 @@ Vec Qwen35::experts(unsigned layer, const std::string& p, const Vec& x) {
     float scale = 1.0f/(1.0f+std::exp(-dot_f32(x.data(), control.data(), 2048)));
     for (unsigned j = 0; j < 2048; ++j) shared[j] *= scale;
     for (unsigned j = 0; j < 2048; ++j) result[j] += shared[j];
+    clock.mark(Stage::shared);
     return result;
 }
 

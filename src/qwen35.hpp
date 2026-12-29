@@ -1,5 +1,6 @@
 #pragma once
 #include "expert_cache.hpp"
+#include "profile.hpp"
 #include <functional>
 
 namespace spillway {
@@ -12,7 +13,7 @@ public:
     using Head = std::function<Vec(std::span<const float>)>;
     explicit Qwen35(const std::filesystem::path& path, unsigned slots, bool prefetch = false,
                     Head head = {});
-    Vec step(unsigned id, bool forecast = false);
+    Vec step(unsigned id, bool forecast = false, StepProfile* profile = nullptr);
     const auto& forecasts() const { return forecasts_; }
     void reset();
     const auto& routes() const { return routes_; }
@@ -26,7 +27,7 @@ private:
     Vec linear(unsigned layer, const std::string& p, const Vec& x);
     Vec full(unsigned layer, const std::string& p, const Vec& x);
     Choices rank(const std::string& prefix, const Vec& input, std::array<float, 256>& scores) const;
-    Vec experts(unsigned layer, const std::string& p, const Vec& x);
+    Vec experts(unsigned layer, const std::string& p, const Vec& x, StageClock& clock);
     Vec project(const std::string& key, const Vec& input, unsigned rows) const;
     Vec weights(const std::string& key, std::size_t count) const;
 

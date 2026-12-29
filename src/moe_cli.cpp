@@ -1,4 +1,5 @@
 #include "qwen35.hpp"
+#include "metal.hpp"
 #include <algorithm>
 #include <charconv>
 #include <chrono>
@@ -25,19 +26,29 @@ void emit(const std::array<spillway::Choices, 40>& layers) {
 
 int main(int argc, char** argv) try {
     if (argc < 4) {
-        std::cerr << "Usage: spillway-moe MODEL SLOTS [--forecast|--prefetch] TOKEN_ID...\n";
+        std::cerr << "Usage: spillway-moe MODEL SLOTS [--forecast|--prefetch|--profile-hybrid|--profile-cpu] TOKEN_ID...\n";
         return 2;
     }
-    const bool prefetch = std::string_view(argv[3]) == "--prefetch";
-    spillway::Qwen35 model(argv[1], parse(argv[2]), prefetch);
+    const std::string_view option(argv[3]);
+    const bool hybrid = option == "--profile-hybrid";
+    const bool profile = hybrid || option == "--profile-cpu";
+    const bool prefetch = hybrid || option == "--prefetch";
+    const bool forecast = option == "--forecast";
+    std::unique_ptr<spillway::ModelFile> file;
+    spillway::Qwen35::Head head;
+    if (hybrid) {
+        file = std::make_unique<spillway::ModelFile>(argv[1]);
+        head = spillway::make_metal_head(file->data("output.weight"));
+    }
+    spillway::Qwen35 model(argv[1], parse(argv[2]), prefetch, std::move(head));
+    spillway::StepProfile times;
     std::cout << '[';
-    bool forecast = std::string_view(argv[3]) == "--forecast";
-    int start_index = (forecast || prefetch) ? 4 : 3;
+    int start_index = (forecast || prefetch || profile) ? 4 : 3;
     if (argc == start_index) return 2;
     for (int i = start_index; i < argc; ++i) {
         auto before = model.misses(), issued = model.issued(), useful = model.useful();
         auto start = std::chrono::steady_clock::now();
-        auto result = model.step(parse(argv[i]), forecast);
+        auto result = model.step(parse(argv[i]), forecast, profile ? &times : nullptr);
         auto elapsed = std::chrono::steady_clock::now()-start;
         if (!std::all_of(result.begin(), result.end(), [](float v){return std::isfinite(v);}))
             throw std::runtime_error("Nonfinite logits");
@@ -51,7 +62,16 @@ int main(int argc, char** argv) try {
             std::cout << "],\"forecast\":[";
             emit(model.forecasts());
         }
-        std::cout << "]}" << std::flush;
+        std::cout << ']';
+        if (profile) {
+            std::cout << ",\"stage_ns\":{";
+            for (unsigned j = 0; j < times.ns.size(); ++j) {
+                if (j) std::cout << ',';
+                std::cout << '"' << spillway::stage_names[j] << "\":" << times.ns[j];
+            }
+            std::cout << '}';
+        }
+        std::cout << '}' << std::flush;
     }
     std::cout << "]\n";
 } catch (const std::exception& e) {

@@ -199,3 +199,7 @@ Added interactive input, reset, turn-boundary accounting and a 2,048-step limit 
 ## 2026-12-29 · Long-run harness ready
 
 Built separate long-context Spillway, eight-thread CPU and four- and twelve-layer Metal reference drivers. Encoded three two-turn prompt pairs with 84, 107 and 91 total input IDs before generated replies. Three timing tests passed, including rejection of mismatched continuations and unconfirmed GPU placement. See [method](long.md). No performance numbers yet.
+
+## 2026-12-29 · Stage instrumentation
+
+Added an opt-in model-step profiler to the isolated context build. Two Python tests passed for prompt exclusion, unattributed time and rejection of double counting. Native stage accumulation and conversation tests passed. Profiling is disabled for speed comparisons.
