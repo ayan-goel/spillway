@@ -1,5 +1,8 @@
 #include "math.hpp"
 
+#if defined(__ARM_FEATURE_DOTPROD)
+#include <arm_neon.h>
+#endif
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -44,6 +47,20 @@ Block quantize(const float* x) {
 
 } // namespace
 
+float silu(float value) {
+    // Match the ggml b13791 ARM exponential polynomial (ggml-cpu/vec.h,
+    // third_party/ggml-LICENSE.txt). Even one ulp can change Q8 block rounding.
+    const float x = -value;
+    if (std::abs(x) > 85.0f) return value / (1.0f + std::exp(x));
+    const float n = std::fma(x, 0x1.715476p+0f, 0x1.8p23f) - 0x1.8p23f;
+    const float r = std::fma(-n, 0x1.7f7d1cp-20f, std::fma(-n, 0x1.62e4p-1f, x));
+    const float square = r * r;
+    const float low = std::fma(0x1.555e66p-3f, r, 0x1.fffdb6p-2f);
+    const float high = std::fma(0x1.0e4020p-7f, r, 0x1.573e2ep-5f);
+    const float tail = std::fma(std::fma(high, square, low), square, 0x1.ffffecp-1f * r);
+    return value / (1.0f + std::ldexp(1.0f + tail, static_cast<int>(n)));
+}
+
 Vec decode_q8(Bytes blocks) {
     if (blocks.size() % sizeof(Block)) throw std::invalid_argument("Incomplete Q8_0 block");
     Vec result(blocks.size() / sizeof(Block) * 32);
@@ -69,7 +86,21 @@ Vec matvec_q8(Bytes matrix, std::span<const float> input) {
     for (std::size_t i = 0; i < out.size(); ++i) {
         const auto* row = matrix.data() + i * stride;
         float sum = 0;
-        for (std::size_t k = 0; k < blocks; ++k) {
+        std::size_t k = 0;
+#if defined(__ARM_FEATURE_DOTPROD)
+        // Match the b13791 ARM CPU reduction order. A different float sum can
+        // round an activation across a quantization boundary in the next layer.
+        float32x4_t lanes[2] = {vdupq_n_f32(0), vdupq_n_f32(0)};
+        for (; k < blocks - blocks % 2; ++k) {
+            auto b = load(row + k * sizeof(Block));
+            auto dot = vdotq_s32(vdupq_n_s32(0), vld1q_s8(b.values), vld1q_s8(x[k].values));
+            dot = vdotq_s32(dot, vld1q_s8(b.values + 16), vld1q_s8(x[k].values + 16));
+            float scale = float(b.scale) * float(x[k].scale);
+            lanes[k % 2] = vfmaq_n_f32(lanes[k % 2], vcvtq_f32_s32(dot), scale);
+        }
+        sum = vaddvq_f32(lanes[0]) + vaddvq_f32(lanes[1]);
+#endif
+        for (; k < blocks; ++k) {
             const auto b = load(row + k * sizeof(Block));
             int dot = 0;
             for (int j = 0; j < 32; ++j) dot += b.values[j] * x[k].values[j];
@@ -84,9 +115,9 @@ void rms_norm(std::span<float> values, std::span<const float> weights, float eps
     if (values.empty() || values.size() != weights.size())
         throw std::invalid_argument("RMSNorm shape mismatch");
     double sum = 0;
-    for (float v : values) sum += static_cast<double>(v) * v;
+    for (float v : values) sum += static_cast<double>(v * v);
     const float scale = 1.0f / std::sqrt(static_cast<float>(sum / values.size()) + epsilon);
-    for (std::size_t i = 0; i < values.size(); ++i) values[i] *= scale * weights[i];
+    for (std::size_t i = 0; i < values.size(); ++i) values[i] = (values[i] * scale) * weights[i];
 }
 
 } // namespace spillway

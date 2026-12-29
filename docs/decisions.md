@@ -55,3 +55,7 @@ Use a standalone C++ parser and read-only mapping for the dense control and meta
 ## 2026-12-28 · Quantize the dense control input once per matrix
 
 Use Q8_0 activation blocks and integer dot products alongside Q8_0 weights. This keeps the 1.7B model in its original storage representation and follows the CPU reference quantization convention. Small numerical differences from lane reduction order remain possible. Check full logits before claiming parity.
+
+## 2026-12-28 · Separate tokenization from CPU inference
+
+Keep the initial engine interface at token IDs so tokenizer differences cannot mask numerical regressions. Use the pinned library only in an independent test program. Compare both fixed-path logits and free-running IDs. Keep a plain C++ fallback for CPU dot products, with ARM SIMD on the M3 Pro for the same reduction order as the reference.

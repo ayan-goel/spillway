@@ -25,6 +25,8 @@ int main() {
     near(y.at(0), -127);
     near(y.at(1), -18);
     near(matvec_q8(blocks, Vec(32)).at(0), 0);
+    for (float x : {-100.0f, -3.5f, 0.0f, 0.1f, 1.0f, 5.0f, 100.0f})
+        near(silu(x), x / (1.0f + std::exp(-x)));
     Vec pair{3, 4};
     rms_norm(pair, Vec{1, 2}, 0.0f);
     near(pair[0], 3/std::sqrt(12.5f));

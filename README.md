@@ -6,6 +6,8 @@ Can an 18 GiB MacBook Pro generate text faster than llama.cpp from a 22 GB model
 
 **Status** · llama.cpp measured **4.43 tokens/s** on Qwen3.5-35B-A3B in three separate CPU-only 64-token runs. Mixed Metal runs stopped on memory pressure. Spillway has no speed comparison yet. [Progress log](docs/progress.md) · [Benchmark protocol](docs/benchmarks.md)
 
+The [standalone CPU decoder](docs/cpu.md) now generates Qwen3-1.7B token IDs. It matched all 35 logit rows and 24 generated tokens in three short tests against llama.cpp. The larger model is supported for inspection only.
+
 ## Inspect a model
 
 Build the standalone reader with CMake 3.20 or newer and a C++20 compiler. The test fixtures need Python. The reader itself has no llama.cpp dependency.
