@@ -95,3 +95,7 @@ Recorded and validated 61,440 expert choices over 192 positions in three indepen
 ## 2026-12-28 · Direct expert reads
 
 All four native test groups passed. On the real 35B file, every byte matched the mapped reference for expert IDs 0, 127 and 255 in layers 0, 3 and 39, spanning 27 projections. These are payload checks, not inference timings.
+
+## 2026-12-28 · Timed direct reads
+
+Compared serial and concurrent real-file reads for the same 6 GiB LRU miss sequence on each recorded prompt. Mean per-step read time fell from 43.67–56.06 ms to 29.09–37.07 ms across three traces. Recorded raw timings and [limits](routing.md#physical-read-replay-on-the-m3-pro). All four CTest groups and 29 Python tests passed.

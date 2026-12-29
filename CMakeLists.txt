@@ -52,3 +52,8 @@ if(APPLE)
         target_link_libraries(check-experts PRIVATE spillway)
     endif()
 endif()
+
+if(APPLE)
+    add_executable(read-trace bench/read_trace.cpp)
+    target_link_libraries(read-trace PRIVATE spillway)
+endif()

@@ -71,3 +71,7 @@ The initial Metal path was slower than the single-threaded CPU implementation. K
 ## 2026-12-28 · Test demand I/O before training a predictor
 
 On the three 64-position traces a 6 GiB LRU is already near the offline eviction bound. Prefer testing the exact direct-read path to spending time training eviction. Keep prefetch off until measuring exposed latency. The prompt-specific traces differ from the random IDs used for tg64, so their hit rates cannot predict the benchmark score.
+
+## 2026-12-28 · Concurrent reads within a layer
+
+Use independent positional reads after exact routing, joined before consuming the layer. This was faster than serial reads on every recorded prompt. A prediction policy could save at most the exposed read time on this path and might waste bandwidth. Establish end-to-end decode with a real cache before enabling speculative reads.

@@ -29,3 +29,15 @@ A simulated miss counts requested bytes. A real SSD may coalesce reads, serve th
 ## Positional reads
 
 `build/check-experts .local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf` compares nine complete expert slots to independent slices of the mapped checkpoint. The reader validates all 120 routed tensors, disables file caching and read-ahead on its own descriptor with Darwin's `F_NOCACHE` and `F_RDAHEAD`, then issues three exact positional reads per request. It checks lengths before reading and fails on premature EOF.
+
+## Physical read replay on the M3 Pro
+
+Run `python3 -m bench.storage` after building the reader. The simulator emits the exact misses for a 6 GiB expert-only global LRU, then the C++ reader issues positional reads from the original file for each simulated miss. The I/O replay allocates eight scratch slots (14.5 MiB), not the simulated cache. Each step includes all 40 layer barriers. Parallel mode issues up to eight independent expert fetches per layer, with three serial projection reads per expert. The order is serial then parallel for code and math, reversed for prose.
+
+| Generated suffix | Mean serial ms/step | Mean parallel ms/step |
+| --- | ---: | ---: |
+| Code (49 steps) | 56.06 | 37.07 |
+| Prose (48 steps) | 46.89 | 32.31 |
+| Math (41 steps) | 43.67 | 29.09 |
+
+[Raw samples](results/storage.json) contain pairs of miss count and elapsed nanoseconds for each step. The arithmetic mean includes the long stalls when estimating total elapsed time. This was a single pass per mode on each trace. The file descriptor requests uncached reads, but hardware-level SSD traffic was not measured. The ratio of these timings is not an inference speedup. It excludes hit handling, memory pressure from a full cache, all model math and prefill. The workloads differ from synthetic tg64.

@@ -49,7 +49,7 @@ def misses(ids, capacity, policy):
     return result
 
 
-def replay(rows, gib, policy):
+def schedule(rows, gib, policy="lru"):
     validate(rows)
     ids = [layer*256 + expert for row in rows
            for layer, selection in enumerate(row["layers"]) for expert in selection]
@@ -59,8 +59,16 @@ def replay(rows, gib, policy):
     if not 0 < start < len(rows) or not all(row["prompt"] for row in rows[:start]):
         raise ValueError("Expected prompt prefix and generated suffix")
     cold = misses(ids, slots(gib), policy)[start*320:]
-    mib = sum(cold)*EXPERT_KIB / 1024 / (len(rows)-start)
-    return {"hit_pct": 100*(1-sum(cold)/len(cold)), "miss_mib_per_step": mib}
+    flags = iter(cold)
+    return [[[expert for expert in selection if next(flags)] for selection in row["layers"]]
+            for row in rows[start:]]
+
+
+def replay(rows, gib, policy):
+    plan = schedule(rows, gib, policy)
+    count = sum(len(group) for step in plan for group in step)
+    mib = count*EXPERT_KIB / 1024 / len(plan)
+    return {"hit_pct": 100*(1-count/(320*len(plan))), "miss_mib_per_step": mib}
 
 
 if __name__ == "__main__":

@@ -14,3 +14,13 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(misses([0, 256, 0], 1, "lru"), [1, 1, 1])
         self.assertEqual(misses([0, 256, 0], 2, "lru"), [1, 1, 0])
         self.assertEqual(slots(1), 564)
+
+    def test_schedule_uses_prompt_for_warmup_only(self):
+        from bench.replay import schedule
+        rows = [{"token": 1, "prompt": i == 0,
+                 "layers": [list(range(8)) for _ in range(40)]} for i in range(64)]
+        rows[-1]["layers"][39][-1] = 11
+        plan = schedule(rows, 6)
+        self.assertEqual(len(plan), 63)
+        self.assertEqual(plan[-1][-1], [11])
+        self.assertEqual(sum(len(ids) for step in plan for ids in step), 1)
