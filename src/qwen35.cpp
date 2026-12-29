@@ -1,0 +1,82 @@
+#include "qwen35.hpp"
+#include "kmath.hpp"
+#include "parallel.hpp"
+#include <cstring>
+
+namespace spillway {
+
+Qwen35::Qwen35(const std::filesystem::path& path, unsigned slots)
+    : model_(path), cache_(path, slots) {
+    // These dimensions define both recurrent state and expert slot layout.
+    // Reject unsupported variants before any layer can consume a tensor.
+    for (auto [name, value] : std::initializer_list<std::pair<std::string, unsigned>>{
+        {"embedding_length", 2048}, {"attention.head_count", 16}, {"attention.head_count_kv", 2},
+        {"attention.key_length", 256}, {"attention.value_length", 256}, {"rope.dimension_count", 64},
+        {"expert_count", 256}, {"expert_used_count", 8}, {"expert_feed_forward_length", 512},
+        {"expert_shared_feed_forward_length", 512}, {"ssm.state_size", 128}, {"ssm.group_count", 16},
+        {"ssm.time_step_rank", 32}, {"ssm.conv_kernel", 4}, {"ssm.inner_size", 4096},
+        {"full_attention_interval", 4}}) {
+        if (model_.integer("qwen35moe." + name) != value)
+            throw std::invalid_argument("Unsupported model parameter: " + name);
+    }
+    if (model_.number("qwen35moe.attention.layer_norm_rms_epsilon") != eps ||
+        model_.number("qwen35moe.rope.freq_base") != 10000000.0f)
+        throw std::invalid_argument("Unsupported attention configuration");
+    for (auto name : {"token_embd.weight", "output.weight"}) {
+        const auto& t = model_.tensor(name);
+        if (t.type != (t.name == "output.weight" ? 14u : 8u) ||
+            t.shape != std::vector<std::uint64_t>{2048, 248320})
+            throw std::invalid_argument("Unexpected vocabulary layout");
+    }
+}
+
+Vec Qwen35::weights(const std::string& key, std::size_t count) const {
+    const auto& t = model_.tensor(key);
+    if (t.type != 0 || t.size != count * sizeof(float))
+        throw std::invalid_argument("Unexpected float tensor " + key);
+    Vec out(count);
+    std::memcpy(out.data(), model_.data(key).data(), t.size);
+    return out;
+}
+
+Vec Qwen35::project(const std::string& key, const Vec& input, unsigned rows) const {
+    const auto& t = model_.tensor(key);
+    if (t.type != 8 || t.shape != std::vector<std::uint64_t>{input.size(), rows})
+        throw std::invalid_argument("Unexpected Q8 tensor " + key);
+    return matvec_q8(model_.data(key), input);
+}
+
+Vec Qwen35::step(unsigned id) {
+    if (position_ >= 128 || id >= 248320 || failed_)
+        throw std::invalid_argument("Invalid token, context or decoder state");
+    // In-place recurrent updates cannot be replayed after a failed layer.
+    // A failed step requires a new decoder instead of a partially advanced state.
+    failed_ = true;
+    constexpr std::size_t stride = 2048/32*34;
+    auto x = decode_q8(model_.data("token_embd.weight").subspan(id*stride, stride));
+    for (unsigned l = 0; l < 40; ++l) {
+        auto p = "blk." + std::to_string(l) + ".";
+        auto norm = x;
+        rms_norm(norm, weights(p+"attn_norm.weight", 2048), eps);
+        auto update = l%4 == 3 ? full(l, p, norm) : linear(l, p, norm);
+        for (unsigned j = 0; j < x.size(); ++j) x[j] += update[j];
+        norm = x;
+        rms_norm(norm, weights(p+"post_attention_norm.weight", 2048), eps);
+        auto ffn = experts(l, p, norm);
+        for (unsigned j = 0; j < x.size(); ++j) x[j] += ffn[j];
+    }
+    rms_norm(x, weights("output_norm.weight", 2048), eps);
+    const auto head = model_.data("output.weight");
+    // Output rows are independent. Split the 417 MB head without changing
+    // the reduction order of a single logit or copying the vocabulary matrix.
+    Vec result(248320);
+    parallel_eight(8, [&](unsigned i) {
+        auto logits = matvec_k(14, head.subspan(i*(head.size()/8), head.size()/8), x);
+        std::copy(logits.begin(), logits.end(), result.begin()+i*logits.size());
+    });
+    ++position_;
+    failed_ = false;
+    return result;
+}
+
+} // namespace spillway

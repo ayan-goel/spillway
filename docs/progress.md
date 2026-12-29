@@ -115,3 +115,7 @@ The C++ cache now fills real payload slots concurrently, joins all reads before 
 ## 2026-12-28 · Gated DeltaNet state update
 
 Added the 128-channel transposed recurrent update and an ARM FP32 dot product. Six CTest groups passed, including a controlled unit-key sequence checking decay, innovation, output scale and orthogonal queries.
+
+## 2026-12-28 · First native 35B steps
+
+All 40 layers ran with positional expert reads in the C++ decoder. After correcting the two reduction differences, the first eight benchmark-style inputs matched all 320 ordered groups and all eight top predictions. Six CTest groups passed. See [the 35B data path](moe.md).

@@ -83,3 +83,7 @@ The 35B checkpoint mixes Q4_K gate/up projections, Q5_K down projections and a Q
 ## 2026-12-28 · Cache ownership
 
 A single serial decoder requests eight distinct experts per layer. A synchronous join makes all slots valid together, and the views expire on the next group. A failed fill invalidates the cache. This avoids serving bytes left by an evicted expert. The 6 GiB upper bound applies to expert payload only. Begin with a smaller allocation while sharing the Mac.
+
+## 2026-12-28 · Verify route order before timing the 35B decoder
+
+The first step predicted the expected token, but two selected experts exchanged order in layer 36. Comparing intermediate values showed the first difference in the layer-zero selected-probability sum. The reference uses Accelerate. Summing the same eight floats sequentially changed the result by about 1.5e-8. Use the same reduction and accumulate the attention dot product's FP32 partials in double precision. Keep the exact route-order check.

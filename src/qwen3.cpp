@@ -2,9 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
-#if defined(__ARM_FEATURE_FP16_VECTOR_ARITHMETIC)
-#include <arm_neon.h>
-#endif
+#include "attention.hpp"
 #include <stdexcept>
 
 namespace spillway {
@@ -13,26 +11,7 @@ constexpr std::size_t width = 2048, hidden = 6144, vocab = 151936;
 constexpr std::size_t head = 128, queries = 16, groups = 8, kv = groups * head;
 constexpr std::size_t layers = 28;
 
-float attention_dot(const float* q, const _Float16* k) {
-    // b13791 widens cached keys and keeps the query in FP32. Accumulate
-    // in 64-element chunks to match its two partial dot products per head.
-    float total = 0;
-#if defined(__ARM_FEATURE_FP16_VECTOR_ARITHMETIC)
-    for (std::size_t start = 0; start < head; start += 64) {
-        float32x4_t sums[4]{};
-        for (std::size_t i = start; i < start + 64; i += 4) {
-            float16x4_t key;
-            std::memcpy(&key, k+i, sizeof(key));
-            auto& lane = sums[(i / 4) % 4];
-            lane = vfmaq_f32(lane, vld1q_f32(q+i), vcvt_f32_f16(key));
-        }
-        total += vaddvq_f32(vaddq_f32(vaddq_f32(sums[0], sums[2]), vaddq_f32(sums[1], sums[3])));
-    }
-#else
-    for (std::size_t i = 0; i < head; ++i) total += q[i] * float(k[i]);
-#endif
-    return total;
-}
+
 }
 
 Qwen3::Qwen3(const ModelFile& model, Projection project)
@@ -112,7 +91,7 @@ Vec Qwen3::attention(std::size_t layer, const std::string& p, const Vec& x) {
         for (std::size_t t = 0; t <= position_; ++t) {
             const auto* key = keys.data() + t*kv + offset;
             const auto* value = values.data() + t*kv + offset;
-            const float score = attention_dot(q.data() + h*head, key) * (1.0f/std::sqrt(float(head)));
+            const float score = attention_dot<head>(q.data() + h*head, key) * (1.0f/std::sqrt(float(head)));
             // Online softmax rescales prior contributions when the maximum
             // changes, avoiding a score buffer for each query head.
             float weight = 1.0f, factor = 1.0f;

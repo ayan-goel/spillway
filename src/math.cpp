@@ -41,18 +41,21 @@ Block quantize(const float* x) {
 
 } // namespace
 
-float silu(float value) {
+float exp_approx(float x) {
     // Match the ggml b13791 ARM exponential polynomial (ggml-cpu/vec.h,
     // third_party/ggml-LICENSE.txt). Even one ulp can change Q8 block rounding.
-    const float x = -value;
-    if (std::abs(x) > 85.0f) return value / (1.0f + std::exp(x));
+    if (std::abs(x) > 85.0f) return std::exp(x);
     const float n = std::fma(x, 0x1.715476p+0f, 0x1.8p23f) - 0x1.8p23f;
     const float r = std::fma(-n, 0x1.7f7d1cp-20f, std::fma(-n, 0x1.62e4p-1f, x));
     const float square = r * r;
     const float low = std::fma(0x1.555e66p-3f, r, 0x1.fffdb6p-2f);
     const float high = std::fma(0x1.0e4020p-7f, r, 0x1.573e2ep-5f);
     const float tail = std::fma(std::fma(high, square, low), square, 0x1.ffffecp-1f * r);
-    return value / (1.0f + std::ldexp(1.0f + tail, static_cast<int>(n)));
+    return std::ldexp(1.0f + tail, static_cast<int>(n));
+}
+
+float silu(float value) {
+    return value / (1.0f + exp_approx(-value));
 }
 
 Vec decode_q8(Bytes blocks) {
