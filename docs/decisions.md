@@ -75,3 +75,7 @@ On the three 64-position traces a 6 GiB LRU is already near the offline eviction
 ## 2026-12-28 · Concurrent reads within a layer
 
 Use independent positional reads after exact routing, joined before consuming the layer. This was faster than serial reads on every recorded prompt. A prediction policy could save at most the exposed read time on this path and might waste bandwidth. Establish end-to-end decode with a real cache before enabling speculative reads.
+
+## 2026-12-28 · Preserve packed expert weights
+
+The 35B checkpoint mixes Q4_K gate/up projections, Q5_K down projections and a Q6_K vocabulary head. Compute directly from the packed layouts using ARM integer dot products and per-group scales. Retain Q8_K activation packing and the reference accumulation order so numerical errors can be isolated per layer. The test compares with [ggml quantization](https://github.com/ggml-org/llama.cpp/blob/b13791/ggml/src/ggml-quants.c) and its ARM dot kernels.

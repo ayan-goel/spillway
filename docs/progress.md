@@ -103,3 +103,7 @@ Compared serial and concurrent real-file reads for the same 6 GiB LRU miss seque
 ## 2026-12-28 · Benchmark-style access pattern
 
 Recorded a synthetic path matching the b13791 generation procedure with no prompt. The 6 GiB LRU missed 3,738 of 20,480 requests. Direct reads for these misses averaged 18.90 ms per step in one parallel replay. This is a storage-only result. All 30 Python tests passed.
+
+## 2026-12-28 · Quantized expert and output math
+
+Added native ARM Q4_K, Q5_K and Q6_K matrix-vector products with Q8_K activation packing. `sh bench/check_k.sh` linked only the check against the pinned ggml CPU library. Across 128 rows × three inputs × four projection samples (1,536 dot products), every result matched exactly. This verifies the sampled operations before assembling the MoE blocks.
