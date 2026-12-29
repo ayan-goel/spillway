@@ -40,6 +40,15 @@ class ReferenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             summarize([self.tg])
 
+    def test_cpu_fallback_changes_placement_only(self):
+        mixed = command("qwen", decode_only=True)
+        cpu = command("qwen", decode_only=True, cpu_only=True)
+        for flag, expected in (("-dev", "none"), ("-ngl", "0"), ("-nkvo", "1"), ("-nopo", "1")):
+            self.assertEqual(cpu[cpu.index(flag) + 1], expected)
+        for flag in ("-m", "-p", "-n", "-t", "-b", "-ub", "-r", "-lm", "--repack"):
+            self.assertEqual(cpu[cpu.index(flag) + 1], mixed[mixed.index(flag) + 1])
+        self.assertEqual(mixed[mixed.index("-ngl") + 1], "99")
+
     def test_cpu_expert_placement(self):
         for model, layers in (("small", "0"), ("gemma", "0"), ("qwen", "40")):
             args = command(model)

@@ -19,15 +19,18 @@ MODELS = {
 }
 
 
-def command(model, *, decode_only=False):
+def command(model, *, decode_only=False, cpu_only=False):
     name, _, cpu_layers = MODELS[model]
     # Repacking CPU experts can turn file-backed weights into private allocations.
     # Keep the upstream default for the smaller control that fits in memory.
     repack = "0" if model == "qwen" else "1"
     # Skip the broad prefill working set without shortening the decode test.
     batch, prompt = ("1", "0") if decode_only else ("128", "128")
+    # Layer placement alone can leave individual operations and KV on Metal.
+    placement = (["-ngl", "0", "-dev", "none", "-nkvo", "1", "-nopo", "1"]
+                 if cpu_only else ["-ngl", "99", "-ncmoe", str(cpu_layers)])
     return [".local/llama/llama-bench", "-m", f".local/models/{name}",
-            "-t", "6", "-ngl", "99", "-ncmoe", str(cpu_layers), "-lm", "mmap", "--repack", repack,
+            "-t", "6", *placement, "-lm", "mmap", "--repack", repack,
             "-fa", "auto", "-b", batch, "-ub", batch, "-p", prompt, "-n", "64",
             "-r", "3", "-o", "json", "--progress"]
 
@@ -91,12 +94,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", choices=MODELS)
     parser.add_argument("--decode-only", action="store_true", help="Run only tg64 with batch one")
+    parser.add_argument("--cpu-only", action="store_true", help="Disable GPU placement and offload")
     options = parser.parse_args()
     model = options.model
     host = Host.read()
     if reason := host.blocker():
         raise SystemExit(f"Deferred: {reason}")
-    args = command(model, decode_only=options.decode_only)
+    args = command(model, decode_only=options.decode_only, cpu_only=options.cpu_only)
     # Downloads stay under a temporary name until verified. Reject truncated copies.
     path = Path(args[2])
     if not path.is_file() or path.stat().st_size != MODELS[model][1]:

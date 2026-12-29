@@ -47,3 +47,7 @@ Qwen3-1.7B Q8_0 completed with normal pressure and no swap growth. Recomputed me
 ## 2026-12-28 · First 35B attempt
 
 The CPU-expert configuration reached warning pressure after 12.48 seconds, with no swap growth or timing samples. Saved the host readings and added explicit batch-one decode-only testing with stage logging. All 21 tests passed. The browser verification has the Mac before the next run.
+
+## 2026-12-28 · 35B generation reached
+
+Stage logging confirmed the warmup finished and generation repetition one started. The run stopped at 4.16 seconds with warning pressure, unchanged swap and no timing row. Added a CPU-only placement option and verified that it preserves the file, token counts, batch size and repetition count. All 22 tests passed.

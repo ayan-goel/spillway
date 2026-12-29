@@ -39,3 +39,7 @@ After the first Qwen3 control stopped on one 303.1% sample, keep the 300% launch
 ## 2026-12-28 · Separate 35B decode after the first pressure stop
 
 The combined reference run failed before its first result. Use the upstream zero-prompt option to measure only decode while keeping 64 tokens and three repetitions. The [benchmark source](https://github.com/ggml-org/llama.cpp/blob/b13791/tools/llama-bench/llama-bench.cpp) skips a zero-length prompt. This may reduce the number of simultaneous expert reads. It cannot fix pressure caused by mapping or initial residency. Keep the host limits and require explicit decode-only mode so truncated output cannot score.
+
+## 2026-12-28 · Check whether CPU-only placement can finish
+
+The mixed backend reached generation and then hit warning pressure even with batch one. CPU-only execution removes GPU residency and offload as variables. The mapped file still exceeds physical memory. A failed Metal run cannot be scored as zero tokens/s, and a CPU-only speedup cannot establish a win against the fastest llama.cpp configuration.

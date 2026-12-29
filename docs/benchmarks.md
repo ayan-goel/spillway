@@ -57,6 +57,16 @@ python3 -m bench.reference qwen --decode-only
 
 This replaces `-p 128 -b 128 -ub 128` with `-p 0 -b 1 -ub 1` in the Qwen command below. A 128-token prompt can touch many experts at once. Skipping prompt processing isolates the single-token path and reduces batch scratch. Keep the same file, six threads, placement, warmup and three 64-token decode repetitions. Report this configuration separately. It cannot supply a prompt rate or establish interactive performance.
 
+The mixed CPU/Metal attempt [reached the first generation repetition](results/qwen35-35b-decode-pressure.json) after warmup. At 4.16 seconds the Mac reported warning pressure. System swap held at 248.5 MiB. No timing row was written. Skipping prefill alone did not solve the memory problem.
+
+### CPU-only reference
+
+```sh
+python3 -m bench.reference qwen --decode-only --cpu-only
+```
+
+This changes only the device configuration, replacing `-ngl 99 -ncmoe 40` with `-ngl 0 -dev none -nkvo 1 -nopo 1`. Keep the same batch, CPU threads, file mapping and token count. A CPU result serves as a diagnostic reference. A comparison against Metal still requires a completed Metal run.
+
 ## First measurements
 
 On the 12-core M3 Pro (six performance cores), 18 GiB, macOS 27.2.1 build 26B131, check power, calls, other builds, CPU load, memory pressure and free space before starting. Run one model at a time on AC while quiet. Monitor pressure and swap while running. Do not force a cold cache or adjust system limits.

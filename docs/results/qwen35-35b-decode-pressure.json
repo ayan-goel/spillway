@@ -1,0 +1,70 @@
+{
+  "status": "interrupted",
+  "reason": "memory pressure",
+  "progress": [
+    "llama-bench: benchmark 1/1: starting",
+    "llama-bench: benchmark 1/1: warmup generation run",
+    "llama-bench: benchmark 1/1: generation run 1/3"
+  ],
+  "host": [
+    {
+      "args": [
+        ".local/llama/llama-bench",
+        "-m",
+        ".local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf",
+        "-t",
+        "6",
+        "-ngl",
+        "99",
+        "-ncmoe",
+        "40",
+        "-lm",
+        "mmap",
+        "--repack",
+        "0",
+        "-fa",
+        "auto",
+        "-b",
+        "1",
+        "-ub",
+        "1",
+        "-p",
+        "0",
+        "-n",
+        "64",
+        "-r",
+        "3",
+        "-o",
+        "json",
+        "--progress"
+      ],
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 91.294,
+      "swap": 248.5,
+      "background_cpu_pct": 280.7
+    },
+    {
+      "seconds": 2.0879699159995653,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 91.294,
+      "swap": 248.5,
+      "background_cpu_pct": 176.8
+    },
+    {
+      "seconds": 4.163799874999313,
+      "ac": true,
+      "pressure": 2,
+      "call": false,
+      "busy": false,
+      "free_gib": 91.293,
+      "swap": 248.5,
+      "background_cpu_pct": 153.8
+    }
+  ]
+}
