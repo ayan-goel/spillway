@@ -253,3 +253,7 @@ The first head-only attempt stopped during preparation when background load exce
 ## 2026-12-29 · Output-only control
 
 The next attempt confirmed exactly one GPU layer with a 397.86 MiB output mapping and zero repeating layers offloaded. Warning pressure stopped the process after 18.58 seconds. Cleanup took 47 ms with no escalation or swap growth. Retained placement evidence and excluded both partial GPU runs from scoring. Switched to the lower-memory 96-slot retention comparison while waiting for more headroom.
+
+## 2026-12-29 · Frequency policy correctness on Qwen3.5
+
+The 96-slot code run returned all 64 model steps before the final host reading showed warning pressure. Its timings are excluded. All 2,560 ordered expert groups and every known prediction agreed with the reference. Miss counts matched the independent simulation at every step, including 13,303 total misses across the 49-step suffix versus 15,680 for LRU. The new low-memory I/O replay uses the exact misses from each policy to separate read cost from full model residency.

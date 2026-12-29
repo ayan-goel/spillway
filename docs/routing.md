@@ -79,3 +79,9 @@ The [384-slot experiment](results/prefetch-384.json) used 696 MiB of expert payl
 | Code | Prefetch | 49 | 5.89 | 6.50 | +10.4% | 3,729 / 4,046 |
 
 All 2,560 ordered groups per run matched the oracle, and next-token choices matched across modes. Each run's demand miss counts matched the independent simulator. System swap held at 248.5 MiB and pressure was normal. Prefetching added 221 unused reads on prose and 317 on code. Background CPU load was lower in parts of the prefetch runs. There is only one pair per prompt. Keep prefetch opt-in until a broader comparison establishes whether the speed difference persists.
+
+## Isolate the 96-slot read cost
+
+Run `python3 -m bench.storage --retention` with the existing `read-trace` executable. Each policy starts with empty simulated state. Prompt positions seed the simulation, and only the misses from the generated suffix become physical read requests. Code runs LRU first and prose runs frequency first. Both use the same layer barriers, uncached file descriptor and eight scratch slots (14.5 MiB).
+
+The frequency simulator emits the missed IDs in router order for each layer. Each 96-slot LRU request misses because the traversal crosses at least 312 other keys before reuse. The test checks the exact per-step request counts and includes all timed steps. These timings exclude model math, prediction, hit handling and the cost of maintaining the policy. A lower read time alone cannot establish a gain in tokens per second.

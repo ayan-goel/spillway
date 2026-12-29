@@ -15,3 +15,26 @@ class FrequencyTests(unittest.TestCase):
         self.assertEqual(simulate(rows,9)[:10],simulate(rows[:10],9))
         with self.assertRaises(ValueError):
             simulate(rows,7)
+
+    def test_miss_plan_preserves_order_and_layer_identity(self):
+        from bench.frequency import miss_plan
+        a = list(range(8))
+        b = [8, 5, 6, 7, 4, 2, 10, 0]
+        rows = [{"layers": [a, a]}, {"layers": [b, a]}]
+        self.assertEqual(list(miss_plan(rows, 18)), [[a, a], [[8, 10], []]])
+
+    def test_physical_plan_matches_published_misses(self):
+        import json
+        from pathlib import Path
+        from bench.storage import retention_plan
+        root = Path("docs/results")
+        expected = json.loads((root/"frequency.json").read_text())
+        for label, cases in expected.items():
+            rows = json.loads((root/f"routes/{label}.json").read_text())
+            for mode, key in [("lru", "lru_misses"), ("frequency", "aged_misses")]:
+                plan = retention_plan(rows, mode)
+                self.assertEqual(320*len(plan), cases["96"]["requests"])
+                self.assertEqual(sum(len(layer) for step in plan for layer in step),
+                                 cases["96"][key])
+        with self.assertRaises(ValueError):
+            retention_plan(rows, "oracle")
