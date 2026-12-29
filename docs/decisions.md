@@ -99,3 +99,7 @@ Keep the five-second SIGTERM grace period. If the owned child remains alive, sen
 ## 2026-12-28 · Evaluate speculative reads separately from eviction
 
 The 768-slot cache is smaller than the 6 GiB offline replay. Instead of learning an eviction policy, try evaluating the existing router before attention completes. On code, four candidate ranks kept 91% precision and covered 40% of demand misses. Hold speculative bytes apart from live LRU slots so a wrong guess cannot cause an extra eviction. Only retain this optimization if it improves end-to-end timing.
+
+## 2026-12-28 · Reserve four slots for speculative I/O
+
+Deduct four payload slots from the fixed total before constructing the resident LRU. Keep pending writes disjoint from both live slots and demand reads. Only a key selected by the actual router may exchange its staging pointer with a newly reserved slot. Join all workers on return, including destruction after an aborted layer.

@@ -143,3 +143,7 @@ On both code and prose, the native prediction probe preserved all 2,560 ordered 
 ## 2026-12-28 · Prose timing and forecast validation
 
 The complete 768-slot prose pair agreed at all 64 positions. Spillway achieved 6.64 tokens/s to 3.39 for the CPU reference on the 48-position suffix. The math and synthetic prediction probes matched all 5,120 ordered expert groups and all available next-token choices.
+
+## 2026-12-28 · Speculative staging
+
+Six native test groups passed. The integration test issued ten predicted reads, promoted four useful payloads and preserved exactly 16 demand misses. All 24 delivered expert payloads matched fresh direct reads, including after useless predictions and eviction.

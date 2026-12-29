@@ -32,6 +32,21 @@ int main(int argc, char** argv) try {
         }
     }
     if (cache.misses() != 16) return 1;
+    ExpertCache speculative(argv[1], 12, true);
+    Choices guessed{0, 2, 8, 9, 1, 5, 3, 4};
+    for (unsigned layer : {0u, 0u, 39u}) {
+        speculative.predict(layer, guessed);
+        auto slots = speculative.acquire(layer, selected);
+        for (unsigned i = 0; i < 8; ++i) {
+            reader.read({layer, selected[i], slot});
+            if (!std::equal(slot.begin(), slot.end(), slots[i].begin())) return 1;
+        }
+    }
+    // The second group is fully resident. False positives for IDs 8 and 9
+    // must not evict cached IDs or change the number of demand misses.
+    if (speculative.misses() != 16 || speculative.issued() != 10 ||
+        speculative.useful() != 4) return 1;
+    speculative.predict(3, guessed);
     std::cout << "All 27 expert projections match mapped GGUF bytes\n";
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';

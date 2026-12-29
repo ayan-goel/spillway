@@ -1,6 +1,7 @@
 #pragma once
 #include "expert_io.hpp"
 #include "math.hpp"
+#include "prefetch.hpp"
 #include <list>
 #include <memory>
 #include <utility>
@@ -12,6 +13,7 @@ public:
     explicit SlotTable(unsigned slots);
     SlotTable(const SlotTable&) = delete;
     SlotTable& operator=(const SlotTable&) = delete;
+    bool contains(unsigned key) const { return index_.at(key) != order_.end(); }
     std::pair<unsigned, bool> touch(unsigned key);
 
 private:
@@ -25,7 +27,10 @@ using Choices = std::array<unsigned, 8>;
 
 class ExpertCache {
 public:
-    ExpertCache(const std::filesystem::path& path, unsigned slots);
+    ExpertCache(const std::filesystem::path& path, unsigned slots, bool prefetch = false);
+    void predict(unsigned layer, const Choices& guesses);
+    std::size_t issued() const { return issued_; }
+    std::size_t useful() const { return useful_; }
     // Views expire on the next call. The serial decoder must finish all
     // consumers of a layer before requesting the next layer.
     std::array<Bytes, 8> acquire(unsigned layer, const Choices& ids);
@@ -35,6 +40,11 @@ private:
     ExpertReader reader_;
     SlotTable table_;
     std::unique_ptr<std::byte[]> storage_;
+    std::vector<std::span<std::byte>> buffers_;
+    unsigned capacity_;
+    // Destroy pending I/O before releasing its storage or file descriptor.
+    Prefetch pending_;
+    std::size_t issued_ = 0, useful_ = 0;
     bool failed_ = false;
     std::size_t misses_ = 0;
 };
