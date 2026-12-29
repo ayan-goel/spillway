@@ -2,11 +2,14 @@
 
 ## Reference results on the M3 Pro
 
-All speeds are llama.cpp b13791 in tokens/s, using separate synthetic prompt and generation tests. Values are medians of three warmed repetitions with the observed range in parentheses.
+All speeds are llama.cpp b13791 in tokens/s. Each median includes three warmed synthetic samples, with the range in parentheses. The 35B runs used separate processes.
 
 | Model | Prompt, 128 tokens | Decode, 64 tokens | Evidence |
 | --- | ---: | ---: | --- |
 | Qwen3-1.7B Q8_0 | 1,584.30 (1,580.25–1,585.52) | 65.25 (64.87–65.55) | [Raw timings and host samples](results/qwen3-1.7b-b13791.json) |
+| Qwen3.5-35B-A3B Q4_K_M, CPU only | Skipped | **4.43 (4.40–4.55)** | [Timings and host samples](results/qwen35-35b-cpu-tg64.json) |
+
+The 35B reference used six CPU threads, batch one, mmap, no repacking and no GPU offload. Three launches measured 4.400, 4.429 and 4.554 tokens/s. Each included a one-step warmup before the 64 timed steps. Total process times were 30.09, 29.28 and 28.79 seconds including startup. All host checks recorded normal pressure and 248.5 MiB swap. Background CPU ranged from 95.6% to 236.4% of one core. This measures short CPU decode. The mixed Metal attempts did not produce a valid rate.
 
 The control ran on Metal with six CPU threads. Wall time including startup was 3.93 seconds. Pressure stayed normal, swap stayed at 256.5 MiB and sampled background CPU ranged from 266.1% to 277.2% of one core. This is a dense-model control, not a projection of 35B throughput.
 

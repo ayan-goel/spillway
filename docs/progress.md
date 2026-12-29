@@ -55,3 +55,7 @@ Stage logging confirmed the warmup finished and generation repetition one starte
 ## 2026-12-28 · CPU timing capture
 
 The first CPU-only tg64 run reached repetition three before pressure rose at 60.56 seconds. No JSON row was available. Added an isolated-process protocol with one validated CPU row per launch. All 24 benchmark tests passed.
+
+## 2026-12-28 · CPU reference measured on the 35B target
+
+Three separately launched CPU-only llama.cpp runs completed at 4.400, 4.429 and 4.554 tokens/s. Recomputed the median from nanosecond timings and verified the build, model, CPU placement, pressure and swap readings. See [raw data](results/qwen35-35b-cpu-tg64.json). The first speed target is 4.43 tokens/s under this exact protocol. A claim about the fastest llama.cpp configuration still requires a broader placement comparison.
