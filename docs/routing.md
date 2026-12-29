@@ -25,3 +25,7 @@ A simulated miss counts requested bytes. A real SSD may coalesce reads, serve th
 | [Math](results/routes/math.json) | 23 / 41 | 52.8% | 74.4% | 82.9% | 83.9% | 83.9% |
 
 [Exact replay results](results/routes/summary.json). With 6 GiB for experts, LRU missed 95.1, 77.3 and 99.0 MiB per generated step respectively. A perfect future-aware eviction policy gained less than one percentage point on each short trace. The first priority is servicing compulsory misses. Predicting timing can still help overlap reads, but learning eviction has little room here. Longer contexts and more prompts are needed before generalizing.
+
+## Positional reads
+
+`build/check-experts .local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf` compares nine complete expert slots to independent slices of the mapped checkpoint. The reader validates all 120 routed tensors, disables file caching and read-ahead on its own descriptor with Darwin's `F_NOCACHE` and `F_RDAHEAD`, then issues three exact positional reads per request. It checks lengths before reading and fails on premature EOF.

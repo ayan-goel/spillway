@@ -91,3 +91,7 @@ Nine guarded runs completed on the 1.7B control. Median rates were 23.04 tokens/
 ## 2026-12-28 · Captured real Qwen3.5 routes
 
 Recorded and validated 61,440 expert choices over 192 positions in three independent b13791 contexts. Simulating a 6 GiB expert cache gave 82.9–86.7% LRU hits on generated positions. An offline eviction oracle gained under a percentage point. See [routing data](routing.md).
+
+## 2026-12-28 · Direct expert reads
+
+All four native test groups passed. On the real 35B file, every byte matched the mapped reference for expert IDs 0, 127 and 255 in layers 0, 3 and 39, spanning 27 projections. These are payload checks, not inference timings.
