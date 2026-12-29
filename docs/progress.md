@@ -71,3 +71,7 @@ Added Q8_0 row decoding, blockwise matrix-vector multiplication and RMS normaliz
 ## 2026-12-28 · First CPU generation
 
 The C++ decoder produced the first continuation for “The capital of France is”. Early tests disagreed at two of 12 positions. Tracing the first divergent layer exposed differences in reduction order, precision in attention and SiLU rounding. After matching those conventions, all 35 full vocabulary rows across prose, arithmetic and code were bitwise equal to b13791. Free-running generation matched all 24 selected token IDs. See [method and limits](cpu.md).
+
+## 2026-12-28 · Held-out CPU regression check
+
+Three additional prompts unseen during CPU tuning matched b13791 on all 42 full logit rows and 24 generated IDs. The six-prompt set is now a fixed regression test. It is no longer held out for Metal tuning.

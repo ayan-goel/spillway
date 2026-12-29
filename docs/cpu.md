@@ -35,8 +35,11 @@ The oracle uses two CPU threads, no GPU offload, no repacking, FP16 KV and batch
 | The capital of France is | 12 | 12 | 8/8 |
 | 2 + 2 = | 12 | 12 | 8/8 |
 | def square(x): | 11 | 11 | 8/8 |
+| The largest planet in our solar system is | 15 | 15 | 8/8 |
+| How many minutes are in three hours? | 15 | 15 | 8/8 |
+| SELECT name FROM users WHERE | 12 | 12 | 8/8 |
 
-Measured on the M3 Pro with Apple Clang 21, Release mode, December 28, 2026. The regression check rejects nonfinite logits, cosine similarity below 0.999 at any position, a different argmax or a different generated continuation. Cosine compares the whole score distribution while the exact token checks catch small changes near a tie. Byte equality is an additional observation on this machine. These short examples do not establish general parity.
+The last three prompts were first tested after the CPU implementation was committed. Measured on the M3 Pro with Apple Clang 21, Release mode, December 28, 2026. The regression check rejects nonfinite logits, cosine similarity below 0.999 at any position, a different argmax or a different generated continuation. Cosine compares the whole score distribution while the exact token checks catch small changes near a tie. Byte equality is an additional observation on this machine. These short examples do not establish general parity.
 
 ## Numerics
 
