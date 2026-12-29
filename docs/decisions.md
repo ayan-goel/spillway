@@ -131,3 +131,7 @@ The 35B output matrix alone spans 417,177,600 bytes. The earlier isolated test m
 ## 2026-12-29 · Treat small-cache traversal as a distinct problem
 
 Below 313 slots the 40-layer scan has no possible cross-token LRU hits. Remember use counts even for evicted experts, decay stale counts and break ties by age. Test this policy on the small budget where the model predicts an advantage. Do not replace the 384-slot default on evidence from a different working set.
+
+## 2026-12-29 · Read router weights in place
+
+Each of the 40 router matrices in the pinned GGUF has 256 rows of 2,048 float32 values. Reading a fresh copy on every pass moved 80 MiB per token, doubled to 160 MiB with prediction enabled. Read 16 bytes at a time directly from the immutable mapping, sharing the same pairwise accumulation as the original float path. Fixed-size copies avoid relying on an aligned float pointer. This removes temporary copies while leaving the router's weight traffic and the larger expert SSD reads in place.

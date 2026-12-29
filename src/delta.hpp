@@ -2,20 +2,37 @@
 #include "math.hpp"
 #include <arm_neon.h>
 #include <cmath>
+#include <cstring>
 #include <stdexcept>
 
 namespace spillway {
 
 // Qwen3.5's 128-wide recurrent heads and 2048-wide routers are both
 // multiples of sixteen. Preserve the reference CPU's pairwise reduction.
-inline float dot_f32(const float* x, const float* y, std::size_t count) {
+template<class Load>
+inline float dot_reduce(const float* x, std::size_t count, Load load) {
     if (count % 16) throw std::invalid_argument("Misaligned dot length");
     float32x4_t sums[4]{};
     for (std::size_t i = 0; i < count; i += 16) {
         for (unsigned j = 0; j < 4; ++j)
-            sums[j] = vfmaq_f32(sums[j], vld1q_f32(x+i+j*4), vld1q_f32(y+i+j*4));
+            sums[j] = vfmaq_f32(sums[j], vld1q_f32(x+i+j*4), load(i+j*4));
     }
     return vaddvq_f32(vaddq_f32(vaddq_f32(sums[0], sums[2]), vaddq_f32(sums[1], sums[3])));
+}
+
+inline float dot_f32(const float* x, const float* y, std::size_t count) {
+    return dot_reduce(x, count, [y](std::size_t i) { return vld1q_f32(y+i); });
+}
+
+inline float dot_mapped(std::span<const float> x, Bytes row) {
+    if (row.size() != x.size_bytes()) throw std::invalid_argument("Truncated router row");
+    return dot_reduce(x.data(), x.size(), [row](std::size_t i) {
+        // A file mapping provides bytes with no float alignment guarantee.
+        // Fixed-size copies let Clang use vector loads without aliasing casts.
+        float32x4_t v;
+        std::memcpy(&v, row.data()+i*sizeof(float), sizeof(v));
+        return v;
+    });
 }
 
 inline void delta_update(std::span<float> state, std::span<const float> query,

@@ -223,3 +223,7 @@ Moved slot selection into its own module. The optional frequency policy protects
 ## 2026-12-29 · Check retention during inference
 
 Added an experimental CPU frequency mode to the profiler. Six Python checks and four targeted native tests passed. The comparison now rejects a single incorrect miss count even if generated IDs agree. The interactive decoder retains its original eviction policy pending measured benefit.
+
+## 2026-12-29 · Router copies
+
+Confirmed all 40 router shapes and sizes in the pinned GGUF. All 256 synthetic rows matched the old dot product bit for bit with deliberately unaligned data. The truncated-row check and the cache, replay and profiler tests passed. The speed impact remains unmeasured.

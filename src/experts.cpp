@@ -9,9 +9,15 @@
 namespace spillway {
 
 Choices Qwen35::rank(const std::string& p, const Vec& x, std::array<float, 256>& scores) const {
-    auto router = weights(p+"ffn_gate_inp.weight", 2048*256);
+    // Both the forecast and the final route use the same read-only matrix.
+    // A borrowed view avoids two 2 MiB temporary copies per prefetched layer.
+    const auto& t = model_.tensor(p+"ffn_gate_inp.weight");
+    if (t.type != 0 || t.shape.size() != 2 || t.shape[0] != 2048 || t.shape[1] != 256)
+        throw std::invalid_argument("Unexpected router matrix");
+    const auto router = model_.mapping().subspan(t.offset, t.size);
+    constexpr auto stride = 2048*sizeof(float);
     for (unsigned i = 0; i < 256; ++i) {
-        scores[i] = dot_f32(x.data(), router.data()+i*2048, 2048);
+        scores[i] = dot_mapped(x, router.subspan(i*stride, stride));
         if (!std::isfinite(scores[i])) throw std::runtime_error("Nonfinite router score");
     }
     // Mirror full softmax followed by top-eight normalization. Changing the
