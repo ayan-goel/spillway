@@ -1,0 +1,37 @@
+"""Validate and compact a successful pair for inclusion in benchmark evidence."""
+
+import json
+from pathlib import Path
+import sys
+
+from .pairs import score
+from .reference import MODELS
+
+
+def archive(root, label, destination):
+    trace = json.loads(Path(f"docs/results/routes/{label}.json").read_text())
+    ids = [r["token"] for r in trace]
+    prefix = sum(r["prompt"] for r in trace)
+    samples, host = {}, {}
+    for name in ("native", "reference"):
+        source = root / name
+        samples[name] = json.loads((source/"samples.json").read_text())
+        readings = [json.loads(line) for line in (source/"host.jsonl").read_text().splitlines()]
+        args = readings[0]["args"]
+        if (args[0] != f"build/pair-{name}" or args[1] != ".local/models/"+MODELS["qwen"][0]
+                or list(map(int, args[3:])) != ids):
+            raise ValueError("Different model, program or inputs")
+        if len(readings) < 2 or any(not h["ac"] or h["call"] or h["pressure"] != 1 or h["busy"]
+                                    for h in readings):
+            raise ValueError("Incomplete host checks or interference")
+        host[name] = readings
+    rates = score(samples["native"], samples["reference"], ids, prefix)
+    print(label, rates)
+    evidence = {"label": label, "prefix": prefix, "rates_and_ratio": rates, "host": host, "samples": samples}
+    with destination.open("x") as output:
+        json.dump(evidence, output, separators=(",", ":"))
+        output.write("\n")
+
+
+if __name__ == "__main__":
+    archive(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]))

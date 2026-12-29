@@ -123,3 +123,7 @@ All 40 layers ran with positional expert reads in the C++ decoder. After correct
 ## 2026-12-28 · Complete 35B synthetic replay
 
 Verified all 64 top predictions and 2,560 ordered groups using 1,024 live payload slots. The native miss count matched the separate simulator. Added paired reference and native drivers with identical IDs and warmup, tested the comparison gate and kept the unpaired replay separate. All 31 Python tests passed.
+
+## 2026-12-28 · First complete paired timing
+
+One 768-slot, native-first comparison completed with 64/64 identical top predictions. Spillway measured 6.50 tokens/s versus 3.85 tokens/s on six-thread llama.cpp CPU. Two reference-first attempts stopped on pressure during the native pass. Results need repetition and prompt controls. See [evidence](moe.md#initial-comparison).

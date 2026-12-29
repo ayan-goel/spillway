@@ -1,4 +1,8 @@
 import unittest
+import tempfile
+from pathlib import Path
+
+from bench.archive_pair import archive
 
 from bench.pairs import score
 
@@ -12,3 +16,10 @@ class PairTests(unittest.TestCase):
                     [dict(rows[0], ns=0)] + rows[1:], rows[:-1]+[dict(rows[-1], next=0)]]:
             with self.assertRaises(ValueError):
                 score(bad, ref, list(range(64)), 10)
+
+    def test_missing_process_does_not_publish_evidence(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "partial.json"
+            with self.assertRaises(FileNotFoundError):
+                archive(Path(temp), "synthetic", output)
+            self.assertFalse(output.exists())

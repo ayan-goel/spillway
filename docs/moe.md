@@ -31,3 +31,9 @@ On the M3 Pro, `python3 -m bench.check_moe synthetic 64 1024` matched every next
 Build the independent drivers with `sh bench/build_pair.sh` after the native build and [reference setup](cpu.md#compare-with-llamacpp). Run `python3 -m bench.pairs synthetic 1024 reference` or replace the last argument with `native` to reverse order. The fixed prompts use labels `code`, `prose` and `math`.
 
 Both drivers read the same token IDs, run one untimed warmup token (16807) and reset sequence state. Weight pages and the native expert cache survive warmup. The reference uses b13791's CPU backend, six threads, batch one, mmap, disabled repacking and no device offload. Spillway uses native ARM SIMD and dispatch for up to eight concurrent tasks. The timer includes the model step and greedy argmax, excludes process startup, file setup and reporting, and uses the entire generated suffix after excluding prompt positions. Both processes record next-token predictions and nanoseconds. The scorer rejects any different prediction, changed input or missing timing. Compare across process orders because the OS file cache can favor a later launch.
+
+## Initial comparison
+
+In the [first complete synthetic pair](results/pairs/synthetic-native-first.json), Spillway ran first with 768 payload slots (1,392 MiB), followed by llama.cpp CPU. Spillway achieved 6.50 tokens/s versus 3.85 tokens/s for the reference, or 1.69×, with identical greedy choices at all 64 positions. Both processes recorded normal pressure and flat system swap at 248.5 MiB. This is one short synthetic trial. The GPU was not used by either backend.
+
+Two reference-first pairs stopped during Spillway execution on warning pressure, once with 1,024 slots and once with 768. Neither contributes a speed ratio. A single successful ordering is insufficient for a sustained performance claim. The original 4.43 tokens/s upstream result used a separate driver and excluded argmax.
