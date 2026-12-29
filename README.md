@@ -2,7 +2,7 @@
 
 Spillway runs [Qwen3.5-35B-A3B](https://huggingface.co/Qwen/Qwen3.5-35B-A3B) from a 22 GB GGUF on an 18 GiB Mac. It is an experimental C++20 inference engine for Apple silicon with a bounded expert cache, predictive SSD reads and an optional Metal output layer. It runs offline after the model download. The engine has no llama.cpp dependency.
 
-**First result** · On a 12-core M3 Pro, Spillway decoded the same 64 synthetic inputs **1.29–1.69× faster** than six-thread llama.cpp CPU in two matched trials with launch order reversed. Every next-token prediction matched. These are short replays. Memory pressure interrupted other attempts, including the llama.cpp Metal baseline. [Results and raw samples](docs/moe.md#matched-short-replays) · [Progress](docs/progress.md)
+**First 35B comparison** · On a 12-core M3 Pro, Spillway with predictive reads and a Metal vocabulary projection reached **6.10–8.44 tokens/s**, versus **3.92–4.34** for eight-thread llama.cpp CPU on the same file. Each of four short paired replays was 1.51–2.16× faster. All 256 next-token predictions matched. These are single trials per input. Memory pressure interrupted the llama.cpp Metal baseline. [Raw samples and limits](docs/moe.md#first-combined-results) · [Progress](docs/progress.md)
 
 ## Build and run
 
@@ -18,7 +18,7 @@ Save the [pinned Q4_K_M checkpoint](https://huggingface.co/unsloth/Qwen3.5-35B-A
 
 ```sh
 model=.local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf
-build/spillway-run "$model" --tokens 12 "What is the capital of France?"
+build/spillway-run "$model" --prefetch --metal-head --tokens 12 "What is the capital of France?"
 ```
 
 The default is a single turn with greedy decoding, 384 expert slots (696 MiB of payload) and up to 32 generated tokens. The current limit is **128 model steps** including the prompt. The standalone executable does not monitor system pressure. Use AC power with memory headroom.
@@ -43,6 +43,7 @@ The CPU handles the hybrid recurrent and attention layers and the routed experts
 
 | Experiment | Observed result |
 | --- | --- |
+| [35B hybrid vs eight-thread llama.cpp CPU](docs/moe.md#first-combined-results) | 1.51× synthetic, 2.16× prose, 1.56× math and 1.88× code. 384 total expert slots. |
 | [35B demand reads vs six-thread llama.cpp CPU](docs/moe.md#matched-short-replays) | 5.94–6.50 vs 3.85–4.60 tokens/s on synthetic inputs. Single short code, prose and math pairs measured 2.16×, 1.96× and 1.96×, all with Spillway first. |
 | [35B prefetch vs demand](docs/routing.md#first-completed-prefetch-pairs) | +10.4% on code and +11.6% on prose with 384 slots. One pair each, with different background loads. |
 | [35B output matrix only](docs/metal.md#35b-vocabulary-measurement) | 7.90 ms on Metal vs 10.30 ms on CPU, median of five warmed samples. |

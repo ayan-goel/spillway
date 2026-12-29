@@ -183,3 +183,7 @@ Built separate Metal-head plus speculative-read and eight-thread llama.cpp CPU d
 ## 2026-12-28 · Combined chat check
 
 The chat command returned “The capital of France is **Paris**.” with Metal projection and prefetch enabled. The first combined timing attempt was excluded after two high background CPU readings. The runner verified shutdown in 47 ms. Updated the README and design to reflect the implemented CPU/GPU split and checked local links in all 14 Markdown files.
+
+## 2026-12-29 · Hybrid results
+
+The combined Metal vocabulary projection and predictive cache path completed four paired replays at 6.10–8.44 tokens/s versus 3.92–4.34 for eight-thread llama.cpp CPU. Independently recomputed every score and confirmed all 256 greedy choices, normal pressure and unchanged system swap. The archive helper still checked only CPU executable names. Corrected its mode-specific validation and tested both positive and negative cases without changing the measurements. All 48 Python tests passed. See [results and limits](moe.md#first-combined-results).

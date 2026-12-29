@@ -17,8 +17,9 @@ def archive(root, label, destination, hybrid=False):
         samples[name] = json.loads((source/"samples.json").read_text())
         readings = [json.loads(line) for line in (source/"host.jsonl").read_text().splitlines()]
         args = readings[0]["args"]
-        if (args[0] != f"build/pair-{name}" or args[1] != ".local/models/"+MODELS["qwen"][0]
-                or list(map(int, args[3:])) != ids):
+        # Verify the complete launch contract against the requested pair.
+        # A valid hybrid capture must never be relabeled as the CPU-only run.
+        if len(args) != len(ids)+3 or args != commands(ids, int(args[2]), hybrid)[name]:
             raise ValueError("Different model, program or inputs")
         if len(readings) < 2 or any(not h["ac"] or h["call"] or h["pressure"] != 1 or h["busy"]
                                     for h in readings):

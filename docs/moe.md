@@ -55,3 +55,27 @@ Normal pressure and unchanged 248.5 MiB system swap were recorded throughout the
 ## Combined Metal and predictive-read comparison
 
 Use `sh bench/build_pair.sh` to rebuild both variants. Adding `--hybrid` to `python3 -m bench.pairs code 384 native` selects the 35B Metal vocabulary head and top-four speculative reads, with 380 resident and four staging slots. It also selects an eight-thread CPU-only llama.cpp reference. The two drivers still get the same file, warmup, reset, 64 IDs and timing boundaries. The flag changes both the native path and the reference thread count. Do not attribute differences from earlier six-thread results solely to the GPU.
+
+### First combined results
+
+On December 28–29, 2026, the M3 Pro completed one hybrid pair per input. Spillway used four speculative buffers inside 384 total expert slots, CPU inference and a Metal vocabulary projection. The reference used the same Q4_K_M checkpoint via b13791 on eight CPU threads without GPU offload. All 256 next-token choices matched. The fixed prompt suffixes are replays of greedy output, not independent live conversations.
+
+| Input | First | Timed steps | Spillway tokens/s | llama.cpp tokens/s | Ratio |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [Synthetic](results/pairs/hybrid-synthetic.json) | Spillway | 64 | 6.10 | 4.05 | 1.51× |
+| [Prose](results/pairs/hybrid-prose.json) | llama.cpp | 48 | 8.44 | 3.92 | 2.16× |
+| [Math](results/pairs/hybrid-math.json) | Spillway | 41 | 6.37 | 4.10 | 1.56× |
+| [Code](results/pairs/hybrid-code.json) | llama.cpp | 49 | 8.17 | 4.34 | 1.88× |
+
+The median of the four paired ratios was 1.72×. This describes four different inputs and is not a repeated-trial confidence interval. Both reference-first trials showed larger gains than both native-first trials. Input type and launch order are confounded. The first code attempt stopped on background CPU load before yielding a pair and was excluded.
+
+| Input | Spillway prompt seconds | Reference prompt seconds | Spillway wall seconds | Reference wall seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Synthetic | — | — | 12.47 | 30.57 |
+| Prose | 2.95 | 6.73 | 10.55 | 33.94 |
+| Math | 3.57 | 6.43 | 10.74 | 30.67 |
+| Code | 2.61 | 5.17 | 9.42 | 29.98 |
+
+Wall time includes initialization, warmup, model steps and teardown. Prompt processing here uses single-token steps. Swap stayed at 240.5 MiB and pressure stayed normal at every recorded reading. The guard checked the host before each separate process, so the two halves could be separated by a wait for lower load. No valid 35B llama.cpp Metal baseline was established.
+
+To validate and save a completed pair, use `python3 -m bench.archive_pair RUN_DIRECTORY LABEL NEW_OUTPUT_FILE --hybrid`. The validator checks the mode-specific executable names, model path, token IDs, slots and recorded host conditions before recomputing scores.
