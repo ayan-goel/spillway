@@ -195,3 +195,7 @@ Prepared a 16-pair counterbalanced test of the existing 35B hybrid build. The in
 ## 2026-12-29 · Multi-turn implementation
 
 Added interactive input, reset, turn-boundary accounting and a 2,048-step limit in the 35B engine. The C++ fixture verified overflow rejection without state changes, the final token at a length cap and an early stop. The real tokenizer passed whitespace and marker-boundary checks. The full-model long-context run is pending a safe power and memory window.
+
+## 2026-12-29 · Long-run harness ready
+
+Built separate long-context Spillway, eight-thread CPU and four- and twelve-layer Metal reference drivers. Encoded three two-turn prompt pairs with 84, 107 and 91 total input IDs before generated replies. Three timing tests passed, including rejection of mismatched continuations and unconfirmed GPU placement. See [method](long.md). No performance numbers yet.

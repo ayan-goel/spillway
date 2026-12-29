@@ -1,0 +1,98 @@
+"""Measure two free-running turns with identical prompts and stop rules."""
+
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+from .host import Host
+from .reference import MODELS, capture
+
+QUESTIONS = {
+    "queue": [
+        "Design a bounded work queue for a small image service. Explain backpressure, cancellation and shutdown in detail. Use a concrete example with three workers.",
+        "Use your same example. Walk through what happens when two workers hang and ten new requests arrive. Include precise timeout behavior and how you would test it.",
+    ],
+    "orchard": [
+        "An orchard has 18 rows with 12 trees each. Each tree yields 45 apples, but every third row loses one fifth of its harvest. Explain the calculation step by step and give a second way to verify it.",
+        "Now sell that harvest in boxes of 32 apples. Explain how many full boxes and leftover apples there are, and how the answer changes if the loss doubles.",
+    ],
+    "library": [
+        "Write a scene in a quiet library where a student finds a letter dated a year in the future. Use close third person and avoid explaining the mystery. Write at least three paragraphs.",
+        "Continue the same scene from the librarian's perspective. Refer to a detail from the first scene and let a small physical action change what the letter means.",
+    ],
+}
+
+
+def placement(log, layers):
+    if f"offloaded {layers}/41 layers to GPU" not in log:
+        raise ValueError("Reference layer placement unconfirmed")
+    if not layers:
+        return 0
+    sizes = re.findall(r"(?:MTL\d+|Metal)(?:_Mapped)?\s+model buffer size\s*=\s*([0-9.]+) MiB", log)
+    total = sum(map(float, sizes))
+    if total <= 0:
+        raise ValueError("No confirmed Metal weight buffer")
+    return total
+
+
+def metrics(native, reference, prompts):
+    # Exclude the first token of each turn from decode. Weight by actual
+    # token counts and include all waits, not just the fastest iterations.
+    steps = 0
+    durations = [0, 0]
+    for a, b, prompt in zip(native["turns"], reference["turns"], prompts, strict=True):
+        if a["input"] != prompt or b["input"] != prompt or a["output"] != b["output"]:
+            raise ValueError("Input or generated sequence differs")
+        if len(a["output"]) < 2:
+            raise ValueError("No measurable decode interval")
+        steps += len(a["output"]) - 1
+        for i, row in enumerate((a, b)):
+            if row["ttft_ns"] <= 0 or row["decode_ns"] <= 0:
+                raise ValueError("Invalid timing")
+            durations[i] += row["decode_ns"]
+    if steps == 0:
+        raise ValueError("Empty trial")
+    return {"steps": steps, "rates": [steps*1e9/t for t in durations], "ratio": durations[1]/durations[0]}
+
+
+def inputs(label):
+    args = ["build/context/turn-ids", ".local/models/"+MODELS["qwen"][0], *QUESTIONS[label]]
+    lines = subprocess.check_output(args, text=True).splitlines()
+    return [list(map(int, row.split())) for row in lines]
+
+
+def compare(label, layers, limit, first, ready=Host.read):
+    if layers not in (0, 4, 12) or not 2 <= limit <= 256 or first not in ("native", "reference"):
+        raise ValueError("Invalid trial settings")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    folder = Path(".local/runs") / f"{stamp}-long-{label}-{layers}"
+    prompts = inputs(label)
+    programs = {"native": "turn-native", "reference": f"turn-ref-{layers}"}
+    common = [".local/models/"+MODELS["qwen"][0], "384", str(limit),
+              *[",".join(map(str, turn)) for turn in prompts]]
+    captures = {}
+    baseline = None
+    print(folder, flush=True)
+    for name in sorted(programs, key=lambda key: key != first):
+        h = ready()
+        if baseline is None:
+            baseline = h.swap
+        if reason := h.blocker() or h.blocker(baseline):
+            raise SystemExit(reason)
+        stage = folder / name
+        stage.mkdir(parents=True)
+        args = ["build/context/"+programs[name], *common]
+        captures[name] = capture(args, stage, h, timeout=600, swap_baseline=baseline)
+        if name == "reference":
+            size = placement((stage/"stderr.log").read_text(), layers)
+            print("Metal weight buffer MiB", size, flush=True)
+    result = metrics(captures["native"], captures["reference"], prompts)
+    print(result, flush=True)
+    return result
+
+
+if __name__ == "__main__":
+    compare(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4])

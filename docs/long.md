@@ -1,0 +1,23 @@
+# Longer conversations and partial Metal
+
+The original short comparisons replayed fixed IDs. This second study generates each answer independently. No model has seen the other's output during the trial. The three held-out conversations are fixed in [long.py](../bench/long.py) before collecting any performance data. They cover a technical design with follow-up questions, a numerical problem with changed conditions, and a story with a perspective change.
+
+## Run
+
+Use the [pinned GGUF and llama.cpp library](benchmarks.md#pinned-inputs) and the [matching test headers](cpu.md#compare-with-llamacpp). The long drivers build separately from the original timings.
+
+```sh
+sh bench/build_long.sh
+python3 -m bench.long queue 0 128 native
+python3 -m bench.long queue 4 128 reference
+```
+
+The arguments are conversation label (`queue`, `orchard`, `library`), reference GPU layer count (0, 4, 12), maximum tokens per answer, and which process starts first. Check each run's logs before increasing GPU placement. Only run with normal pressure on a quiet Mac on AC, outside calls. All normal benchmark guards remain active.
+
+## Method
+
+- Both processes receive the same pre-tokenized turns including non-thinking chat markers. They use batch one, a 2,048-position context and a single untimed warmup token followed by a sequence reset. They retain recurrent and KV history across the two timed turns.
+- Each reply uses greedy argmax and stops at the same end markers or its output limit. If capped, the next turn consumes the last output token and a turn delimiter before the next message. Both engines must return the exact same IDs and lengths to claim a speed ratio.
+- The first-token timer starts before processing each new turn. Decode excludes that first token and runs through the last visible token, including all model steps, synchronization and argmax. Divide the sum of post-first output tokens by their combined elapsed time. Record model construction, warmup, first-token latency, context position and Darwin process peak RSS separately. RSS includes resident file-backed pages and is not the same as private memory or system pressure.
+- Spillway uses the Metal vocabulary head, top-four prefetch and 384 total slots. The eight-thread b13791 reference disables repacking and leaves the 18.125 GiB routed matrices CPU-mapped. With Metal enabled, the last four or twelve repeating layers may offload their dense work. The captured log must confirm the requested offloaded count and a nonzero Metal weight buffer. This is a partial offload test. It is not a fully resident GPU benchmark.
+- If trajectories diverge, record the first disagreement and do not report a matched generation speedup. A fixed-ID replay can still diagnose which stage is expensive. A pressure stop is an incomplete trial, not a throughput value.

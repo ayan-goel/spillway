@@ -119,3 +119,7 @@ The original reference used the M3 Pro's six performance cores as the thread-cou
 ## 2026-12-29 · Retain multi-turn state across 2,048 positions
 
 The 35B model has ten full attention layers with two 256-element KV heads each. Half-precision K and V use 20 KiB per position, or 40 MiB at 2,048 positions. DeltaNet memory is constant in context length. Use a separate build for context work to leave the replication binaries unchanged. Keep the original prompt, all generated IDs and the turn boundary in sequence order. Reject a request that exceeds remaining capacity before consuming any input.
+
+## 2026-12-29 · Separate long generation from short replays
+
+Freeze new two-turn workloads before performance tuning. Use common token IDs and identical greedy stopping rules while generating independently. Keep the reference expert matrices file-backed and start with four dense layers offloaded because maximum offload previously hit warning pressure. Require actual Metal allocation evidence. Never infer GPU use merely from the library being linked.
