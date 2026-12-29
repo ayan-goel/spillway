@@ -8,9 +8,14 @@
 
 namespace spillway {
 
+using Choices = std::array<unsigned, 8>;
+enum class Retention { lru, frequency };
+using Reservations = std::array<std::pair<unsigned, bool>, 8>;
+
 class SlotTable {
 public:
-    explicit SlotTable(unsigned slots);
+    explicit SlotTable(unsigned slots, Retention policy = Retention::lru);
+    Reservations reserve(unsigned layer, const Choices& ids);
     SlotTable(const SlotTable&) = delete;
     SlotTable& operator=(const SlotTable&) = delete;
     bool contains(unsigned key) const { return index_.at(key) != order_.end(); }
@@ -21,13 +26,15 @@ private:
     std::list<Entry> order_;
     std::array<std::list<Entry>::iterator, 40*256> index_;
     unsigned capacity_;
+    Retention policy_;
+    unsigned positions_ = 0;
+    std::array<std::uint16_t, 40*256> counts_{};
 };
-
-using Choices = std::array<unsigned, 8>;
 
 class ExpertCache {
 public:
-    ExpertCache(const std::filesystem::path& path, unsigned slots, bool prefetch = false);
+    ExpertCache(const std::filesystem::path& path, unsigned slots, bool prefetch = false,
+                Retention policy = Retention::lru);
     void predict(unsigned layer, const Choices& guesses);
     std::size_t issued() const { return issued_; }
     std::size_t useful() const { return useful_; }

@@ -215,3 +215,7 @@ The first hybrid profiling attempt encountered pressure before completing a toke
 ## 2026-12-29 · First complete stage profile
 
 The low-memory 96-slot CPU run completed with exact routes and known predictions. Exposed reads took 73.8% of suffix time with no cache hits. An aging frequency simulation reduced misses on all four 96-slot workloads but regressed two of the 384-slot workloads. The first partial Metal attempt stopped at library initialization under CPU load. The native-first long run stopped on pressure at 4.15 seconds. Both exits were verified. No long speed claim.
+
+## 2026-12-29 · Native retention policy
+
+Moved slot selection into its own module. The optional frequency policy protects all eight selected IDs before choosing victims. The default remains LRU. Both policies matched independent Python simulations at every position across four traces and four capacities (32 replays, 2,048 positions). Each group had eight distinct, in-bounds slots. These checks exercise allocation decisions without reading model weights.

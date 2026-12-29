@@ -1,33 +1,7 @@
 #include "expert_cache.hpp"
 #include "parallel.hpp"
-#include <bitset>
 
 namespace spillway {
-
-SlotTable::SlotTable(unsigned slots) : capacity_(slots) {
-    // Eight simultaneously live experts must fit. The upper bound keeps
-    // this Mac's experimental resident payload below 6 GiB.
-    if (slots < 8 || slots > 6ULL * 1024*1024*1024 / ExpertReader::slot_bytes)
-        throw std::invalid_argument("Expert cache outside supported range");
-    index_.fill(order_.end());
-}
-
-std::pair<unsigned, bool> SlotTable::touch(unsigned key) {
-    auto& found = index_.at(key);
-    if (found != order_.end()) {
-        order_.splice(order_.end(), order_, found);
-        return {found->second, true};
-    }
-    unsigned slot = order_.size();
-    if (slot == capacity_) {
-        auto [old, victim] = order_.front();
-        index_[old] = order_.end();
-        order_.pop_front();
-        slot = victim;
-    }
-    found = order_.emplace(order_.end(), key, slot);
-    return {slot, false};
-}
 
 namespace {
 unsigned available(unsigned slots, bool enabled) {
@@ -38,8 +12,8 @@ unsigned available(unsigned slots, bool enabled) {
 }
 }
 
-ExpertCache::ExpertCache(const std::filesystem::path& path, unsigned slots, bool prefetch)
-    : reader_(path), table_(available(slots, prefetch)),
+ExpertCache::ExpertCache(const std::filesystem::path& path, unsigned slots, bool prefetch, Retention policy)
+    : reader_(path), table_(available(slots, prefetch), policy),
       storage_(std::make_unique_for_overwrite<std::byte[]>(slots * ExpertReader::slot_bytes)),
       capacity_(available(slots, prefetch)), pending_(reader_) {
     for (unsigned i = 0; i < slots; ++i)
@@ -62,21 +36,14 @@ void ExpertCache::predict(unsigned layer, const Choices& guesses) {
 
 std::array<Bytes, 8> ExpertCache::acquire(unsigned layer, const Choices& ids) {
     if (failed_) throw std::runtime_error("Cache invalid after failed read");
-    if (layer >= 40) throw std::invalid_argument("Invalid MoE layer");
-    std::bitset<256> selected;
-    for (unsigned id : ids) {
-        if (id >= 256 || selected.test(id)) throw std::invalid_argument("Invalid route");
-        selected.set(id);
-    }
-
+    // A failed reservation may already have recycled a previous slot.
+    failed_ = true;
+    auto group = table_.reserve(layer, ids);
     std::array<Bytes, 8> views;
     std::array<ExpertRead, 8> reads;
     unsigned n = 0;
-    // A group has eight distinct keys. With at least eight LRU slots no
-    // reservation from this call can be evicted by a later key in this group.
-    failed_ = true;
     for (unsigned i = 0; i < ids.size(); ++i) {
-        auto [slot, hit] = table_.touch(layer*256 + ids[i]);
+        auto [slot, hit] = group[i];
         auto& buffer = buffers_[slot];
         if (!hit) {
             const auto index = pending_.find(layer, ids[i]);
