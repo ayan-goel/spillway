@@ -107,3 +107,7 @@ Recorded a synthetic path matching the b13791 generation procedure with no promp
 ## 2026-12-28 · Quantized expert and output math
 
 Added native ARM Q4_K, Q5_K and Q6_K matrix-vector products with Q8_K activation packing. `sh bench/check_k.sh` linked only the check against the pinned ggml CPU library. Across 128 rows × three inputs × four projection samples (1,536 dot products), every result matched exactly. This verifies the sampled operations before assembling the MoE blocks.
+
+## 2026-12-28 · Bounded live expert cache
+
+The C++ cache now fills real payload slots concurrently, joins all reads before consumption and reuses the least recently used slots. Five CTest groups passed. The integrated reader test compared 24 complete slots against fresh reads from layers 0 and 39 and confirmed 16 misses on two distinct groups plus one repeated group. No throughput claim yet.

@@ -79,3 +79,7 @@ Use independent positional reads after exact routing, joined before consuming th
 ## 2026-12-28 · Preserve packed expert weights
 
 The 35B checkpoint mixes Q4_K gate/up projections, Q5_K down projections and a Q6_K vocabulary head. Compute directly from the packed layouts using ARM integer dot products and per-group scales. Retain Q8_K activation packing and the reference accumulation order so numerical errors can be isolated per layer. The test compares with [ggml quantization](https://github.com/ggml-org/llama.cpp/blob/b13791/ggml/src/ggml-quants.c) and its ARM dot kernels.
+
+## 2026-12-28 · Cache ownership
+
+A single serial decoder requests eight distinct experts per layer. A synchronous join makes all slots valid together, and the views expire on the next group. A failed fill invalidates the cache. This avoids serving bytes left by an evicted expert. The 6 GiB upper bound applies to expert payload only. Begin with a smaller allocation while sharing the Mac.
