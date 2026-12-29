@@ -41,3 +41,9 @@ Run `python3 -m bench.storage` after building the reader. The simulator emits th
 | Math (41 steps) | 43.67 | 29.09 |
 
 [Raw samples](results/storage.json) contain pairs of miss count and elapsed nanoseconds for each step. The arithmetic mean includes the long stalls when estimating total elapsed time. This was a single pass per mode on each trace. The file descriptor requests uncached reads, but hardware-level SSD traffic was not measured. The ratio of these timings is not an inference speedup. It excludes hit handling, memory pressure from a full cache, all model math and prefill. The workloads differ from synthetic tg64.
+
+## Synthetic workload cross-check
+
+`python3 -m bench.routes synthetic` uses 64 deterministic random IDs after the same two warmup draws as the tg64 harness, with an empty context. It captures selected experts and next-token predictions for subsequent correctness tests. It does not include a warmup token in the cache simulation. This approximates the llama-bench input procedure. It does not instrument the upstream benchmark binary itself.
+
+The [synthetic trace](results/routes/synthetic.json) achieved 81.75% simulated 6 GiB LRU hits versus 81.80% with offline eviction. Across all 64 positions the 3,738 misses represented 105.86 MiB per step. The [parallel direct-read replay](results/synthetic-io.json) took a mean of 18.90 ms per position on one pass. Even though more bytes missed per position, the trace had different per-layer concurrency and host conditions. Do not infer a sustained device bandwidth specification from this test.

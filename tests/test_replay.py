@@ -24,3 +24,12 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(len(plan), 63)
         self.assertEqual(plan[-1][-1], [11])
         self.assertEqual(sum(len(ids) for step in plan for ids in step), 1)
+
+    def test_synthetic_starts_with_empty_cache(self):
+        from bench.replay import schedule
+        rows = [{"token": 1, "prompt": False, "layers": [list(range(8)) for _ in range(40)]}
+                for _ in range(64)]
+        plan = schedule(rows, 6)
+        self.assertEqual(len(plan), 64)
+        self.assertEqual(sum(map(len, plan[0])), 320)
+        self.assertEqual(sum(map(len, plan[1])), 0)

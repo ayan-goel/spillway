@@ -31,9 +31,9 @@ bool capture(ggml_tensor* tensor, bool ask, void* data) {
     return true;
 }
 
-void emit(const Trace& trace, llama_token token, bool prompt) {
+void emit(const Trace& trace, llama_token token, bool prompt, llama_token next) {
     std::cout << "{\"token\":" << token << ",\"prompt\":" << (prompt ? "true" : "false")
-              << ",\"layers\":[";
+              << ",\"next\":" << next << ",\"layers\":[";
     for (std::size_t l = 0; l < trace.layer; ++l) {
         std::cout << (l ? ",[" : "[");
         for (int j = 0; j < 8; ++j) std::cout << (j ? "," : "") << trace.choices[l][j];
@@ -69,10 +69,20 @@ int main(int argc, char** argv) {
     std::vector<llama_token> prompt(64);
     int n = llama_tokenize(vocab, text.data(), text.size(), prompt.data(), prompt.size(), false, false);
     if (!batch || n < 1 || n >= 64) return 1;
+    const bool synthetic = text == "--tg64";
+    const auto width = llama_vocab_n_tokens(vocab);
+    if (synthetic) {
+        // b13791 consumes an initial ID and an unused successor for warmup.
+        // Its timed decode begins with a cleared sequence.
+        if (llama_vocab_get_add_bos(vocab)) return 1;
+        std::srand(1);
+        std::rand();
+        std::rand();
+    }
     std::cout << '[';
     llama_token next = 0;
     for (llama_pos pos = 0; pos < 64; ++pos) {
-        const auto id = pos < n ? prompt[pos] : next;
+        const auto id = synthetic ? std::rand() % width : (pos < n ? prompt[pos] : next);
         trace.layer = 0;
         llama_batch_ext_clear(batch);
         if (llama_batch_ext_add_token(batch, 0, id) != 0 ||
@@ -86,7 +96,7 @@ int main(int argc, char** argv) {
         }
         next = std::max_element(logits, logits + llama_vocab_n_tokens(vocab)) - logits;
         if (pos) std::cout << ',';
-        emit(trace, id, pos < n);
+        emit(trace, id, !synthetic && pos < n, next);
     }
     std::cout << "]\n";
     llama_batch_ext_free(batch);

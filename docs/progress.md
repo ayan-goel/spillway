@@ -99,3 +99,7 @@ All four native test groups passed. On the real 35B file, every byte matched the
 ## 2026-12-28 · Timed direct reads
 
 Compared serial and concurrent real-file reads for the same 6 GiB LRU miss sequence on each recorded prompt. Mean per-step read time fell from 43.67–56.06 ms to 29.09–37.07 ms across three traces. Recorded raw timings and [limits](routing.md#physical-read-replay-on-the-m3-pro). All four CTest groups and 29 Python tests passed.
+
+## 2026-12-28 · Benchmark-style access pattern
+
+Recorded a synthetic path matching the b13791 generation procedure with no prompt. The 6 GiB LRU missed 3,738 of 20,480 requests. Direct reads for these misses averaged 18.90 ms per step in one parallel replay. This is a storage-only result. All 30 Python tests passed.

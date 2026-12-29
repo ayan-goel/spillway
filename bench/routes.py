@@ -8,6 +8,7 @@ from .host import Host
 from .reference import MODELS, capture
 
 PROMPTS = {
+    "synthetic": "--tg64",
     "code": "Write a Python function that merges two sorted lists. Explain the running time.",
     "prose": "Explain why the sky is blue in terms a ten year old would understand.",
     "math": "Find all positive integers n such that n squared plus 20n plus 11 is a perfect square.",

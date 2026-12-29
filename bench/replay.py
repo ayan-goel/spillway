@@ -56,7 +56,7 @@ def schedule(rows, gib, policy="lru"):
     # All experts have the same payload. Prefill seeds the cache but only
     # decode requests contribute to the reported per-token cost.
     start = sum(row["prompt"] for row in rows)
-    if not 0 < start < len(rows) or not all(row["prompt"] for row in rows[:start]):
+    if not 0 <= start < len(rows) or not all(row["prompt"] for row in rows[:start]):
         raise ValueError("Expected prompt prefix and generated suffix")
     cold = misses(ids, slots(gib), policy)[start*320:]
     flags = iter(cold)
