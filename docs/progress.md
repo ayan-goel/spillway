@@ -7,3 +7,7 @@
 - Deferred heavy measurements while macOS reported warning-level pressure and roughly 27 GiB of existing swap. No inference rates or correctness claims yet.
 
 Next step is the Gemma reference, then Qwen on the same machine.
+
+## 2026-12-28 · Host checks
+
+Six host tests passed with `python3 -m unittest discover -s tests -v`. A live preflight detected simultaneous work and pressure level 2 and correctly deferred the run.

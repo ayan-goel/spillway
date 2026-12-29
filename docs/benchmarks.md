@@ -30,3 +30,9 @@ On the 12-core M3 Pro (six performance cores), 18 GiB, macOS 27.2.1 build 26B131
 Freeze a public prompt set covering code, prose and math before tuning. Keep tuning prompts separate. Reuse exact prompt token IDs, batch one, 2,048 context, 256 greedy output tokens, identical EOS policy, no drafts and no prompt reuse. Save token IDs and verify parity before timing. If outputs diverge, report the first disagreement and replay fixed IDs for diagnostic timing only.
 
 Use warm sessions, one untimed pass then five paired runs per prompt, alternating engine order. Time load and time to first token separately. For decode, divide 255 by synchronized wall time from first token to last. Report every sample, median paired ratio and range, peak process memory, system pressure, swap change, useful and wasted read bytes and stalled time. Identify OS cache effects. Do not infer physical SSD traffic from logical read calls alone.
+
+### Host checks
+
+Run `python3 -m bench.host` from the checkout. It reads AC power, memory pressure, audio/call assertions, process CPU, swap and disk space without changing system settings. It flags builds, busy collectors and aggregate background use of 1.5 CPU cores or more. Audio assertions are conservative indicators and can miss calls. Check the calendar and active workload independently before starting.
+
+A pressure level other than normal, less than 40 GiB free or new swap of at least 256 MiB disqualifies a run. Existing swap is recorded separately because it can persist after the load has stopped. These are host protection limits, not performance targets.
