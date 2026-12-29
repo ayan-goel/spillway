@@ -33,3 +33,14 @@ These adjacent intervals partition wall time on the decoding thread. In-flight r
 In the [96-slot CPU profile](results/profile-code-96.json) the 49 code suffix steps averaged 173.51 ms exposed reads (73.8%), 33.86 ms attention (14.4%), 11.24 ms expert math (4.8%) and 9.65 ms output (4.1%). All 64 steps matched the reference routes. Pressure was normal and swap held at 951.81 MiB. This is a deliberately constrained CPU profile without prefetch, not a measurement of the default 384-slot hybrid backend.
 
 Every one of the 20,480 expert requests missed. At least 312 other layer-specific expert IDs intervene before reuse. A 96-slot global LRU cannot retain a key across this traversal. A [trace-only simulation](results/frequency.json) counted each requested expert, halved counts every eight steps and evicted by lowest count then oldest use, protecting all eight live choices. At 96 slots it removed 13.9–19.0% of misses. At 384 it made code and prose worse. Keep LRU as the control for larger budgets. Run `python3 -m bench.frequency` to reproduce the simulation.
+
+## Retention experiment
+
+Use the same release build and input for both commands, in separate processes. Alternate which starts first across replications. A smaller slot count keeps this test independent of the larger hybrid trials.
+
+```sh
+python3 -m bench.profile code cpu --slots 96
+python3 -m bench.profile code frequency --slots 96
+```
+
+Both use CPU inference without speculative reads. The frequency variant changes only eviction. The profiler checks ordered router selections, known predictions and the number of cache misses at every position against the matching simulation. It reports total suffix model steps per second, summed misses and exposed read time per step. This timer ends before argmax, unlike the paired llama.cpp comparison.

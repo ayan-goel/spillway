@@ -219,3 +219,7 @@ The low-memory 96-slot CPU run completed with exact routes and known predictions
 ## 2026-12-29 · Native retention policy
 
 Moved slot selection into its own module. The optional frequency policy protects all eight selected IDs before choosing victims. The default remains LRU. Both policies matched independent Python simulations at every position across four traces and four capacities (32 replays, 2,048 positions). Each group had eight distinct, in-bounds slots. These checks exercise allocation decisions without reading model weights.
+
+## 2026-12-29 · Check retention during inference
+
+Added an experimental CPU frequency mode to the profiler. Six Python checks and four targeted native tests passed. The comparison now rejects a single incorrect miss count even if generated IDs agree. The interactive decoder retains its original eviction policy pending measured benefit.

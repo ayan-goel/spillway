@@ -12,7 +12,7 @@ public:
     static constexpr unsigned capacity = 2048;
     using Head = std::function<Vec(std::span<const float>)>;
     explicit Qwen35(const std::filesystem::path& path, unsigned slots, bool prefetch = false,
-                    Head head = {});
+                    Head head = {}, Retention policy = Retention::lru);
     Vec step(unsigned id, bool forecast = false, StepProfile* profile = nullptr) {
         return forward(id, forecast, profile, true);
     }

@@ -26,12 +26,13 @@ void emit(const std::array<spillway::Choices, 40>& layers) {
 
 int main(int argc, char** argv) try {
     if (argc < 4) {
-        std::cerr << "Usage: spillway-moe MODEL SLOTS [--forecast|--prefetch|--profile-hybrid|--profile-cpu] TOKEN_ID...\n";
+        std::cerr << "Usage: spillway-moe MODEL SLOTS [--forecast|--prefetch|--profile-hybrid|--profile-cpu|--profile-frequency] TOKEN_ID...\n";
         return 2;
     }
     const std::string_view option(argv[3]);
     const bool hybrid = option == "--profile-hybrid";
-    const bool profile = hybrid || option == "--profile-cpu";
+    const bool frequency = option == "--profile-frequency";
+    const bool profile = hybrid || frequency || option == "--profile-cpu";
     const bool prefetch = hybrid || option == "--prefetch";
     const bool forecast = option == "--forecast";
     std::unique_ptr<spillway::ModelFile> file;
@@ -40,7 +41,8 @@ int main(int argc, char** argv) try {
         file = std::make_unique<spillway::ModelFile>(argv[1]);
         head = spillway::make_metal_head(file->data("output.weight"));
     }
-    spillway::Qwen35 model(argv[1], parse(argv[2]), prefetch, std::move(head));
+    auto policy = frequency ? spillway::Retention::frequency : spillway::Retention::lru;
+    spillway::Qwen35 model(argv[1], parse(argv[2]), prefetch, std::move(head), policy);
     spillway::StepProfile times;
     std::cout << '[';
     int start_index = (forecast || prefetch || profile) ? 4 : 3;

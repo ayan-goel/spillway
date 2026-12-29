@@ -1,13 +1,15 @@
 """Split exposed 35B model-step latency into nonoverlapping stage intervals."""
 
+import argparse
 from datetime import datetime, timezone
-from pathlib import Path
 import json
-import sys
+from pathlib import Path
 
+from .frequency import simulate
 from .host import Host
 from .prefetch import validate
 from .reference import MODELS, capture
+from .replay import misses
 
 
 def report(rows, prefix):
@@ -30,25 +32,49 @@ def report(rows, prefix):
     return {k: {"mean_ms": v / (len(suffix)*1e6), "pct": v*100/elapsed} for k, v in totals.items()}
 
 
-def profile(label, backend="hybrid", ready=Host.read):
-    if backend not in {"hybrid", "cpu"}:
+def check_retention(trace, rows, slots, backend):
+    # Early reads use four staging buffers. Only demand reservations can
+    # change residency, so the same LRU oracle applies to the remaining slots.
+    if backend == "frequency":
+        expected = simulate(trace, slots)
+    else:
+        keys = [layer*256+i for row in trace for layer, ids in enumerate(row["layers"]) for i in ids]
+        flags = iter(misses(keys, slots - (4 if backend == "hybrid" else 0), "lru"))
+        expected = [sum(next(flags) for group in row["layers"] for _ in group) for row in trace]
+    if [row["misses"] for row in rows] != expected:
+        raise ValueError("Observed misses differ from retention simulation")
+
+
+def profile(label, backend="hybrid", ready=Host.read, *, slots=384, root=Path(".local/runs")):
+    if backend not in {"hybrid", "cpu", "frequency"}:
         raise ValueError("Unknown profile backend")
     trace = json.loads(Path(f"docs/results/routes/{label}.json").read_text())
-    args = ["build/context/spillway-moe", ".local/models/"+MODELS["qwen"][0], "384",
+    args = ["build/context/spillway-moe", ".local/models/"+MODELS["qwen"][0], str(slots),
             "--profile-"+backend, *[str(row["token"]) for row in trace]]
     h = ready()
     if reason := h.blocker():
         raise SystemExit(reason)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    folder = Path(".local/runs") / f"{stamp}-profile-{label}-{backend}"
+    folder = root / f"{stamp}-profile-{label}-{backend}-{slots}"
     folder.mkdir(parents=True)
     print(folder, flush=True)
     rows = capture(args, folder, h, timeout=180)
     validate(trace, rows)
-    summary = report(rows, sum(row["prompt"] for row in trace))
+    check_retention(trace, rows, slots, backend)
+    prefix = sum(row["prompt"] for row in trace)
+    summary = report(rows, prefix)
     (folder/"profile.json").write_text(json.dumps(summary, indent=2)+"\n")
-    print(summary, flush=True)
+    suffix = rows[prefix:]
+    result = {"tokens_per_sec": len(suffix)*1e9/sum(row["ns"] for row in suffix),
+              "misses": sum(row["misses"] for row in suffix), "reads_ms": summary["reads"]["mean_ms"]}
+    print(result, flush=True)
+    return result
 
 
 if __name__ == "__main__":
-    profile(*sys.argv[1:])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("label", choices=["code", "prose", "math", "synthetic"])
+    parser.add_argument("backend", choices=["hybrid", "cpu", "frequency"], nargs="?", default="hybrid")
+    parser.add_argument("--slots", type=int, default=384)
+    args = parser.parse_args()
+    profile(args.label, args.backend, slots=args.slots)

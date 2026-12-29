@@ -14,3 +14,38 @@ class ProfileTests(unittest.TestCase):
     def test_rejects_overlap(self):
         with self.assertRaises(ValueError):
             report([{"ns": 100, "stage_ns": {"reads": 99, "output": 5}}], 0)
+
+    def test_small_cache_profile_checks_actual_misses_and_choices(self):
+        from bench.profile import check_retention
+        trace = [{"layers": [list(range(8))]} for _ in range(2)]
+        actual = [{"misses": 8}, {"misses": 0}]
+        check_retention(trace, actual, 8, "frequency")
+        check_retention(trace, actual, 8, "cpu")
+        actual[1]["misses"] = 1
+        for mode in ("frequency", "cpu"):
+            with self.assertRaises(ValueError):
+                check_retention(trace, actual, 8, mode)
+
+    def test_guarded_frequency_run_uses_requested_budget(self):
+        from bench.profile import profile
+        from bench.host import Host
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import json
+        from bench.frequency import simulate
+        trace = json.loads(Path("docs/results/routes/code.json").read_text())
+        from bench.check_moe import expected_tokens
+        expected = expected_tokens(trace)
+        rows = [dict(next=expected.get(i, 1), ns=100, issued=0, useful=0,
+                     layers=t["layers"], stage_ns={"reads": 50}, misses=m)
+                for i, (t, m) in enumerate(zip(trace, simulate(trace, 96)))]
+        with TemporaryDirectory() as root, patch("bench.profile.capture", return_value=rows) as capture:
+            host = Host(True, 1, False, False, 60, 10)
+            with patch("builtins.print"):
+                profile("code", "frequency", lambda: host, slots=96, root=Path(root))
+            self.assertEqual(capture.call_args.args[0][2:4], ["96", "--profile-frequency"])
+            with self.assertRaises(SystemExit):
+                profile("code", "frequency", lambda: Host(True, 2, False, False, 60, 10),
+                        slots=96, root=Path(root))
+            capture.assert_called_once()
