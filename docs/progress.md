@@ -127,3 +127,7 @@ Verified all 64 top predictions and 2,560 ordered groups using 1,024 live payloa
 ## 2026-12-28 · First complete paired timing
 
 One 768-slot, native-first comparison completed with 64/64 identical top predictions. Spillway measured 6.50 tokens/s versus 3.85 tokens/s on six-thread llama.cpp CPU. Two reference-first attempts stopped on pressure during the native pass. Results need repetition and prompt controls. See [evidence](moe.md#initial-comparison).
+
+## 2026-12-28 · Reverse-order and prompt comparisons
+
+Verified the reverse synthetic pair (1.29×), code (2.16×) and math (1.96×) against six-thread llama.cpp CPU. All 64 predictions per pair agreed, and each completed pair stayed at normal pressure and 248.5 MiB system swap. The reference-first prose attempt stopped during native execution on a memory warning. Recorded the partial evidence separately from successful comparisons.

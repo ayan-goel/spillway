@@ -37,3 +37,16 @@ Both drivers read the same token IDs, run one untimed warmup token (16807) and r
 In the [first complete synthetic pair](results/pairs/synthetic-native-first.json), Spillway ran first with 768 payload slots (1,392 MiB), followed by llama.cpp CPU. Spillway achieved 6.50 tokens/s versus 3.85 tokens/s for the reference, or 1.69×, with identical greedy choices at all 64 positions. Both processes recorded normal pressure and flat system swap at 248.5 MiB. This is one short synthetic trial. The GPU was not used by either backend.
 
 Two reference-first pairs stopped during Spillway execution on warning pressure, once with 1,024 slots and once with 768. Neither contributes a speed ratio. A single successful ordering is insufficient for a sustained performance claim. The original 4.43 tokens/s upstream result used a separate driver and excluded argmax.
+
+## Matched short replays
+
+Each row uses the same 22,016,023,168-byte GGUF on the M3 Pro, with 768 native slots (1,392 MiB of expert payload). All 64 next-token choices matched in every completed pair. Only the suffix after the prompt is timed for the reported rate. The harness supplies recorded IDs to both programs, so these are fixed-input replays. No draft tokens or predictive reads were used.
+
+| Input | First process | Timed steps | Spillway CPU | llama.cpp CPU | Ratio |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [Synthetic](results/pairs/synthetic-native-first.json) | Spillway | 64 | 6.50 | 3.85 | 1.69× |
+| [Synthetic](results/pairs/synthetic-reference-first.json) | llama.cpp | 64 | 5.94 | 4.60 | 1.29× |
+| [Code](results/pairs/code-native-first.json) | Spillway | 49 | 6.53 | 3.01 | 2.16× |
+| [Math](results/pairs/math-native-first.json) | Spillway | 41 | 6.19 | 3.16 | 1.96× |
+
+Normal pressure and unchanged 248.5 MiB system swap were recorded throughout these completed pairs. The first reference-first prose attempt stopped in Spillway at 4.17 seconds on pressure. Startup and cache state matter. The two synthetic orderings differ substantially. The six-thread reference and up to eight native tasks are not identical thread budgets. No results here establish a win over llama.cpp Metal, the fastest tuned configuration, long conversations or other Macs.
