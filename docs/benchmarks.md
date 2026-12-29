@@ -51,3 +51,7 @@ Use warm sessions, one untimed pass then five paired runs per prompt, alternatin
 Run `python3 -m bench.host` from the checkout. It reads AC power, memory pressure, audio/call assertions, process CPU, swap and disk space without changing system settings. It flags builds, busy collectors and aggregate background use of 1.5 CPU cores or more. Audio assertions are conservative indicators and can miss calls. Check the calendar and active workload independently before starting.
 
 A pressure level other than normal, less than 40 GiB free or new swap of at least 256 MiB disqualifies a run. Existing swap is recorded separately because it can persist after the load has stopped. These are host protection limits, not performance targets.
+
+## Later comparison with Qnow
+
+For Qwen4-35B-A3B, run both engines on the M3 Pro. Start with identical greedy decoding without drafts, then compare speculative modes separately. Match the [published Qnow configuration](https://github.com/chengus/Qnow/blob/79da008bcd459e07fd045276a41f1247019a45dd/results/summary.md) where possible, including MLX 4-bit weights, a 10 GiB budget, thinking enabled, 2,012 output tokens, three draft tokens and prefetch off. Record acceptance and actual output length. Its reported M1 Pro rate of 14.11 tokens/s is external context only. Check storage requirements before downloading or repacking another checkpoint.

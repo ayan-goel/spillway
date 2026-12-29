@@ -15,3 +15,7 @@ Six host tests passed with `python3 -m unittest discover -s tests -v`. A live pr
 ## 2026-12-28 · Reference runner
 
 The benchmark wrapper captures raw measurements and rejects incomplete samples. All 13 tests passed, including a subprocess fixture, timeout cleanup and simulated memory pressure. The Gemma invocation deferred before loading weights because another workload was active. Fixture rates are not model measurements.
+
+## 2026-12-28 · Comparison order
+
+Confirmed the primary milestone is a same-file Qwen3.5 win against llama.cpp. Added Qwen4 and local Qnow testing as a later phase.

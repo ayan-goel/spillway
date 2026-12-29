@@ -28,6 +28,8 @@ Compare sustained, single-user decode in tokens per second on the same M3 Pro wi
 | Metal backend | Matching logits and tokens with synchronized timings |
 | SSD streaming | Demand reads, bounded caching and prediction compared separately |
 
+Beating llama.cpp on Qwen3.5 is the primary goal. Qwen4-35B-A3B support and a same-Mac comparison with Qnow come afterward.
+
 ## Start here
 
 - [Specification and roadmap](SPEC.md) defines the order and exit criteria.

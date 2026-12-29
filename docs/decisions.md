@@ -15,3 +15,7 @@ Direct GGUF ranges avoid another model-sized copy and preserve the reference byt
 ## 2026-12-28 · Protect the host
 
 Use CPU-mapped experts for the first oversized reference run. The 22 GB file exceeds Metal's reported recommended working set of roughly 14,302 MB. Compare additional placements only within headroom. Keep at least 40 GiB free for macOS, swap and other projects. Never lock the whole checkpoint into memory.
+
+## 2026-12-28 · Optimize for llama.cpp first
+
+Select optimizations by their effect on the matched Qwen3.5 benchmark. Keep Qwen4 support and the Qnow comparison as a second phase. This avoids introducing extra checkpoint formats, PLE lookups and draft verification before isolating the cost of streaming routed experts.
