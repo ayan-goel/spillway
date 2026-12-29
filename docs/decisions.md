@@ -135,3 +135,7 @@ Below 313 slots the 40-layer scan has no possible cross-token LRU hits. Remember
 ## 2026-12-29 · Read router weights in place
 
 Each of the 40 router matrices in the pinned GGUF has 256 rows of 2,048 float32 values. Reading a fresh copy on every pass moved 80 MiB per token, doubled to 160 MiB with prediction enabled. Read 16 bytes at a time directly from the immutable mapping, sharing the same pairwise accumulation as the original float path. Fixed-size copies avoid relying on an aligned float pointer. This removes temporary copies while leaving the router's weight traffic and the larger expert SSD reads in place.
+
+## 2026-12-29 · Measure physical use while allowing large mappings
+
+Spillway and llama.cpp both rely on file-backed weights. Rejecting a large virtual range would disqualify both before they touched most of the file. Use the same live resident, footprint and system checks for both. Keep the macOS warning-pressure stop independent of the byte limits because the host can become constrained well below the benchmark budget. Freeze new memory-instrumented series separately from the earlier runs.

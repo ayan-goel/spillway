@@ -8,6 +8,7 @@ import sys
 
 from .host import Host
 from .long import placement
+from .memory import BUDGET, verify
 from .pairs import score, commands
 
 
@@ -37,7 +38,7 @@ def archive(root, label, destination, hybrid=False, first=None, *, layers=0):
     trace = json.loads(Path(f"docs/results/routes/{label}.json").read_text())
     ids = [r["token"] for r in trace]
     prefix = sum(r["prompt"] for r in trace)
-    samples, host = {}, {}
+    samples, host, memory = {}, {}, {}
     for name in ("native", "reference"):
         source = root / name
         # The final guard can fire after a child has flushed valid JSON.
@@ -50,6 +51,10 @@ def archive(root, label, destination, hybrid=False, first=None, *, layers=0):
         # A valid hybrid capture must never be relabeled as the CPU-only run.
         if len(args) != len(ids)+3 or args != commands(ids, int(args[2]), hybrid, layers=layers)[name]:
             raise ValueError("Different model, program or inputs")
+        if readings[0].get("memory_budget_bytes") != BUDGET:
+            raise ValueError("Missing or changed launch budget")
+        memory[name] = json.loads((source/"memory.json").read_text())
+        verify(memory[name])
         host[name] = readings
     # Legacy directories have no order marker. Use the stricter baseline.
     baseline = host[first][0]["swap"] if first else min(rows[0]["swap"] for rows in host.values())
@@ -58,7 +63,8 @@ def archive(root, label, destination, hybrid=False, first=None, *, layers=0):
     if host["native"][0]["args"][2] != host["reference"][0]["args"][2]:
         raise ValueError("Different slot settings")
     rates = score(samples["native"], samples["reference"], ids, prefix)
-    evidence = {"label": label, "prefix": prefix, "rates_and_ratio": rates, "host": host, "samples": samples}
+    evidence = {"label": label, "prefix": prefix, "rates_and_ratio": rates, "host": host,
+                "samples": samples, "memory": memory}
     if layers:
         log = (root/"reference"/"stderr.log").read_text()
         evidence["metal_layers"] = layers

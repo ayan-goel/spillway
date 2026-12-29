@@ -10,6 +10,7 @@ import subprocess
 import time
 
 from .host import Host
+from .memory import Memory, verify
 from .cleanup import ExitUnverified, stop_owned
 
 
@@ -60,18 +61,30 @@ def summarize(rows, *, decode_only=False):
 def capture(args, directory, initial, timeout=900, *, swap_baseline=None, plain_text=False):
     if swap_baseline is None:
         swap_baseline = initial.swap
+    # All GGUF engines, including stock binaries, share one physical budget.
+    memory = Memory() if any(str(arg).lower().endswith(".gguf") for arg in args) else None
+    if memory:
+        if reason := initial.blocker() or initial.blocker(swap_baseline):
+            raise RuntimeError(reason)
+        memory.preflight()
     raw = directory / ("output.txt" if plain_text else "samples.json")
     start = time.monotonic()
     with (raw.open("x") as out, (directory / "stderr.log").open("x") as err,
           (directory / "host.jsonl").open("x") as log):
-        print(json.dumps({"args": args, **asdict(initial)}), file=log, flush=True)
+        config = {"args": args, **asdict(initial)}
+        if memory:
+            config["memory_budget_bytes"] = memory.limit_bytes
+        print(json.dumps(config), file=log, flush=True)
         # Direct execution keeps the child PID unambiguous for CPU accounting and cleanup.
         child = subprocess.Popen(args, stdout=out, stderr=err)
         previous_high = False
         try:
             while True:
                 try:
-                    child.wait(timeout=min(2, timeout))
+                    if memory:
+                        memory.wait(child, min(2, timeout))
+                    else:
+                        child.wait(timeout=min(2, timeout))
                 except subprocess.TimeoutExpired:
                     pass
                 current = Host.read(child.pid)
@@ -95,8 +108,13 @@ def capture(args, directory, initial, timeout=900, *, swap_baseline=None, plain_
                 raise
             evidence.write_text(json.dumps({"reason": str(cause), **shutdown}))
             raise
+        finally:
+            if memory:
+                (directory/"memory.json").write_text(json.dumps(asdict(memory))+"\n")
         if child.returncode:
             raise subprocess.CalledProcessError(child.returncode, args)
+    if memory:
+        verify(asdict(memory))
     return raw.read_text() if plain_text else json.loads(raw.read_text())
 
 

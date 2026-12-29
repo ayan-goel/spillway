@@ -8,6 +8,7 @@ import time
 
 from .archive_pair import archive
 from .pairs import commands
+from .memory import BUDGET, verify
 from .repeat import ready_until, schedule, statistics_for, trial
 
 
@@ -30,7 +31,7 @@ def check_attempts(root):
 def resume(root, deadline, count, *, layers=0):
     root.mkdir(parents=True, exist_ok=True)
     manifest = root/"inputs.json"
-    stamp = fingerprint(layers)
+    stamp = {**fingerprint(layers), "memory_budget_bytes": BUDGET}
     if manifest.exists():
         if json.loads(manifest.read_text()) != stamp:
             raise ValueError("Binaries or traces changed during replication")
@@ -71,6 +72,8 @@ def resume(root, deadline, count, *, layers=0):
             raise ValueError("Reference layer count changed")
         if (evidence["first"], evidence["label"]) != (first, label):
             raise ValueError("Stored trial does not match schedule")
+        for engine in ("native", "reference"):
+            verify(evidence["memory"][engine])
         a, b, _ = evidence["rates_and_ratio"]
         completed.setdefault(label, []).append((first, a, b))
     return {label: statistics_for(rows) for label, rows in completed.items()}

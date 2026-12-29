@@ -16,8 +16,12 @@ class SeriesTests(TestCase):
 
     def capture(self, args, folder, h, **kwargs):
         reading = vars(h)
-        log = [dict(reading, args=args), dict(reading, seconds=1)]
+        log = [dict(reading, args=args, memory_budget_bytes=16_000_000_000), dict(reading, seconds=1)]
         (folder/"host.jsonl").write_text("".join(json.dumps(x)+"\n" for x in log))
+        memory = dict(limit_bytes=16_000_000_000, stop_bytes=15_500_000_000, samples=2,
+                      peak_rss_bytes=101, peak_footprint_bytes=99, peak_host_bytes=120,
+                      rss_confirmed=True)
+        (folder/"memory.json").write_text(json.dumps(memory))
         rows = [dict(token=int(x), next=3, ns=100000) for x in args[3:]]
         (folder/"samples.json").write_text(json.dumps(rows))
         return rows

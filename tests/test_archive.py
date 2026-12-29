@@ -24,7 +24,11 @@ class ArchiveTests(unittest.TestCase):
             args = ["build/pair-"+program, ".local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf", "384", *self.ids]
             host = dict(pressure=1, ac=True, busy=False, call=False, free_gib=55,
                         swap=10, background_cpu_pct=100)
-            (folder/"host.jsonl").write_text(json.dumps(dict(host, args=args))+"\n"+json.dumps(dict(host, seconds=2))+"\n")
+            (folder/"host.jsonl").write_text(json.dumps(dict(host, args=args, memory_budget_bytes=16_000_000_000))+"\n"+json.dumps(dict(host, seconds=2))+"\n")
+            memory = dict(limit_bytes=16_000_000_000, stop_bytes=15_500_000_000, samples=2,
+                          peak_rss_bytes=101, peak_footprint_bytes=99, peak_host_bytes=120,
+                          rss_confirmed=True)
+            (folder/"memory.json").write_text(json.dumps(memory))
             rows = [dict(token=int(i), next=0, ns=100000000) for i in self.ids]
             (folder/"samples.json").write_text(json.dumps(rows))
 
@@ -86,3 +90,11 @@ class ArchiveTests(unittest.TestCase):
         result = json.loads(self.out.read_text())
         self.assertEqual(result["metal_layers"], 4)
         self.assertEqual(result["metal_mib"], 185)
+
+    def test_no_new_pair_can_omit_or_exceed_the_budget(self):
+        self.fixture(True)
+        path = self.root/"reference/memory.json"
+        path.write_text("{}")
+        with self.assertRaises(ValueError):
+            archive(self.root, "code", self.out, True)
+        self.assertFalse(self.out.exists())

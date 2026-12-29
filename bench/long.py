@@ -125,6 +125,8 @@ def compare(label, layers, limit, first, ready=Host.read):
             size = placement((stage/"stderr.log").read_text(), layers)
             print("Metal weight buffer MiB", size, flush=True)
     result = metrics(captures["native"], captures["reference"], prompts, limit)
+    result["memory"] = {name: json.loads((folder/name/"memory.json").read_text()) for name in programs}
+    (folder/"result.json").write_text(json.dumps(result, indent=2)+"\n")
     print(result, flush=True)
     return result
 

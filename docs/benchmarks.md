@@ -1,5 +1,19 @@
 # Benchmark protocol
 
+## Memory budget for new runs
+
+Each measured GGUF process runs separately under the same **16,000,000,000-byte** budget. A stop at 15,500,000,000 bytes reserves 500 MB for growth between observations. The harness checks each of the following independently because they overlap on unified memory.
+
+- Resident set size (RSS) counts pages in RAM, including resident file mappings. Darwin's `wait4` supplies the kernel peak in bytes for a normally completed process.
+- Physical footprint uses the larger of the current and lifetime peak values reported by `proc_pid_rusage` at each observation. This is a different accounting of memory charged to the process. It can include compressed memory and graphics allocations. Do not add it to RSS.
+- A system-wide estimate adds wired, anonymous and physical compressor pages from `host_statistics64`. It excludes reclaimable file cache. The process RSS check still sees the resident portion of the GGUF.
+
+The parent samples during loading, warmup and generation, with 25 ms sleeps between checks and longer gaps during the regular host checks. On macOS the resident-set resource limit is advisory. This is a monitored stop with a safety margin, not a kernel allocation ceiling. Short spikes can precede termination. The scorer also rejects an excessive peak reported at exit. A stopped child's last sampled values are lower bounds unless an exit peak was collected.
+
+The code replay compares 384 total Spillway expert slots (696 MiB including four staging slots) and the Metal head with eight-thread llama.cpp, one GPU output layer, CPU-mapped experts, no repacking, batch one and a 128-position context. Both use the same checkpoint and inputs. The 22.02 GB mapping describes virtual file ranges. It does not determine RAM use. The first budgeted comparison also waits for three normal readings 15 seconds apart, below 170% background CPU and 13.3 GB of system use, leaving room for startup.
+
+The launch record includes `memory_budget_bytes`. Each process writes `memory.json` with the thresholds, peak bytes and sample count. Paired archives and successful conversation results include both records. Older results without these measurements predate this protocol. All previous power, call, workload, pressure, swap and disk stops still apply.
+
 ## Reference results on the M3 Pro
 
 All speeds are llama.cpp b13791 in tokens/s. Each median includes three warmed synthetic samples, with the range in parentheses. The 35B runs used separate processes.

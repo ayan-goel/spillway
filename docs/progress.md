@@ -261,3 +261,7 @@ The 96-slot code run returned all 64 model steps before the final host reading s
 ## 2026-12-29 · Measured small-cache read savings
 
 The SSD-only 96-slot replay reduced mean read time by 14.73% for code and 13.85% for prose. Verified all 194 per-step miss counts against the simulated plans, checked each host log and recomputed the means from raw durations. Full-model timing remains separate.
+
+## 2026-12-29 · Shared memory budget
+
+Stopped the old queue before changing the protocol. Added physical memory accounting and a 16 GB decimal budget to GGUF captures, with a 500 MB stop margin. A small real child verified Darwin peak RSS collection. Injected over-budget samples verified preflight refusal, child shutdown and rejection of incomplete evidence. Earlier trials have no retroactive budget claim.
