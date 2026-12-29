@@ -103,3 +103,7 @@ The 768-slot cache is smaller than the 6 GiB offline replay. Instead of learning
 ## 2026-12-28 · Reserve four slots for speculative I/O
 
 Deduct four payload slots from the fixed total before constructing the resident LRU. Keep pending writes disjoint from both live slots and demand reads. Only a key selected by the actual router may exchange its staging pointer with a newly reserved slot. Join all workers on return, including destruction after an aborted layer.
+
+## 2026-12-28 · Tokenize without a runtime llama.cpp dependency
+
+Use the checkpoint's byte-pair merge ranks and a Foundation Unicode regex. Keep the short-prompt interface separate from token replay. This avoids loading the full vocabulary index during kernel measurements and keeps the runtime independent of the reference program.

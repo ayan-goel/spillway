@@ -151,3 +151,7 @@ Six native test groups passed. The integration test issued ten predicted reads, 
 ## 2026-12-28 · Optional early reads
 
 Connected the four-slot staging queue to the live decoder under `--prefetch`. Default behavior remains demand-only. Added a same-capacity comparison that rejects differences in the ordered routes, available output IDs or invalid counters. The integration tests and six native test groups passed.
+
+## 2026-12-28 · Text tokenization
+
+The checkpoint-driven Qwen3.5 tokenizer matched all 54 recorded prompt IDs and passed six byte round-trip cases. The token-ID and timing executables remain independent of the optional text vocabulary index.
