@@ -136,3 +136,16 @@ The 16 planned pairs cover two launches per order for every input. Each uses the
 Run `python3 -m bench.series .local/runs/replication-01 --minutes 60 --pairs 2` to collect up to two new pairs. Use the same directory on the next invocation. The runner checks driver and trace digests, follows the same 16-pair schedule and keeps each attempt in its own directory. It stops when a guard fires. A verified interruption leaves the entire pair outstanding. An unknown exit blocks further work. The runner never pairs a previous process with a replacement half.
 
 Use `--pairs 0` to print the per-input statistics without launching either model. The output is provisional until all four inputs have four completed pairs each. A balanced subset alone does not establish replication. Leave the pinned GGUF unchanged across windows. Its SHA-256 was checked at staging, and the runner avoids a full model scan immediately before timing.
+
+### Short partial Metal controls
+
+With the same frozen Spillway binary in place, build only the additional eight-thread llama.cpp drivers. Use separate series directories for each GPU layer count. The four-layer screen comes first.
+
+```sh
+sh bench/build_partial.sh
+python3 -m bench.series .local/runs/metal-04 --metal-layers 4 --pairs 1 --minutes 60
+```
+
+The 64 IDs, timing, warmup, 128-position context and 384-slot Spillway configuration are unchanged. The reference requests four dense layers on Metal with routed expert tensors pinned to the CPU backend through the public buffer override API. Its KV and operation offload settings use the upstream defaults. The archive requires a matching layer count, positive Metal model buffer and at least 18,560 MiB of CPU-mapped model buffers, enough to contain the routed tensors. These are mapping sizes, not measured resident bytes. A 12-layer build is available for a separate screen if the smaller configuration fits.
+
+The pinned [b13791 loader](https://github.com/ggml-org/llama.cpp/blob/fb89eb95f8936e56d5ca22241a37f5cb1075dadb/src/llama-model.cpp#L2047-L2071) checks for host experts before choosing whether to prefetch an mmap file. That check runs with active GPU layers and unlocked mappings. CPU-only loading defaults to prefetch. Partial offload therefore changes startup behavior as well as compute placement. Keep these series separate, including under memory pressure.

@@ -235,3 +235,7 @@ The archive validator now rejects a guard stop even if the child had flushed com
 ## 2026-12-29 · Resume interrupted comparisons
 
 Added a runner that preserves the original launch schedule across windows. The interruption fixture confirms that the next attempt repeats both halves in the prescribed order and preserves completed pairs. A second fixture verifies refusal after a driver change or unconfirmed child exit.
+
+## 2026-12-29 · Partial Metal replication drivers
+
+The second synthetic attempt completed 64 native steps at 6.46 tokens/s, matching all saved predictions. The CPU reference hit warning pressure at 2.07 seconds during loading. Cleanup confirmed exit after escalation, with no swap growth. The pair was excluded. Built four- and twelve-layer llama.cpp drivers for the same short inputs, with separate evidence and configuration checks. No GPU throughput is inferred from a successful build.

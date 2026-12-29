@@ -24,11 +24,13 @@ def score(native, reference, ids, prefix):
     return a, b, a/b
 
 
-def commands(ids, slots, hybrid=False):
+def commands(ids, slots, hybrid=False, *, layers=0):
     programs = ("hybrid", "reference8") if hybrid else ("native", "reference")
     common = [".local/models/"+MODELS["qwen"][0], str(slots), *map(str, ids)]
-    return {key: ["build/pair-"+program, *common]
-            for key, program in zip(("native", "reference"), programs)}
+    if layers not in (0, 4, 12) or (layers and not hybrid):
+        raise ValueError("Unsupported reference configuration")
+    reference = f"build/context/pair-ref-{layers}" if layers else "build/pair-"+programs[1]
+    return {"native": ["build/pair-"+programs[0], *common], "reference": [reference, *common]}
 
 
 def compare(label, slots, first, hybrid=False, ready=Host.read):

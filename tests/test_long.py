@@ -22,7 +22,7 @@ class LongTests(TestCase):
             metrics(data, data, [[1, 2], [6]])
 
     def test_metal_claim_needs_real_offload(self):
-        self.assertEqual(placement("offloaded 4/41 layers to GPU\n MTL0_Mapped model buffer size = 182.23 MiB", 4), 182.23)
+        self.assertEqual(placement("offloaded 4/41 layers to GPU\n MTL0_Mapped model buffer size = 182.23 MiB\nCPU_Mapped model buffer size = 20803.41 MiB", 4), 182.23)
         for log in ("offloaded 0/41 layers to GPU", "offloaded 4/41 layers to GPU",
                     "offloaded 4/41 layers to GPU\n MTL0_Mapped model buffer size = 0.00 MiB"):
             with self.assertRaises(ValueError):

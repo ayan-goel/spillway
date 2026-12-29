@@ -7,13 +7,14 @@ from pathlib import Path
 import time
 
 from .archive_pair import archive
+from .pairs import commands
 from .repeat import ready_until, schedule, statistics_for, trial
 
 
-def fingerprint():
+def fingerprint(layers=0):
     # Rebuilding the engine mid-series would mix implementations. Hash only
     # the drivers and fixed input traces to avoid warming the model file.
-    files = [Path("build/pair-hybrid"), Path("build/pair-reference8")]
+    files = [Path(args[0]) for args in commands([], 384, True, layers=layers).values()]
     files.extend(Path(f"docs/results/routes/{label}.json") for _, label, _ in schedule())
     return {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in set(files)}
 
@@ -26,10 +27,10 @@ def check_attempts(root):
         raise RuntimeError(f"Previous attempt unconfirmed in {path.parent}")
 
 
-def resume(root, deadline, count):
+def resume(root, deadline, count, *, layers=0):
     root.mkdir(parents=True, exist_ok=True)
     manifest = root/"inputs.json"
-    stamp = fingerprint()
+    stamp = fingerprint(layers)
     if manifest.exists():
         if json.loads(manifest.read_text()) != stamp:
             raise ValueError("Binaries or traces changed during replication")
@@ -52,7 +53,7 @@ def resume(root, deadline, count):
             marker = attempt/"running"
             marker.touch(exist_ok=False)
             try:
-                trial(attempt, label, first, lambda base: ready_until(deadline, base))
+                trial(attempt, label, first, lambda base: ready_until(deadline, base), layers=layers)
             except TimeoutError:
                 marker.rename(attempt/"interrupted")
                 raise
@@ -62,10 +63,12 @@ def resume(root, deadline, count):
                 if any(attempt.glob("*/cleanup.json")):
                     marker.rename(attempt/"interrupted")
                 raise
-            archive(attempt, label, result, hybrid=True, first=first)
+            archive(attempt, label, result, hybrid=True, first=first, layers=layers)
             marker.rename(attempt/"completed")
             count -= 1
         evidence = json.loads(result.read_text())
+        if evidence.get("metal_layers", 0) != layers:
+            raise ValueError("Reference layer count changed")
         if (evidence["first"], evidence["label"]) != (first, label):
             raise ValueError("Stored trial does not match schedule")
         a, b, _ = evidence["rates_and_ratio"]
@@ -78,5 +81,6 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--minutes", type=int, default=60)
     parser.add_argument("--pairs", type=int, choices=range(17), default=16)
+    parser.add_argument("--metal-layers", type=int, choices=(0, 4, 12), default=0)
     options = parser.parse_args()
-    print(resume(options.directory, time.time()+60*options.minutes, options.pairs))
+    print(resume(options.directory, time.time()+60*options.minutes, options.pairs, layers=options.metal_layers))

@@ -31,3 +31,15 @@ class PairTests(unittest.TestCase):
         self.assertEqual(args["reference"][0], "build/pair-reference8")
         self.assertEqual(args["reference"][1:], args["native"][1:])
         self.assertEqual(args["reference"][2], "384")
+
+    def test_partial_offload_leaves_frozen_native_driver_unchanged(self):
+        from bench.pairs import commands
+        original = commands([3]*64, 384, True)
+        for layers in (4, 12):
+            pair = commands([3]*64, 384, True, layers=layers)
+            self.assertEqual(pair["native"], original["native"])
+            self.assertEqual(pair["reference"][0], f"build/context/pair-ref-{layers}")
+            self.assertEqual(pair["reference"][1:], original["reference"][1:])
+        for hybrid, layers in [(False, 4), (True, 99)]:
+            with self.assertRaises(ValueError):
+                commands([3]*64, 384, hybrid, layers=layers)

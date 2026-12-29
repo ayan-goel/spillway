@@ -68,3 +68,21 @@ class ArchiveTests(unittest.TestCase):
             with self.subTest(patch=patch), self.assertRaises(ValueError):
                 archive(self.root, "code", self.out, True)
             self.assertFalse(self.out.exists())
+
+    def test_partial_offload_requires_matching_driver_and_buffer_evidence(self):
+        self.fixture(True)
+        ref = self.root/"reference"
+        log = ref/"stderr.log"
+        log.write_text("offloaded 4/41 layers to GPU\nMTL0_Mapped model buffer size = 185 MiB")
+        with self.assertRaises(ValueError):
+            archive(self.root, "code", self.out, True, layers=4)
+        path = ref/"host.jsonl"
+        path.write_text(path.read_text().replace("build/pair-reference8", "build/context/pair-ref-4"))
+        with self.assertRaises(ValueError):
+            archive(self.root, "code", self.out, True, layers=4)
+        log.write_text(log.read_text()+"\nCPU_Mapped model buffer size = 20800 MiB")
+        with redirect_stdout(io.StringIO()):
+            archive(self.root, "code", self.out, True, layers=4)
+        result = json.loads(self.out.read_text())
+        self.assertEqual(result["metal_layers"], 4)
+        self.assertEqual(result["metal_mib"], 185)

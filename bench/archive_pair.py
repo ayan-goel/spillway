@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 
 from .host import Host
+from .long import placement
 from .pairs import score, commands
 
 
@@ -32,7 +33,7 @@ def verify_readings(readings, baseline):
             elapsed = row["seconds"]
 
 
-def archive(root, label, destination, hybrid=False, first=None):
+def archive(root, label, destination, hybrid=False, first=None, *, layers=0):
     trace = json.loads(Path(f"docs/results/routes/{label}.json").read_text())
     ids = [r["token"] for r in trace]
     prefix = sum(r["prompt"] for r in trace)
@@ -47,7 +48,7 @@ def archive(root, label, destination, hybrid=False, first=None):
         args = readings[0]["args"]
         # Verify the complete launch contract against the requested pair.
         # A valid hybrid capture must never be relabeled as the CPU-only run.
-        if len(args) != len(ids)+3 or args != commands(ids, int(args[2]), hybrid)[name]:
+        if len(args) != len(ids)+3 or args != commands(ids, int(args[2]), hybrid, layers=layers)[name]:
             raise ValueError("Different model, program or inputs")
         host[name] = readings
     # Legacy directories have no order marker. Use the stricter baseline.
@@ -57,8 +58,12 @@ def archive(root, label, destination, hybrid=False, first=None):
     if host["native"][0]["args"][2] != host["reference"][0]["args"][2]:
         raise ValueError("Different slot settings")
     rates = score(samples["native"], samples["reference"], ids, prefix)
-    print(label, rates)
     evidence = {"label": label, "prefix": prefix, "rates_and_ratio": rates, "host": host, "samples": samples}
+    if layers:
+        log = (root/"reference"/"stderr.log").read_text()
+        evidence["metal_layers"] = layers
+        evidence["metal_mib"] = placement(log, layers)
+    print(label, rates)
     if first:
         evidence["first"] = first
     with destination.open("x") as output:

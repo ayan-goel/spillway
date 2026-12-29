@@ -32,10 +32,15 @@ def placement(log, layers):
         raise ValueError("Reference layer placement unconfirmed")
     if not layers:
         return 0
-    sizes = re.findall(r"(?:MTL\d+|Metal)(?:_Mapped)?\s+model buffer size\s*=\s*([0-9.]+) MiB", log)
+    sizes = re.findall(r"(?:MTL\d+|Metal\d*)(?:_Mapped)?\s+model buffer size\s*=\s*([0-9.]+) MiB", log)
     total = sum(map(float, sizes))
     if total <= 0:
         raise ValueError("No confirmed Metal weight buffer")
+    # The pinned 120 routed matrices occupy 18,560 MiB. A smaller host
+    # mapping cannot represent the intended CPU expert configuration.
+    cpu = re.findall(r"CPU_Mapped\s+model buffer size\s*=\s*([0-9.]+) MiB", log)
+    if sum(map(float, cpu)) < 18560:
+        raise ValueError("Incomplete CPU expert mapping")
     return total
 
 

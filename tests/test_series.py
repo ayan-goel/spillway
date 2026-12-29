@@ -57,3 +57,19 @@ class SeriesTests(TestCase):
                 with self.assertRaisesRegex(ValueError, "changed"):
                     resume(self.root, 100, 1)
             launch.assert_called_once()
+
+    def test_partial_series_cannot_be_resumed_as_cpu(self):
+        def capture(args, folder, h, **kwargs):
+            if folder.name == "reference":
+                self.assertEqual(args[0], "build/context/pair-ref-4")
+                (folder/"stderr.log").write_text("offloaded 4/41 layers to GPU\n"
+                    "Metal_Mapped model buffer size = 179 MiB\nCPU_Mapped model buffer size = 20807 MiB")
+            return self.capture(args, folder, h, **kwargs)
+        with patch("bench.series.fingerprint", return_value={"native":"test"}), \
+             patch("bench.series.ready_until", return_value=self.host), \
+             patch("bench.repeat.capture", side_effect=capture) as launch, patch("builtins.print"):
+            out = resume(self.root, 100, 1, layers=4)
+            self.assertEqual(out["synthetic"]["pairs"], 1)
+            with self.assertRaisesRegex(ValueError, "layer count"):
+                resume(self.root, 100, 1, layers=0)
+            self.assertEqual(launch.call_count, 2)

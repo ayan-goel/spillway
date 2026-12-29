@@ -50,11 +50,11 @@ def ready_until(deadline, baseline=None):
     raise TimeoutError("No stable window before the cutoff")
 
 
-def trial(directory, label, first, ready, slots=384):
+def trial(directory, label, first, ready, slots=384, *, layers=0):
     trace = json.loads(Path(f"docs/results/routes/{label}.json").read_text())
     ids = [row["token"] for row in trace]
     prefix = sum(row["prompt"] for row in trace)
-    binaries = commands(ids, slots, True)
+    binaries = commands(ids, slots, True, layers=layers)
     order = ["native", "reference"] if first == "native" else ["reference", "native"]
     samples = {}
     baseline = None
