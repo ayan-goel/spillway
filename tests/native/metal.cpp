@@ -1,4 +1,5 @@
 #include "metal.hpp"
+#include "kmath.hpp"
 #include <cmath>
 #include <cstring>
 #include <iostream>
@@ -14,7 +15,7 @@ int main() try {
                                             MAP_PRIVATE | MAP_ANON, -1, 0));
     if (raw == MAP_FAILED) return 1;
     {
-        MetalQ8 device({raw, size});
+        MetalMatrix device({raw, size});
         for (int width : {64, 2048, 6144}) {
             Vec x(width);
             for (int i = 0; i < width; ++i) x[i] = std::sin(i * 0.317f);
@@ -32,6 +33,19 @@ int main() try {
             auto out = device.multiply(matrix, x);
             if (ref != out || device.multiply(matrix, Vec(width)) != Vec(rows)) return 1;
         }
+        MetalMatrix head({raw, size}, MetalFormat::q6_k);
+        Vec query(2048);
+        for (unsigned i = 0; i < query.size(); ++i) query[i] = std::cos(0.123f*i);
+        constexpr std::size_t length = rows*8*210;
+        auto payload = raw + 32;
+        for (std::size_t i = 0; i < length; i += 210) {
+            for (unsigned j = 0; j < 208; ++j) payload[i+j] = std::byte((i+23*j)%256);
+            _Float16 scale = (1+i%17)*0.00017f;
+            std::memcpy(payload+i+208, &scale, 2);
+        }
+        Bytes matrix(payload, length);
+        if (head.multiply(matrix, query) != matvec_k(14, matrix, query)) return 1;
+        if (head.multiply(matrix, Vec(2048)) != Vec(rows)) return 1;
         try {
             device.multiply(Bytes(raw, 34), Vec(64));
             return 1;

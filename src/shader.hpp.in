@@ -1,2 +1,3 @@
 #pragma once
-constexpr char shader_source[] = R"MSL(@Q8_METAL@)MSL";
+constexpr char shader_source[] = R"MSL(@Q8_METAL@
+@Q6_METAL@)MSL";

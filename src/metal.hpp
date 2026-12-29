@@ -4,12 +4,14 @@
 
 namespace spillway {
 
+enum class MetalFormat { q8_0, q6_k };
+
 // The caller owns the immutable page-aligned backing region for this object's
 // lifetime. Input and result staging are reused by one serial decoder.
-class MetalQ8 {
+class MetalMatrix {
 public:
-    explicit MetalQ8(Bytes weights);
-    ~MetalQ8();
+    explicit MetalMatrix(Bytes weights, MetalFormat format = MetalFormat::q8_0);
+    ~MetalMatrix();
     Vec multiply(Bytes matrix, std::span<const float> input);
 private:
     struct Impl;

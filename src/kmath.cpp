@@ -7,23 +7,17 @@
 namespace spillway {
 namespace {
 
-struct Activation {
-    float scale{};
-    std::int8_t values[256]{};
-    int sums[8]{};
-};
-
-Activation pack(const float* x) {
+KInput pack(const float* x) {
     float extreme = 0;
     for (int i = 0; i < 256; ++i) {
         if (!std::isfinite(x[i])) throw std::invalid_argument("Nonfinite activation");
         if (std::abs(x[i]) > std::abs(extreme)) extreme = x[i];
     }
-    Activation a;
+    KInput a;
     if (extreme == 0) return a;
     // Q8_K uses the signed extremum so the largest magnitude maps to -127.
     const float inv = -127.0f / extreme;
-    if (!std::isfinite(inv)) throw std::invalid_argument("Activation scale overflow");
+    if (!std::isfinite(inv)) throw std::invalid_argument("KInput scale overflow");
     a.scale = 1.0f / inv;
     for (int i = 0; i < 256; ++i) {
         a.values[i] = static_cast<std::int8_t>(std::nearbyint(x[i] * inv));
@@ -39,7 +33,7 @@ float half(const std::uint8_t* p) {
 }
 
 template<bool five>
-float affine(const std::uint8_t* w, const Activation& a, float sum) {
+float affine(const std::uint8_t* w, const KInput& a, float sum) {
     const auto* meta = w + 4;
     const auto* low = w + (five ? 48 : 16);
     int dot = 0, bias = 0;
@@ -68,7 +62,7 @@ float affine(const std::uint8_t* w, const Activation& a, float sum) {
     return sum + d * dot;
 }
 
-float symmetric(const std::uint8_t* w, const Activation& a, float sum) {
+float symmetric(const std::uint8_t* w, const KInput& a, float sum) {
     int dot = 0;
     for (int g = 0; g < 16; ++g) {
         // The Q6_K vocabulary head stores low nibbles in two 128-value slabs.
@@ -88,10 +82,9 @@ float symmetric(const std::uint8_t* w, const Activation& a, float sum) {
 
 template<unsigned type, unsigned block_bytes>
 Vec evaluate(Bytes matrix, std::span<const float> x) {
-    std::vector<Activation> input(x.size()/256);
+    auto input = pack_k(x);
     const auto stride = block_bytes * input.size();
     if (matrix.empty() || matrix.size() % stride) throw std::invalid_argument("Truncated K matrix");
-    for (std::size_t k = 0; k < input.size(); ++k) input[k] = pack(x.data() + k*256);
     Vec result(matrix.size()/stride);
     auto* weights = reinterpret_cast<const std::uint8_t*>(matrix.data());
     for (auto& value : result) {
@@ -106,8 +99,14 @@ Vec evaluate(Bytes matrix, std::span<const float> x) {
 
 } // namespace
 
-Vec matvec_k(unsigned type, Bytes matrix, std::span<const float> x) {
+std::vector<KInput> pack_k(std::span<const float> x) {
     if (x.empty() || x.size()%256) throw std::invalid_argument("Expected whole K blocks");
+    std::vector<KInput> input(x.size()/256);
+    for (std::size_t k = 0; k < input.size(); ++k) input[k] = pack(x.data() + k*256);
+    return input;
+}
+
+Vec matvec_k(unsigned type, Bytes matrix, std::span<const float> x) {
     switch (type) {
         case 12: return evaluate<12, 144>(matrix, x);
         case 13: return evaluate<13, 176>(matrix, x);

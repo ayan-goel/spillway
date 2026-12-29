@@ -38,7 +38,7 @@ int main(int argc, char** argv) try {
     // Sharing the full mapping is reserved for the small dense checkpoint.
     // Registering the 35B file here would defeat its bounded streaming design.
     if (file.architecture() != "qwen3") throw std::invalid_argument("Expected dense Qwen3");
-    spillway::MetalQ8 gpu(file.mapping());
+    spillway::MetalMatrix gpu(file.mapping());
     spillway::Qwen3 model(file, [&gpu](auto matrix, auto x) { return gpu.multiply(matrix, x); });
 #else
     spillway::Qwen3 model(file);

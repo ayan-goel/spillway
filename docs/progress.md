@@ -167,3 +167,7 @@ The standalone text command encoded the original code prompt and generated 12 to
 ## 2026-12-28 · Text output and predictive I/O
 
 The default chat formatter produced “The capital of France is **Paris**.” and started a second sentence before the 12-token cutoff. Two equal-memory 384-slot comparisons completed with matching ordered expert groups and identical predictions between modes. The [first actual prefetch results](routing.md#first-completed-prefetch-pairs) show gains of 10.4% on code and 11.6% on prose. Background CPU differences and limited repetitions constrain the conclusion.
+
+## 2026-12-28 · Metal Q6_K primitive
+
+Added the packed Q6_K matrix kernel for the vocabulary head. Its 37-row fixtures and zero input matched the native CPU exactly. All six native test groups passed, and the CPU K-type checker still matched its 1,536 reference products after sharing activation packing.
