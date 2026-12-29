@@ -23,3 +23,7 @@ Select optimizations by their effect on the matched Qwen3.5 benchmark. Keep Qwen
 ## 2026-12-28 · Avoid a second CPU representation for the first Qwen run
 
 In b13791, [CPU placement](https://github.com/ggml-org/llama.cpp/blob/b13791/src/llama-model-loader.cpp#L1398-L1410) can still select extra buffer types. The [repack backend](https://github.com/ggml-org/llama.cpp/blob/b13791/ggml/src/ggml-cpu/repack.cpp) supports routed matrix products and some ARM Q4_K shapes. The exact selection depends on the build and tensors. Use `--repack 0` on Qwen to avoid materializing large rearranged weights while profiling an oversized model. This could cost CPU throughput. Retain the default on Gemma and compare safe placement alternatives before claiming a win.
+
+## 2026-12-28 · Record background CPU before interpreting throughput
+
+The initial 150% aggregate limit could block on one active macOS media analysis process plus ordinary services. No model timings had been collected. For the first reference runs, flag 300% aggregate CPU on this 12-core machine and log every sample, counting 100% per core. That leaves nominal capacity for six inference threads and dispatch, without guaranteeing memory bandwidth or performance-core availability. Builds and busy collectors still block independently. Compare paired runs at similar load and repeat in quieter conditions before making a speed claim.

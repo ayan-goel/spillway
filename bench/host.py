@@ -23,17 +23,20 @@ def call_active(assertions):
                           r"zoom\.us|FaceTime|camera capture", assertions, re.I))
 
 
-def busy_process(processes):
+def workload(processes):
+    protected = False
     total = 0.0
     for row in processes.splitlines():
         cpu, name = row.split(maxsplit=1)
         if re.search(r"^(cargo|rustc|clang\+*|swift-frontend|browser[-_]engine.*)$", name):
-            return True
+            protected = True
         if re.search("kalshi|collector|prediction.market", name, re.I) and float(cpu) >= 10:
-            return True
+            protected = True
         total += float(cpu)
-    # Reserve most cores for the timed run. ps reports 100% per logical CPU.
-    return total >= 150
+    # Keep nine of twelve cores available for six inference threads and GPU dispatch.
+    # ps counts 100% per core. Protected jobs take priority regardless of total load.
+    total = round(total, 1)
+    return protected or total >= 300, total
 
 
 @dataclass(frozen=True)
@@ -44,17 +47,20 @@ class Host:
     busy: bool
     free_gib: float
     swap: float
+    background_cpu_pct: float = 0.0
 
     @classmethod
     def read(cls, exclude_pid=None):
         # Exclude only our own benchmark so its CPU work cannot invalidate itself.
         rows = output("ps", "-Aco", "pid=,%cpu=,comm=").splitlines()
         other = [r.split(maxsplit=1)[1] for r in rows if int(r.split()[0]) != exclude_pid]
+        busy, cpu = workload("\n".join(other))
         return cls(
             ac="'AC Power'" in output("pmset", "-g", "batt"),
             pressure=int(output("sysctl", "-n", "kern.memorystatus_vm_pressure_level")),
             call=call_active(output("pmset", "-g", "assertions")),
-            busy=busy_process("\n".join(other)),
+            busy=busy,
+            background_cpu_pct=cpu,
             free_gib=round(shutil.disk_usage(".").free / 2**30, 3),
             swap=swap_mib(output("sysctl", "-n", "vm.swapusage")),
         )

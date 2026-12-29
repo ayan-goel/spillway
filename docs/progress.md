@@ -27,3 +27,7 @@ The 7,121,861,440-byte Gemma download matched its pinned SHA-256. The Mac still 
 ## 2026-12-28 · Both checkpoints verified
 
 Qwen matched its pinned SHA-256 with 53 GiB free after the download. The reference metadata inventory measured 580 MiB of routed weights per token. The previous four-bit estimate was 480 MiB. The inventory and all 17 tests passed. Heavy timing remains deferred during macOS memory pressure.
+
+## 2026-12-28 · Benchmark scheduling
+
+After restart, memory pressure normalized. Spotlight indexing used about five cores, and the signed browser suite had priority. Added background CPU measurements and documented the revised aggregate cutoff before collecting any timing data. All 18 tests passed. A live check still blocked when a protected workload was running below the aggregate cutoff.

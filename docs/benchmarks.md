@@ -54,7 +54,7 @@ Use warm sessions, one untimed pass then five paired runs per prompt, alternatin
 
 ### Host checks
 
-Run `python3 -m bench.host` from the checkout. It reads AC power, memory pressure, audio/call assertions, process CPU, swap and disk space without changing system settings. It flags builds, busy collectors and aggregate background use of 1.5 CPU cores or more. Audio assertions are conservative indicators and can miss calls. Check the calendar and active workload independently before starting.
+Run `python3 -m bench.host` from the checkout. It reads AC power, memory pressure, audio/call assertions, process CPU, swap and disk space without changing system settings. It flags builds, busy collectors and aggregate background use of three CPU cores or more on this 12-core Mac. The log records CPU use as a percentage of one core, excluding the benchmark process. Review background use and repeat runs in quieter conditions before claiming a speedup. Audio assertions are conservative indicators and can miss calls. Check the calendar and active workload independently before starting.
 
 A pressure level other than normal, less than 40 GiB free or new swap of at least 256 MiB disqualifies a run. Existing swap is recorded separately because it can persist after the load has stopped. These are host protection limits, not performance targets.
 

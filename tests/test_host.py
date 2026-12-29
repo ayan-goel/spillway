@@ -1,7 +1,7 @@
 import unittest
 from dataclasses import replace
 
-from bench.host import Host, busy_process, call_active, swap_mib
+from bench.host import Host, call_active, swap_mib, workload
 
 
 class HostTests(unittest.TestCase):
@@ -30,9 +30,13 @@ class HostTests(unittest.TestCase):
         self.assertTrue(call_active("pid 8(avconferenced): video"))
         self.assertFalse(call_active("pid 6(powerd): UserIsActive"))
 
-    def test_workload_detection(self):
-        self.assertTrue(busy_process(" 0.0 cargo\n 1.0 bash"))
-        self.assertTrue(busy_process(" 4.0 browser-engine-tests"))
-        self.assertTrue(busy_process(" 78.0 foo\n 96.2 bar"))
-        self.assertTrue(busy_process(" 35.0 kalshi-collector"))
-        self.assertFalse(busy_process(" 1.0 kalshi-collector\n 23.5 WindowServer"))
+    def test_protected_workloads_block_at_low_aggregate_cpu(self):
+        for name in ("cargo", "browser-engine-tests", "rustc", "clang++", "swift-frontend"):
+            self.assertTrue(workload(f" 0.0 {name}")[0])
+        self.assertTrue(workload(" 35.0 kalshi-collector")[0])
+        self.assertFalse(workload(" 1.0 kalshi-collector\n 23.5 WindowServer")[0])
+
+    def test_background_cpu_logged_even_when_busy(self):
+        self.assertEqual(workload(" 78.0 foo\n 96.2 bar"), (False, 174.2))
+        self.assertEqual(workload(" 170.0 foo\n 130.0 bar"), (True, 300.0))
+        self.assertEqual(workload(" 0.0 cargo\n 32.0 bar"), (True, 32.0))
