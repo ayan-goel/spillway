@@ -73,6 +73,8 @@ class ReferenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp, patch.object(Host, "read", return_value=replace(host, pressure=2)):
             with patch("bench.reference.subprocess.Popen") as launch:
                 child = launch.return_value
+                child.pid = 123
+                child.wait.side_effect = [subprocess.TimeoutExpired("dummy", 2), -15]
                 child.poll.return_value = None
                 with self.assertRaisesRegex(RuntimeError, "memory pressure"):
                     measure(["dummy"], Path(temp), host)

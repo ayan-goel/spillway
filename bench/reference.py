@@ -10,6 +10,7 @@ import subprocess
 import time
 
 from .host import Host
+from .cleanup import ExitUnverified, stop_owned
 
 
 MODELS = {
@@ -82,11 +83,18 @@ def capture(args, directory, initial, timeout=900, *, swap_baseline=None):
                     raise RuntimeError(reason or "time limit")
                 if child.returncode is not None:
                     break
-        finally:
-            # On pressure or monitor failure, stop only the benchmark we launched.
-            if child.poll() is None:
-                child.terminate()
-                child.wait(timeout=5)
+        except BaseException as cause:
+            # Record shutdown separately so an interrupted run cannot acquire
+            # a score. Re-raise the guard failure once the child is reaped.
+            evidence = directory / "cleanup.json"
+            try:
+                shutdown = stop_owned(child)
+            except ExitUnverified:
+                evidence.write_text(json.dumps({"pid": child.pid, "reason": str(cause),
+                                                "forced": True, "reaped": False}))
+                raise
+            evidence.write_text(json.dumps({"reason": str(cause), **shutdown}))
+            raise
         if child.returncode:
             raise subprocess.CalledProcessError(child.returncode, args)
     return json.loads(raw.read_text())

@@ -120,3 +120,7 @@ Run `python3 -m bench.dense` on the M3 Pro after building both executables. Each
 | llama.cpp b13791 Metal | 65.44 | 66.61 | 66.97 | 66.61 |
 
 [Raw timings and host readings](results/dense-first.json). The first GPU path lost to both alternatives. It issues 197 synchronous submissions per step, but these results alone cannot separate dispatch cost from kernel cost. The earlier 65.25 control used one process and a separate prefill test. This table uses a different protocol and cannot establish a 35B speedup.
+
+### Interrupted process evidence
+
+An interrupted capture writes `cleanup.json` with the original stop reason, child PID, escalation flag and whether the runner collected an exit status. Successful cleanup also records the exit code and duration. Interrupted trials are never scored. If exit cannot be confirmed, stop the series and investigate before starting another trial.

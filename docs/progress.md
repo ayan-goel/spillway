@@ -131,3 +131,7 @@ One 768-slot, native-first comparison completed with 64/64 identical top predict
 ## 2026-12-28 · Reverse-order and prompt comparisons
 
 Verified the reverse synthetic pair (1.29×), code (2.16×) and math (1.96×) against six-thread llama.cpp CPU. All 64 predictions per pair agreed, and each completed pair stayed at normal pressure and 248.5 MiB system swap. The reference-first prose attempt stopped during native execution on a memory warning. Recorded the partial evidence separately from successful comparisons.
+
+## 2026-12-28 · Shutdown handling verified
+
+A load-only advisory-read probe reproduced delayed termination inside macOS prefetch. After the fix, SIGTERM was sent at the diagnostic timeout, escalation followed after five seconds and the runner collected status −15 at 9.24 seconds after the first signal. A second wait confirmed no unreaped child. Pressure stayed normal and swap stayed at 248.5 MiB. All seven shutdown and ten reference tests passed, including a separate controlled child that ignored TERM and was reaped with status −9. No resource thresholds changed. The interrupted prose attempt is excluded.

@@ -87,3 +87,11 @@ A single serial decoder requests eight distinct experts per layer. A synchronous
 ## 2026-12-28 · Verify route order before timing the 35B decoder
 
 The first step predicted the expected token, but two selected experts exchanged order in layer 36. Comparing intermediate values showed the first difference in the layer-zero selected-probability sum. The reference uses Accelerate. Summing the same eight floats sequentially changed the result by about 1.5e-8. Use the same reduction and accumulate the attention dot product's FP32 partials in double precision. Keep the exact route-order check.
+
+## 2026-12-28 · Enforce benchmark shutdown and verify exit
+
+A prose reference run stopped on two high CPU readings. Its final loader line was the last tensor descriptor before the mapped-buffer phase. At 22:26:14.874 Pacific, macOS recorded exit handling in the same millisecond as the guard decision. The OS recorded process exit at 22:26:21.020. The old runner raised a timeout after five seconds, masking the workload stop and losing exit confirmation.
+
+The pinned [CPU loader](https://github.com/ggml-org/llama.cpp/blob/b13791/src/llama-model.cpp#L2062-L2071) requests prefetch of the [mapped file](https://github.com/ggml-org/llama.cpp/blob/b13791/src/llama-mmap.cpp#L741-L745). A standalone probe opened the same 22 GB file read-only, mapped it and called POSIX_MADV_WILLNEED. A stop two seconds into loading reproduced the delay without any inference. The probe had entered the advisory call and never reached its return marker. Its exit was still pending five seconds after forced termination and was subsequently confirmed. The historical run did not capture a kernel stack, so the prefetch attribution rests on the matched loader phase and isolated reproduction.
+
+Keep the five-second SIGTERM grace period. If the owned child remains alive, send SIGKILL and allow up to 30 seconds for the OS to finish teardown. Reap the child before propagating the original guard reason. A second timeout raises a distinct unverified-exit error that stops a series. This change grants no additional benchmark runtime. The workload, pressure, power, call and disk checks are unchanged.
