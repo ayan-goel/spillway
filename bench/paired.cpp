@@ -1,4 +1,4 @@
-// Compile this driver twice so the measured Spillway process never loads
+// Compile this driver separately so the measured Spillway process never loads
 // llama.cpp. Both builds share input parsing, timing and greedy selection.
 #include <algorithm>
 #include <chrono>
@@ -10,6 +10,7 @@
 #ifdef REFERENCE
 #include <llama.h>
 struct Engine {
+    ggml_backend_dev_t devices[1] = {nullptr};
     llama_model* model;
     llama_context* ctx;
     llama_batch_ext* batch;
@@ -18,7 +19,6 @@ struct Engine {
     Engine(const char* path, unsigned) {
         llama_backend_init();
         auto mp = llama_model_default_params();
-        ggml_backend_dev_t devices[] = {nullptr};
         mp.devices = devices;
         mp.n_gpu_layers = 0;
         mp.use_extra_bufts = false;
@@ -28,7 +28,7 @@ struct Engine {
         auto cp = llama_context_default_params();
         cp.n_ctx = 128;
         cp.n_batch = cp.n_ubatch = 1;
-        cp.n_threads = cp.n_threads_batch = 6;
+        cp.n_threads = cp.n_threads_batch = REFERENCE_THREADS;
         cp.offload_kqv = cp.op_offload = false;
         ctx = llama_init_from_model(model, cp);
         if (!ctx || !(batch = llama_batch_ext_init(ctx))) throw std::runtime_error("Context failed");
@@ -58,7 +58,21 @@ struct Engine {
 };
 #else
 #include "qwen35.hpp"
+#ifdef HYBRID
+#include "metal.hpp"
+struct Engine {
+    // The GPU borrows the vocabulary mapping for the whole run. Neither
+    // acquisition nor initialization participates in the steady-state timer.
+    spillway::ModelFile file;
+    spillway::Qwen35 model;
+    Engine(const char* path, unsigned slots)
+        : file(path), model(path, slots, true, spillway::make_metal_head(file.data("output.weight"))) {}
+    auto step(unsigned token) { return model.step(token); }
+    void reset() { model.reset(); }
+};
+#else
 using Engine = spillway::Qwen35;
+#endif
 #endif
 
 int main(int argc, char** argv) try {

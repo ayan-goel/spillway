@@ -51,3 +51,7 @@ Each row uses the same 22,016,023,168-byte GGUF on the M3 Pro, with 768 native s
 | [Math](results/pairs/math-native-first.json) | Spillway | 41 | 6.19 | 3.16 | 1.96× |
 
 Normal pressure and unchanged 248.5 MiB system swap were recorded throughout these completed pairs. The first reference-first prose attempt stopped in Spillway at 4.17 seconds on pressure. A native-first prose retry then stopped during reference loading on CPU contention. It was excluded before the successful pair above. Startup and cache state matter. The two synthetic orderings differ substantially. The six-thread reference and up to eight native tasks are not identical thread budgets. No results here establish a win over llama.cpp Metal, the fastest tuned configuration, long conversations or other Macs.
+
+## Combined Metal and predictive-read comparison
+
+Use `sh bench/build_pair.sh` to rebuild both variants. Adding `--hybrid` to `python3 -m bench.pairs code 384 native` selects the 35B Metal vocabulary head and top-four speculative reads, with 380 resident and four staging slots. It also selects an eight-thread CPU-only llama.cpp reference. The two drivers still get the same file, warmup, reset, 64 IDs and timing boundaries. The flag changes both the native path and the reference thread count. Do not attribute differences from earlier six-thread results solely to the GPU.

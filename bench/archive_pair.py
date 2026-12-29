@@ -4,11 +4,10 @@ import json
 from pathlib import Path
 import sys
 
-from .pairs import score
-from .reference import MODELS
+from .pairs import score, commands
 
 
-def archive(root, label, destination):
+def archive(root, label, destination, hybrid=False):
     trace = json.loads(Path(f"docs/results/routes/{label}.json").read_text())
     ids = [r["token"] for r in trace]
     prefix = sum(r["prompt"] for r in trace)
@@ -25,6 +24,8 @@ def archive(root, label, destination):
                                     for h in readings):
             raise ValueError("Incomplete host checks or interference")
         host[name] = readings
+    if host["native"][0]["args"][2] != host["reference"][0]["args"][2]:
+        raise ValueError("Different slot settings")
     rates = score(samples["native"], samples["reference"], ids, prefix)
     print(label, rates)
     evidence = {"label": label, "prefix": prefix, "rates_and_ratio": rates, "host": host, "samples": samples}
@@ -34,4 +35,4 @@ def archive(root, label, destination):
 
 
 if __name__ == "__main__":
-    archive(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]))
+    archive(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]), "--hybrid" in sys.argv[4:])

@@ -111,3 +111,7 @@ Use the checkpoint's byte-pair merge ranks and a Foundation Unicode regex. Keep 
 ## 2026-12-28 · Use one large GPU projection on 35B
 
 The earlier dense trial paid for 197 synchronization points per step. Offloading only the vocabulary matrix requires one submission, has no dependencies on routed slots and limits the GPU mapping to about 398 MiB. Keep it opt-in until end-to-end measurements justify a default change.
+
+## 2026-12-28 · Check a second CPU reference configuration
+
+The original reference used the M3 Pro's six performance cores as the thread-count heuristic. Since native work can dispatch eight tasks at a time, test an eight-thread reference as well. The operating system still decides where those threads execute. Keep this comparison separate from the isolated Metal latency test and the same-size prefetch comparisons.

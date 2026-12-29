@@ -24,28 +24,36 @@ def score(native, reference, ids, prefix):
     return a, b, a/b
 
 
-def compare(label, slots, first):
+def commands(ids, slots, hybrid=False):
+    programs = ("hybrid", "reference8") if hybrid else ("native", "reference")
+    common = [".local/models/"+MODELS["qwen"][0], str(slots), *map(str, ids)]
+    return {key: ["build/pair-"+program, *common]
+            for key, program in zip(("native", "reference"), programs)}
+
+
+def compare(label, slots, first, hybrid=False, ready=Host.read):
     trace = json.loads(Path(f"docs/results/routes/{label}.json").read_text())
     ids = [row["token"] for row in trace]
     prefix = sum(row["prompt"] for row in trace)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     root = Path(".local/runs") / f"{stamp}-pair-{label}"
     print(root, flush=True)
-    baseline = Host.read().swap
+    baseline = ready().swap
+    binaries = commands(ids, slots, hybrid)
     samples = {}
     order = ["native", "reference"]
     if first == "reference":
         order.reverse()
     for name in order:
-        host = Host.read()
+        host = ready()
         if reason := host.blocker() or host.blocker(baseline):
             raise SystemExit(reason)
         path = root / name
         path.mkdir(parents=True)
-        args = ["build/pair-"+name, ".local/models/"+MODELS["qwen"][0], str(slots), *map(str, ids)]
+        args = binaries[name]
         samples[name] = capture(args, path, host, timeout=180, swap_baseline=baseline)
     print(label, score(samples["native"], samples["reference"], ids, prefix), flush=True)
 
 
 if __name__ == "__main__":
-    compare(sys.argv[1], int(sys.argv[2]), sys.argv[3])
+    compare(sys.argv[1], int(sys.argv[2]), sys.argv[3], "--hybrid" in sys.argv[4:])

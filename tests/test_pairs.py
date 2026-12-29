@@ -23,3 +23,11 @@ class PairTests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 archive(Path(temp), "synthetic", output)
             self.assertFalse(output.exists())
+
+    def test_hybrid_pair_uses_eight_thread_reference_and_same_file(self):
+        from bench.pairs import commands
+        args = commands([7] * 64, 384, hybrid=True)
+        self.assertEqual(args["native"][0], "build/pair-hybrid")
+        self.assertEqual(args["reference"][0], "build/pair-reference8")
+        self.assertEqual(args["reference"][1:], args["native"][1:])
+        self.assertEqual(args["reference"][2], "384")
