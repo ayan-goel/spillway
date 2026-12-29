@@ -187,3 +187,7 @@ The chat command returned “The capital of France is **Paris**.” with Metal p
 ## 2026-12-29 · Hybrid results
 
 The combined Metal vocabulary projection and predictive cache path completed four paired replays at 6.10–8.44 tokens/s versus 3.92–4.34 for eight-thread llama.cpp CPU. Independently recomputed every score and confirmed all 256 greedy choices, normal pressure and unchanged system swap. The archive helper still checked only CPU executable names. Corrected its mode-specific validation and tested both positive and negative cases without changing the measurements. All 48 Python tests passed. See [results and limits](moe.md#first-combined-results).
+
+## 2026-12-29 · Replication plan
+
+Prepared a 16-pair counterbalanced test of the existing 35B hybrid build. The initial preflight found battery power and warning pressure. Three focused tests passed for launch order, paired statistics and host rejections. No launch thresholds were loosened.

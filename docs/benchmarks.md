@@ -124,3 +124,9 @@ Run `python3 -m bench.dense` on the M3 Pro after building both executables. Each
 ### Interrupted process evidence
 
 An interrupted capture writes `cleanup.json` with the original stop reason, child PID, escalation flag and whether the runner collected an exit status. Successful cleanup also records the exit code and duration. Interrupted trials are never scored. If exit cannot be confirmed, stop the series and investigate before starting another trial.
+
+## Balanced short replications
+
+Freeze the four previous 64-position inputs and the binaries built from `abe8037` before any new tuning. Run `python3 -m bench.repeat --rounds 0 1 2 3 --minutes 60` after `sh bench/build_pair.sh`. The time argument limits the window for starting a process. Each process also uses the existing runtime guards and a 180-second limit.
+
+The 16 planned pairs cover two launches per order for every input. Each uses the 384-slot hybrid configuration and eight-thread CPU reference, with the same one-step warmup and state reset. Rotate input order each round. Keep every attempt, including interruptions, outside the original pilot set. Exclude incomplete pairs and any output difference. Report per-input median paired ratios, ranges and both order strata. Do not mix these fixed replays with held-out, free-running conversation tests.
