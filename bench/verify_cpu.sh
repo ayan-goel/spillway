@@ -10,5 +10,5 @@ for prompt in 'The capital of France is' '2 + 2 =' 'def square(x):' \
     'The largest planet in our solar system is' 'How many minutes are in three hours?' \
     'SELECT name FROM users WHERE'; do
     python3 -c 'from bench.host import Host; import sys; sys.exit(Host.read().blocker())'
-    python3 -m bench.compare "$prompt"
+    python3 -m bench.compare "$prompt" "${1:-build/spillway-decode}"
 done

@@ -79,3 +79,7 @@ Three additional prompts unseen during CPU tuning matched b13791 on all 42 full 
 ## 2026-12-28 · First Metal kernel
 
 The Q8_0 matrix-vector kernel compiled and ran on the M3 Pro. The Metal test matched the CPU exactly on 37-row matrices of widths 64, 2,048 and 6,144, including zero inputs and a nonzero buffer offset. It rejected an invalid row stride. The other two CTest groups passed.
+
+## 2026-12-28 · First Metal-backed generation
+
+The Qwen3 decoder now runs every Q8_0 projection on the GPU, retaining attention and nonlinear operations on CPU. Three CTest groups passed. Running the six fixed prompts through the Metal executable matched all 77 full vocabulary rows bit for bit and all 48 generated IDs from the llama.cpp CPU oracle. See [work split](metal.md).

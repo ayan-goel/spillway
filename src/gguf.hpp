@@ -19,6 +19,7 @@ struct Tensor {
 class ModelFile {
 public:
     explicit ModelFile(const std::filesystem::path& path);
+    std::span<const std::byte> mapping() const { return file_.bytes(); }
     std::string_view architecture() const { return architecture_; }
     const std::vector<Tensor>& tensors() const { return tensors_; }
     std::uint32_t integer(std::string_view key) const { return integers_.at(key); }

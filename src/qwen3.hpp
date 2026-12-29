@@ -1,13 +1,15 @@
 #pragma once
 #include "gguf.hpp"
 #include "math.hpp"
+#include <functional>
 
 namespace spillway {
 
 class Qwen3 {
 public:
     static constexpr std::size_t capacity = 128;
-    explicit Qwen3(const ModelFile& model);
+    using Projection = std::function<Vec(Bytes, std::span<const float>)>;
+    explicit Qwen3(const ModelFile& model, Projection project = matvec_q8);
     Vec step(std::uint32_t token);
 
 private:
@@ -18,6 +20,7 @@ private:
     void rotate(Vec& v, const Vec& norm) const;
 
     const ModelFile& model_;
+    Projection projection_;
     std::vector<Cache> cache_;
     std::size_t position_ = 0;
     float epsilon_, base_;

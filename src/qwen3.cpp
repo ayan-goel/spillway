@@ -35,7 +35,8 @@ float attention_dot(const float* q, const _Float16* k) {
 }
 }
 
-Qwen3::Qwen3(const ModelFile& model) : model_(model), cache_(layers) {
+Qwen3::Qwen3(const ModelFile& model, Projection project)
+    : model_(model), projection_(std::move(project)), cache_(layers) {
     // Only the pinned dense layout uses these projection strides and tied logits.
     // Fail before inference rather than treating an MoE checkpoint as dense.
     if (model.architecture() != "qwen3" || model.integer("qwen3.block_count") != layers ||
@@ -71,7 +72,7 @@ Vec Qwen3::project(const std::string& name, const Vec& x, std::size_t rows) cons
     const auto& t = model_.tensor(name);
     if (t.type != 8 || t.shape != std::vector<std::uint64_t>{x.size(), rows})
         throw std::invalid_argument("Invalid Q8_0 matrix " + name);
-    return matvec_q8(model_.data(name), x);
+    return projection_(model_.data(name), x);
 }
 
 void Qwen3::rotate(Vec& v, const Vec& norm) const {
