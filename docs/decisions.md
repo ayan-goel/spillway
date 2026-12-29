@@ -51,3 +51,7 @@ llama-bench buffers the three repetitions until the last one finishes. After a t
 ## 2026-12-28 · Own the GGUF index
 
 Use a standalone C++ parser and read-only mapping for the dense control and metadata inspection. This makes the address ranges available for future positional expert reads without linking the reference runtime. Validate against the pinned llama.cpp API instead of maintaining a second set of expected offsets.
+
+## 2026-12-28 · Quantize the dense control input once per matrix
+
+Use Q8_0 activation blocks and integer dot products alongside Q8_0 weights. This keeps the 1.7B model in its original storage representation and follows the CPU reference quantization convention. Small numerical differences from lane reduction order remain possible. Check full logits before claiming parity.

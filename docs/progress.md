@@ -63,3 +63,7 @@ Three separately launched CPU-only llama.cpp runs completed at 4.400, 4.429 and 
 ## 2026-12-28 · C++ loader
 
 Built with Apple Clang 21 and CMake 4.0.3 in Release mode. CTest passed the valid and malformed GGUF fixtures. The independent index check matched every tensor in Qwen3-1.7B (310), Gemma 4 12B (667) and Qwen3.5-35B-A3B (733), including the 35B tensor ranges beyond 4 GiB. See [loader notes](loader.md).
+
+## 2026-12-28 · Dense CPU primitives
+
+Added Q8_0 row decoding, blockwise matrix-vector multiplication and RMS normalization. Both native CTest groups passed. The math fixtures check signed values, two independent half-precision scales, zero activation blocks, shape rejection and weighted normalization.

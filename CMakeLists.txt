@@ -15,3 +15,10 @@ if(BUILD_TESTING)
     add_test(NAME gguf COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/native/gguf_cases.py $<TARGET_FILE:spillway-inspect>)
 endif()
+
+target_sources(spillway PRIVATE src/math.cpp)
+if(BUILD_TESTING)
+    add_executable(math-tests tests/native/math.cpp)
+    target_link_libraries(math-tests PRIVATE spillway)
+    add_test(NAME math COMMAND math-tests)
+endif()
