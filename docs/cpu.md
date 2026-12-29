@@ -4,7 +4,7 @@ The standalone C++20 decoder accepts token IDs for the pinned Qwen3-1.7B Q8_0 ch
 
 ## Example
 
-After the [build](../README.md#inspect-a-model), the five IDs below represent `The capital of France is` without a chat template or beginning-of-sequence token.
+After the [build](../README.md#build-and-run), the five IDs below represent `The capital of France is` without a chat template or beginning-of-sequence token.
 
 ```sh
 build/spillway-decode .local/models/Qwen3-1.7B-Q8_0.gguf --generate 8 785 6722 315 9625 374

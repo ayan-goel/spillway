@@ -179,3 +179,7 @@ All 1,489,920 output scores matched CPU across six full-width projections. The w
 ## 2026-12-28 · Combined comparison harness
 
 Built separate Metal-head plus speculative-read and eight-thread llama.cpp CPU drivers. The pair tests confirmed shared model, input IDs and slot arguments and different backend programs. A full run still requires the post-run token check.
+
+## 2026-12-28 · Combined chat check
+
+The chat command returned “The capital of France is **Paris**.” with Metal projection and prefetch enabled. The first combined timing attempt was excluded after two high background CPU readings. The runner verified shutdown in 47 ms. Updated the README and design to reflect the implemented CPU/GPU split and checked local links in all 14 Markdown files.

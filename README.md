@@ -1,66 +1,61 @@
 # Spillway
 
-Can an 18 GiB MacBook Pro generate text faster than llama.cpp from a 22 GB model? Spillway is an experimental C++ and Metal inference engine built to answer that question.
+Spillway runs [Qwen3.5-35B-A3B](https://huggingface.co/Qwen/Qwen3.5-35B-A3B) from a 22 GB GGUF on an 18 GiB Mac. It is an experimental C++20 inference engine for Apple silicon with a bounded expert cache, predictive SSD reads and an optional Metal output layer. It runs offline after the model download. The engine has no llama.cpp dependency.
 
-[Qwen3.5-35B-A3B](https://huggingface.co/Qwen/Qwen3.5-35B-A3B) routes each token to just 8 of 256 experts per layer. The bet is that enough of those choices repeat to keep the busiest weights in unified memory and fetch the rest from SSD while the GPU works. A wrong prediction costs bandwidth. It must never change which experts run.
+**First result** · On a 12-core M3 Pro, Spillway decoded the same 64 synthetic inputs **1.29–1.69× faster** than six-thread llama.cpp CPU in two matched trials with launch order reversed. Every next-token prediction matched. These are short replays. Memory pressure interrupted other attempts, including the llama.cpp Metal baseline. [Results and raw samples](docs/moe.md#matched-short-replays) · [Progress](docs/progress.md)
 
-**First 35B CPU results** · [Matched short replays](docs/moe.md#matched-short-replays) measured 5.94–6.50 tokens/s for Spillway versus 3.85–4.60 for six-thread llama.cpp on the same synthetic inputs, with launch order reversed. The advantage varied from 1.29× to 1.69×. On single short code, prose and math replays the measured ratios were 2.16×, 1.96× and 1.96×, all with Spillway first. Pressure interrupted other attempts. The 35B Metal comparison remains open. [Progress log](docs/progress.md) · [Benchmark protocol](docs/benchmarks.md)
+## Build and run
 
-The [standalone CPU decoder](docs/cpu.md) and [Metal projection path](docs/metal.md) generate Qwen3-1.7B token IDs. Both matched all 77 logit rows and 48 generated tokens in six short tests against llama.cpp. The [35B CPU decoder](docs/moe.md) streams exact experts and matched all 64 next-token predictions and 2,560 ordered expert groups on a synthetic replay.
-
-[Early SSD reads](docs/routing.md#first-completed-prefetch-pairs) improved two short replays by 10–12% at a fixed 696 MiB expert budget. Use `--prefetch` to try this optional mode. The CPU comparisons above used demand reads only.
-
-## Run the 35B model
-
-After building, use the [pinned Q4_K_M checkpoint](docs/benchmarks.md#pinned-inputs) on Apple silicon. The [text interface](docs/text.md) accepts one user turn, or a raw prompt with `--raw`. The default is 384 expert slots (696 MiB of payload) and up to 32 generated tokens, with 128 model steps total. The standalone executable does not monitor system pressure. Run on AC with memory headroom.
-
-```sh
-build/spillway-run .local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf --tokens 12 "What is the capital of France?"
-```
-
-## Inspect a model
-
-Build the standalone reader with CMake 3.20 or newer and a C++20 compiler. The test fixtures need Python. The reader itself has no llama.cpp dependency.
+Use a recent macOS SDK, Apple Clang, CMake 3.20+ and Python 3.10+ for tests. From this checkout, build a release binary and run the native fixtures.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ctest --test-dir build --output-on-failure
-build/spillway-inspect .local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf
 ```
 
-The first line shows architecture, tensor count and payload bytes. Each following row gives a tensor name, type ID, dimensions, absolute offset and byte count. See the [loader notes](docs/loader.md) for supported layouts.
+Save the [pinned Q4_K_M checkpoint](https://huggingface.co/unsloth/Qwen3.5-35B-A3B-GGUF/blob/bc014a17be43adabd7066b7a86075ff935c6a4e2/Qwen3.5-35B-A3B-Q4_K_M.gguf) in `.local/models/` and verify its [SHA-256](docs/benchmarks.md#pinned-inputs). The model and reference binaries stay outside Git.
 
-## Run the checks
+```sh
+model=.local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf
+build/spillway-run "$model" --tokens 12 "What is the capital of France?"
+```
 
-From the repository root on macOS with Python 3.10 or later, run the tests and inspect the current workload. Neither command loads a model.
+The default is a single turn with greedy decoding, 384 expert slots (696 MiB of payload) and up to 32 generated tokens. The current limit is **128 model steps** including the prompt. The standalone executable does not monitor system pressure. Use AC power with memory headroom.
+
+| Option | Effect |
+| --- | --- |
+| `--raw` | Continue text without the chat template |
+| `--ids` | Print generated token IDs as JSON |
+| `--slots N` | Set the total expert slot budget |
+| `--prefetch` | Reserve four slots for speculative reads during attention |
+| `--metal-head` | Run the final 248,320-row vocabulary projection on the GPU |
+
+[Text interface](docs/text.md) · [35B decoder](docs/moe.md) · [Metal kernels](docs/metal.md)
+
+## How a token runs
+
+Each of 40 layers selects eight of 256 experts. The selected weights total 580 MiB per step before reuse. Spillway keeps recently used experts in a fixed pool and fetches missing projections directly from the original file. With prediction enabled, it estimates the current layer's choices before attention finishes. The exact router still selects all eight experts. A wrong guess costs I/O but cannot evict a live weight or replace an expert.
+
+The CPU handles the hybrid recurrent and attention layers and the routed experts. The optional Metal kernel shares the output matrix with the CPU, leaving the routed weights outside the GPU buffer. [Design](docs/design.md) · [Decision log](docs/decisions.md)
+
+## What the measurements show
+
+| Experiment | Observed result |
+| --- | --- |
+| [35B demand reads vs six-thread llama.cpp CPU](docs/moe.md#matched-short-replays) | 5.94–6.50 vs 3.85–4.60 tokens/s on synthetic inputs. Single short code, prose and math pairs measured 2.16×, 1.96× and 1.96×, all with Spillway first. |
+| [35B prefetch vs demand](docs/routing.md#first-completed-prefetch-pairs) | +10.4% on code and +11.6% on prose with 384 slots. One pair each, with different background loads. |
+| [35B output matrix only](docs/metal.md#35b-vocabulary-measurement) | 7.90 ms on Metal vs 10.30 ms on CPU, median of five warmed samples. |
+| [Dense 1.7B control](docs/benchmarks.md#first-dense-comparison) | Spillway CPU 23.04, synchronous Metal 20.02, llama.cpp Metal 66.61 tokens/s. The dense Metal path loses. |
+
+The 35B replay tests used fixed token IDs. The [standalone generation check](docs/text.md) supplies only the original prompt. Longer conversations and the fastest llama.cpp placement remain open. [Benchmark protocol](docs/benchmarks.md) · [Roadmap](SPEC.md) · [Prior work and Qnow](docs/prior-art.md)
+
+## Inspect and verify
 
 ```sh
 python3 -m unittest discover -s tests -v
 python3 -m bench.host
+build/spillway-inspect .local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf
 ```
 
-For the timed runs, [download and verify the pinned files](docs/benchmarks.md) and start with `python3 -m bench.reference small`.
-
-## What counts as a win
-
-Compare sustained, single-user decode in tokens per second on the same M3 Pro with the same GGUF, input tokens and generation settings. Report prompt speed, startup, memory pressure, swap and SSD reads alongside it. A faster run with changed routing, a different quantization or a shorter context does not qualify.
-
-| Milestone | Evidence |
-| --- | --- |
-| llama.cpp reference | Qwen3 1.7B and Qwen3.5 35B with raw timing samples, plus Gemma 4 12B when memory permits |
-| C++ reference | A small real GGUF decoded on CPU, checked against llama.cpp |
-| Metal backend | Matching logits and tokens with synchronized timings |
-| SSD streaming | Demand reads, bounded caching and prediction compared separately |
-
-Beating llama.cpp on Qwen3.5 is the primary goal. Qwen4-35B-A3B support and a same-Mac comparison with Qnow come afterward.
-
-## Start here
-
-- [Specification and roadmap](SPEC.md) defines the order and exit criteria.
-- [Design](docs/design.md) follows one token from routing to GPU completion.
-- [Prior work](docs/prior-art.md) examines Qnow's 14.11 tokens/s claim and what transfers.
-- [Decisions](docs/decisions.md) records the tradeoffs behind each choice.
-- [Benchmarks](docs/benchmarks.md) pins the binaries, weights and commands.
-
-Weights and third-party binaries stay local. The first development machine is a 12-core Apple M3 Pro with 18 GiB of unified memory.
+The inspector prints architecture, tensor count and payload bytes, then one row per tensor with its type, dimensions, offset and length. The [loader](docs/loader.md) matched 1,710 tensor entries across three files. The [dense control](docs/cpu.md) matched all 77 logit rows and 48 generated IDs across six short CPU and Metal regression cases.

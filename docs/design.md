@@ -1,14 +1,16 @@
-# Design proposal
+# Spillway design
 
 The [model configuration](https://huggingface.co/Qwen/Qwen3.5-35B-A3B/blob/2508b2437e382c605eb0fc52b83f5545960f6b4a/config.json) has 40 layers. Each group of four uses three Gated DeltaNet blocks and one full attention block. Every layer has a shared expert and a router choosing eight of 256 routed experts. The [reference implementation](https://github.com/ggml-org/llama.cpp/blob/b13791/src/models/qwen35moe.cpp) defines the tensor conventions.
 
 ## One decode step
 
-1. Keep recurrent state, attention KV, router and frequently used weights resident. Count these bytes, GPU scratch and staging buffers before allocating expert slots. Unified memory is one pool.
-2. Index the original GGUF by layer, expert and projection. Preserve the quantized blocks. Start with positional reads into shared buffers. Validate each offset, byte count and alignment against the actual file.
-3. Once the router selects the exact experts, retain hits and issue demand reads for misses. A slot moves from free to loading to ready to in-flight. Publish only complete reads. A GPU completion fence releases the last reader before reuse. Fail on truncated data.
-4. Run the selected projections and combine them using the router weights. Preserve reduction order. The next block consumes the result.
-5. Compare this with a bounded queue that predicts the next layer's requests from past routes. Prioritize current misses. Cancel stale queued work and never evict a live slot. Record late, unused and timely reads separately.
+1. Read the current embedding and reuse recurrent state and attention history. The dense tensors are file-backed. The cache budget counts expert payloads separately from these mappings, decoder state and scratch.
+2. With prediction enabled, apply the layer's router to a normalized estimate of the residual before attention. Start up to four reads for uncached candidates while the CPU computes attention.
+3. Run the actual router on the updated state. For each of its eight choices, reuse an LRU slot, promote the matching speculative buffer, or schedule positional reads for gate, up and down weights. Join all reads before use. A failed fill invalidates the decoder.
+4. Compute the eight selected projections on CPU. Combine in router order regardless of completion order, add the shared expert and advance to the next layer.
+5. Apply the final normalization and project to vocabulary scores. The optional Metal path uses one GPU submission and waits for completion before greedy selection.
+
+See the [35B implementation](moe.md), [routing measurements](routing.md) and [Metal experiments](metal.md).
 
 ## When streaming loses
 
