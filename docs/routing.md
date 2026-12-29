@@ -1,0 +1,27 @@
+# Measuring routing locality
+
+Use the pinned Qwen3.5-35B-A3B file and [test headers](cpu.md#compare-with-llamacpp). The observer links against llama.cpp separately from the engine. It reads the [router's sorted indices](https://github.com/ggml-org/llama.cpp/blob/b13791/src/llama-graph.cpp#L2631-L2634) after each layer and checks their order and shape. The graph callback affects execution. Never treat these traces as speed measurements.
+
+```sh
+clang++ -std=c++20 -O2 -I.local/include bench/router_trace.cpp -L.local/llama \
+  -lllama -lggml-base -Wl,-rpath,"$PWD/.local/llama" -o build/router-trace
+python3 -m bench.routes code
+python3 -m bench.routes prose
+python3 -m bench.routes math
+```
+
+Each command starts an independent CPU-only context. It takes a public prompt from [routes.py](../bench/routes.py) without a chat template or BOS, then feeds back greedy tokens to reach 64 total positions, including the prompt. The fixed horizon ignores EOS. The raw output records token IDs and selected experts. Each valid trace contains 40 layers and eight distinct experts per layer per position. Use the code trace for development and reserve prose and math to check transfer.
+
+Run `python3 -m bench.replay PATH_TO_SAMPLES_JSON` to replay selections. The expert-only budget excludes dense weights, KV and scratch. Slots hold the 1,856 KiB of exact GGUF payload per expert. The key includes layer and expert. Warm the cache with the prompt and report hits on the generated suffix. Each prompt starts with a fresh cache. The simulated global LRU visits experts in router order. Belady evicts the key with the most distant next use and is only an offline comparison for the same serial demand sequence.
+
+A simulated miss counts requested bytes. A real SSD may coalesce reads, serve them from an OS cache, or read extra pages. Only a measured storage replay can establish the exposed I/O cost.
+
+## First 35B traces on the M3 Pro
+
+| Trace | Prompt / decode positions | 2 GiB LRU | 4 GiB LRU | 6 GiB LRU | 8 GiB LRU | 6 GiB offline |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Code](results/routes/code.json) | 15 / 49 | 60.0% | 77.7% | 83.6% | 84.5% | 84.5% |
+| [Prose](results/routes/prose.json) | 16 / 48 | 64.1% | 78.8% | 86.7% | 87.5% | 87.5% |
+| [Math](results/routes/math.json) | 23 / 41 | 52.8% | 74.4% | 82.9% | 83.9% | 83.9% |
+
+[Exact replay results](results/routes/summary.json). With 6 GiB for experts, LRU missed 95.1, 77.3 and 99.0 MiB per generated step respectively. A perfect future-aware eviction policy gained less than one percentage point on each short trace. The first priority is servicing compulsory misses. Predicting timing can still help overlap reads, but learning eviction has little room here. Longer contexts and more prompts are needed before generalizing.

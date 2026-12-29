@@ -87,3 +87,7 @@ The Qwen3 decoder now runs every Q8_0 projection on the GPU, retaining attention
 ## 2026-12-28 · Dense comparison
 
 Nine guarded runs completed on the 1.7B control. Median rates were 23.04 tokens/s on Spillway CPU, 20.02 with Metal projections and 66.61 on llama.cpp Metal. Normal pressure throughout. The per-projection synchronous GPU path does not earn a speed claim. See [measurements](benchmarks.md#first-dense-comparison).
+
+## 2026-12-28 · Captured real Qwen3.5 routes
+
+Recorded and validated 61,440 expert choices over 192 positions in three independent b13791 contexts. Simulating a 6 GiB expert cache gave 82.9–86.7% LRU hits on generated positions. An offline eviction oracle gained under a percentage point. See [routing data](routing.md).

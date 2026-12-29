@@ -67,3 +67,7 @@ Use eight Metal lanes per output row to mirror the two groups of four ARM accumu
 ## 2026-12-28 · Do not extrapolate from the dense path
 
 The initial Metal path was slower than the single-threaded CPU implementation. Keep it as the numerical reference for future GPU kernels. Measure the 35B expert access stream and effective SSD throughput before choosing whether to invest in a different kernel layout or prediction. A 4.43 tokens/s reference permits approximately 226 ms per step including compute, reads and synchronization.
+
+## 2026-12-28 · Test demand I/O before training a predictor
+
+On the three 64-position traces a 6 GiB LRU is already near the offline eviction bound. Prefer testing the exact direct-read path to spending time training eviction. Keep prefetch off until measuring exposed latency. The prompt-specific traces differ from the random IDs used for tg64, so their hit rates cannot predict the benchmark score.

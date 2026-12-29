@@ -1,0 +1,128 @@
+{
+  "prose": {
+    "2": {
+      "lru": {
+        "hit_pct": 64.13411458333333,
+        "miss_mib_per_step": 208.02213541666666
+      },
+      "oracle": {
+        "hit_pct": 81.015625,
+        "miss_mib_per_step": 110.109375
+      }
+    },
+    "4": {
+      "lru": {
+        "hit_pct": 78.76302083333333,
+        "miss_mib_per_step": 123.17447916666667
+      },
+      "oracle": {
+        "hit_pct": 87.51953125,
+        "miss_mib_per_step": 72.38671875
+      }
+    },
+    "6": {
+      "lru": {
+        "hit_pct": 86.66666666666667,
+        "miss_mib_per_step": 77.33333333333333
+      },
+      "oracle": {
+        "hit_pct": 87.51953125,
+        "miss_mib_per_step": 72.38671875
+      }
+    },
+    "8": {
+      "lru": {
+        "hit_pct": 87.51953125,
+        "miss_mib_per_step": 72.38671875
+      },
+      "oracle": {
+        "hit_pct": 87.51953125,
+        "miss_mib_per_step": 72.38671875
+      }
+    }
+  },
+  "code": {
+    "2": {
+      "lru": {
+        "hit_pct": 60.0,
+        "miss_mib_per_step": 232.0
+      },
+      "oracle": {
+        "hit_pct": 78.9795918367347,
+        "miss_mib_per_step": 121.91836734693878
+      }
+    },
+    "4": {
+      "lru": {
+        "hit_pct": 77.7359693877551,
+        "miss_mib_per_step": 129.13137755102042
+      },
+      "oracle": {
+        "hit_pct": 84.5216836734694,
+        "miss_mib_per_step": 89.77423469387755
+      }
+    },
+    "6": {
+      "lru": {
+        "hit_pct": 83.60969387755102,
+        "miss_mib_per_step": 95.06377551020408
+      },
+      "oracle": {
+        "hit_pct": 84.5216836734694,
+        "miss_mib_per_step": 89.77423469387755
+      }
+    },
+    "8": {
+      "lru": {
+        "hit_pct": 84.5216836734694,
+        "miss_mib_per_step": 89.77423469387755
+      },
+      "oracle": {
+        "hit_pct": 84.5216836734694,
+        "miss_mib_per_step": 89.77423469387755
+      }
+    }
+  },
+  "math": {
+    "2": {
+      "lru": {
+        "hit_pct": 52.80487804878049,
+        "miss_mib_per_step": 273.7317073170732
+      },
+      "oracle": {
+        "hit_pct": 74.88567073170731,
+        "miss_mib_per_step": 145.66310975609755
+      }
+    },
+    "4": {
+      "lru": {
+        "hit_pct": 74.4435975609756,
+        "miss_mib_per_step": 148.22713414634146
+      },
+      "oracle": {
+        "hit_pct": 83.89481707317074,
+        "miss_mib_per_step": 93.41006097560975
+      }
+    },
+    "6": {
+      "lru": {
+        "hit_pct": 82.9344512195122,
+        "miss_mib_per_step": 98.98018292682927
+      },
+      "oracle": {
+        "hit_pct": 83.89481707317074,
+        "miss_mib_per_step": 93.41006097560975
+      }
+    },
+    "8": {
+      "lru": {
+        "hit_pct": 83.89481707317074,
+        "miss_mib_per_step": 93.41006097560975
+      },
+      "oracle": {
+        "hit_pct": 83.89481707317074,
+        "miss_mib_per_step": 93.41006097560975
+      }
+    }
+  }
+}
