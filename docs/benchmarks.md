@@ -12,6 +12,12 @@ Use the [macOS arm64 archive for llama.cpp b13791](https://github.com/ggml-org/l
 | [gemma-4-12b-it-Q4_K_M.gguf](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/fc034cfff751157913579611efad8462ac1be606/gemma-4-12b-it-Q4_K_M.gguf) | 7,121,861,440 | `0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42` |
 | [Qwen3.5-35B-A3B-Q4_K_M.gguf](https://huggingface.co/unsloth/Qwen3.5-35B-A3B-GGUF/blob/bc014a17be43adabd7066b7a86075ff935c6a4e2/Qwen3.5-35B-A3B-Q4_K_M.gguf) | 22,016,023,168 | `3b46d1066bc91cc2d613e3bc22ce691dd77e6f0d33c9060690d24ce6de494375` |
 
+## Qwen checkpoint inventory
+
+Run `python3 -m bench.inventory` against the verified Qwen file and b13791 library. This calls the [GGUF metadata API](https://github.com/ggml-org/llama.cpp/blob/b13791/ggml/include/gguf.h) with no tensor data allocation. For the 733 tensors in the file on this Mac, the 120 routed projection tensors total 19,461,570,560 bytes (18.125 GiB). The remaining tensors total 2,543,462,912 bytes (2.369 GiB), excluding the file header and alignment. This says nothing about runtime state or peak residency.
+
+Across all 40 layers the gate and up slices are each 576 KiB and the down slice is 704 KiB. Each expert therefore needs 1,856 KiB. Selecting 8 of 256 experts per layer uses 608,174,080 logical bytes (580 MiB) per token. This is the selected weight volume before reuse. Measure physical SSD traffic separately.
+
 ## Running the reference
 
 Use Python 3.10 or newer, with no additional Python dependencies. After verifying the artifacts, run the following from the repository root. Inspect each result before moving on to the larger model.

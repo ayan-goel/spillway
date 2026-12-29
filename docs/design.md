@@ -12,8 +12,15 @@ The [model configuration](https://huggingface.co/Qwen/Qwen3.5-35B-A3B/blob/2508b
 
 ## When streaming loses
 
-A routed expert has three 2,048 × 512 matrices. At exactly four bits per weight that is 1.5 MiB before scales, padding and higher-precision tensors. A token requests 320 experts, or **480 MiB** at that nominal size. Inspect the GGUF for actual byte counts before sizing a cache.
+The [checkpoint inventory](benchmarks.md#qwen-checkpoint-inventory) gives **580 MiB of selected routed weights per token** before any reuse. Treating all matrices as exactly four bits would undercount that by 100 MiB. Even with perfect reuse of all other weights, the SSD traffic depends on which expert bytes the cache can serve.
 
-For example, at 80% byte hits, that estimate leaves 96 MiB per token. Sustaining 14 tokens/s would consume 1,344 MiB/s of useful SSD traffic even with perfect overlap. This excludes speculative waste and all other reads. The actual ceiling is measured effective bandwidth divided by bytes read per token, with exposed dependencies reducing it further.
+| Assumed byte hit rate | Useful miss bytes per token | Useful reads at 14 tokens/s |
+| ---: | ---: | ---: |
+| 0% | 580 MiB | 8,120 MiB/s |
+| 50% | 290 MiB | 4,060 MiB/s |
+| 80% | 116 MiB | 1,624 MiB/s |
+| 90% | 58 MiB | 812 MiB/s |
+
+These are scenarios for a single-token path, not measured hit rates or SSD speeds. Given measured effective bandwidth B in MiB/s and llama.cpp speed R in tokens/s, a necessary condition to beat it is a hit fraction above 1 − B/(580 × R) when that bound is positive. Exposed latency, compute time, speculative waste and other reads can raise the required hit rate. If macOS also supplies cached pages, include those hits when reasoning about physical traffic.
 
 Replay held-out routes with the same byte budget for LRU, frequency-based placement and an offline future-aware bound. Measure storage at the observed request sizes and queue depth. If even an optimistic bound loses to llama.cpp, stop tuning prediction and reassess. If prediction saves stalls but adds more GPU idle time or I/O contention than it saves, keep demand reads.

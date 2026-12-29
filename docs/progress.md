@@ -23,3 +23,7 @@ Confirmed the primary milestone is a same-file Qwen3.5 win against llama.cpp. Ad
 ## 2026-12-28 · Gemma staged
 
 The 7,121,861,440-byte Gemma download matched its pinned SHA-256. The Mac still reported pressure level 2 and concurrent work. Started the rate-limited Qwen download with about 76 GiB free. The reference runner now makes the CPU repack choice explicit for each model.
+
+## 2026-12-28 · Both checkpoints verified
+
+Qwen matched its pinned SHA-256 with 53 GiB free after the download. The reference metadata inventory measured 580 MiB of routed weights per token. The previous four-bit estimate was 480 MiB. The inventory and all 17 tests passed. Heavy timing remains deferred during macOS memory pressure.
