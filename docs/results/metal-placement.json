@@ -1,0 +1,110 @@
+[
+  {
+    "layers": 4,
+    "metal_mib": 509.63,
+    "placement_log": [
+      "load_tensors: loading model tensors, this can take a while... (load_mode = mmap)",
+      "load_tensors: layer  37 assigned to device MTL0, is_swa = 0",
+      "load_tensors: layer  38 assigned to device MTL0, is_swa = 0",
+      "load_tensors: layer  39 assigned to device MTL0, is_swa = 0",
+      "load_tensors: layer  40 assigned to device MTL0, is_swa = 0",
+      "load_tensors: offloading output layer to GPU",
+      "load_tensors: offloading 3 repeating layers to GPU",
+      "load_tensors: offloaded 4/41 layers to GPU",
+      "load_tensors:   CPU_Mapped model buffer size = 19084.00 MiB",
+      "load_tensors:   CPU_Mapped model buffer size =   176.00 MiB",
+      "load_tensors:   CPU_Mapped model buffer size =   144.00 MiB",
+      "load_tensors:   CPU_Mapped model buffer size =   144.00 MiB",
+      "load_tensors:   CPU_Mapped model buffer size =   176.00 MiB",
+      "load_tensors:   CPU_Mapped model buffer size =   144.00 MiB",
+      "load_tensors:   CPU_Mapped model buffer size =   144.00 MiB",
+      "load_tensors:   CPU_Mapped model buffer size =   176.00 MiB",
+      "load_tensors:   CPU_Mapped model buffer size =   144.00 MiB",
+      "load_tensors:   CPU_Mapped model buffer size =   144.00 MiB",
+      "load_tensors:  MTL0_Mapped model buffer size =   397.86 MiB",
+      "load_tensors:  MTL0_Mapped model buffer size =    25.51 MiB",
+      "load_tensors:  MTL0_Mapped model buffer size =     1.06 MiB",
+      "load_tensors:  MTL0_Mapped model buffer size =     3.07 MiB",
+      "load_tensors:  MTL0_Mapped model buffer size =    35.34 MiB",
+      "load_tensors:  MTL0_Mapped model buffer size =     1.06 MiB",
+      "load_tensors:  MTL0_Mapped model buffer size =     3.07 MiB",
+      "load_tensors:  MTL0_Mapped model buffer size =    37.46 MiB",
+      "load_tensors:  MTL0_Mapped model buffer size =     1.06 MiB",
+      "load_tensors:  MTL0_Mapped model buffer size =     3.07 MiB",
+      "load_tensors:  MTL0_Mapped model buffer size =     1.07 MiB"
+    ],
+    "pressure": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2
+    ],
+    "swap_mib": [
+      855.75,
+      855.75,
+      855.75,
+      855.75,
+      855.75,
+      855.75,
+      855.75,
+      855.75
+    ],
+    "stop_seconds": 14.535496333002811,
+    "cleanup": {
+      "reason": "memory pressure",
+      "forced": false,
+      "returncode": -15,
+      "reaped": true,
+      "seconds": 0.04662420898966957
+    }
+  },
+  {
+    "layers": 1,
+    "metal_mib": 397.86,
+    "placement_log": [
+      "load_tensors: loading model tensors, this can take a while... (load_mode = mmap)",
+      "load_tensors: layer  40 assigned to device MTL0, is_swa = 0",
+      "load_tensors: offloading output layer to GPU",
+      "load_tensors: offloading 0 repeating layers to GPU",
+      "load_tensors: offloaded 1/41 layers to GPU",
+      "load_tensors:   CPU_Mapped model buffer size = 20587.78 MiB",
+      "load_tensors:  MTL0_Mapped model buffer size =   397.86 MiB"
+    ],
+    "pressure": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2
+    ],
+    "swap_mib": [
+      855.75,
+      855.75,
+      855.75,
+      855.75,
+      855.75,
+      855.75,
+      855.75,
+      855.75,
+      855.75,
+      855.75
+    ],
+    "stop_seconds": 18.58094000001438,
+    "cleanup": {
+      "reason": "memory pressure",
+      "forced": false,
+      "returncode": -15,
+      "reaped": true,
+      "seconds": 0.0466339159902418
+    }
+  }
+]

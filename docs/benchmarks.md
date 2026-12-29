@@ -161,3 +161,14 @@ python3 -m bench.long queue 1 128 native
 ```
 
 This driver serially compiles the 39 embedded Metal libraries from the verified b13791 distribution on the M3 Pro. It matches the [upstream compile options](https://github.com/ggml-org/llama.cpp/blob/fb89eb95f8936e56d5ca22241a37f5cb1075dadb/ggml/src/ggml-metal/ggml-metal-device.m#L456-L505) before calling the unmodified library in the same process. The stock parallel compiler repeatedly exceeded the background CPU limit. The guards remain active during initialization. Report serial preparation as part of process wall time and the long driver's model setup time. It occurs before the one-token warmup and all timed decode steps. Avoid comparing cold launch times across these configurations.
+
+#### Observed partial offload
+
+[Placement logs and pressure readings](results/metal-placement.json) for the synthetic screen on December 29, 2026 confirm where weights were mapped. The four-layer experiment used a local prototype of the serial preparation step. The output-only experiment used the checked-in driver. Both used the same b13791 library and eight CPU threads.
+
+| Reference GPU layers | Repeating layers on GPU | GPU mapping (MiB) | CPU mapping (MiB) | Time until guard stop (s) |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | 3 | 509.63 | 20,476.00 | 14.54 |
+| 1 | 0 | 397.86 | 20,587.78 | 18.58 |
+
+Both runs included the output projection on Metal. Both reached warning pressure before producing a complete sequence, even with constant system swap. The time until the guard fired includes preparation and setup and cannot be used to estimate decoding speed. These attempts establish no speed ratio against llama.cpp Metal. Defer larger GPU placements until the smaller control can finish under the same limits.

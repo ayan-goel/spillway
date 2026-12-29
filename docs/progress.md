@@ -249,3 +249,7 @@ Spillway generated 256 visible tokens across two turns. The follow-up retained t
 Separate-process shader preparation failed to prevent a CPU spike in the next process. Matching b13791's compile options inside the reference process let its loader initialize all 39 libraries in 14 ms after serial preparation. The four-layer driver mapped 509.63 MiB on Metal and 20,476 MiB on CPU. The log confirmed three repeating layers and the vocabulary head on Metal. Warning pressure stopped the run at 14.54 seconds with unchanged swap. Exit was verified in 47 ms. The new one-layer driver tests only the head, matching Spillway's weight placement.
 
 The first head-only attempt stopped during preparation when background load exceeded three cores on two consecutive checks. The child exited in under 2 ms. Model placement was not yet confirmed.
+
+## 2026-12-29 · Output-only control
+
+The next attempt confirmed exactly one GPU layer with a 397.86 MiB output mapping and zero repeating layers offloaded. Warning pressure stopped the process after 18.58 seconds. Cleanup took 47 ms with no escalation or swap growth. Retained placement evidence and excluded both partial GPU runs from scoring. Switched to the lower-memory 96-slot retention comparison while waiting for more headroom.

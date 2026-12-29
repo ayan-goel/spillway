@@ -70,3 +70,14 @@ class LongTests(TestCase):
         self.assertEqual(placement(base + "offloading output layer to GPU", 1), 397.86)
         with self.assertRaises(ValueError):
             placement(base + "offloading output layer to GPU\noffloading 1 repeating layers to GPU", 1)
+
+    def test_observed_placement_does_not_imply_completed_inference(self):
+        import json
+        from pathlib import Path
+        cases = json.loads(Path("docs/results/metal-placement.json").read_text())
+        self.assertEqual({r["layers"] for r in cases}, {1, 4})
+        for row in cases:
+            self.assertEqual(placement("\n".join(row["placement_log"]), row["layers"]), row["metal_mib"])
+            self.assertEqual(row["pressure"][-1], 2)
+            self.assertTrue(row["cleanup"]["reaped"])
+            self.assertNotIn("rates", row)
