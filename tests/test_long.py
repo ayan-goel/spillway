@@ -27,3 +27,13 @@ class LongTests(TestCase):
                     "offloaded 4/41 layers to GPU\n MTL0_Mapped model buffer size = 0.00 MiB"):
             with self.assertRaises(ValueError):
                 placement(log, 4)
+
+    def test_first_difference_reports_turn_and_output_position(self):
+        from bench.long import difference
+        a = self.sample([3, 4, 5])
+        b = self.sample([3, 4, 5])
+        self.assertIsNone(difference(a, b))
+        b["turns"][1]["output"] = [8, 11]
+        self.assertEqual(difference(a, b), (2, 2, 9, 11))
+        b["turns"][1]["output"] = [8]
+        self.assertEqual(difference(a, b), (2, 2, 9, None))

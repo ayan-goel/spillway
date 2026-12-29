@@ -1,6 +1,7 @@
 """Measure two free-running turns with identical prompts and stop rules."""
 
 from datetime import datetime, timezone
+from itertools import zip_longest
 import json
 from pathlib import Path
 import re
@@ -38,14 +39,27 @@ def placement(log, layers):
     return total
 
 
+def difference(native, reference):
+    # Missing tokens are meaningful: an earlier EOS cannot be silently
+    # trimmed to the shorter sequence to manufacture a matched comparison.
+    for turn, (a, b) in enumerate(zip(native["turns"], reference["turns"], strict=True), 1):
+        for position, (x, y) in enumerate(zip_longest(a["output"], b["output"]), 1):
+            if x != y:
+                return turn, position, x, y
+    return None
+
+
 def metrics(native, reference, prompts):
     # Exclude the first token of each turn from decode. Weight by actual
     # token counts and include all waits, not just the fastest iterations.
+    mismatch = difference(native, reference)
+    if mismatch:
+        raise ValueError("Generation differs at turn %d, token %d: %s vs %s" % mismatch)
     steps = 0
     durations = [0, 0]
     for a, b, prompt in zip(native["turns"], reference["turns"], prompts, strict=True):
-        if a["input"] != prompt or b["input"] != prompt or a["output"] != b["output"]:
-            raise ValueError("Input or generated sequence differs")
+        if a["input"] != prompt or b["input"] != prompt:
+            raise ValueError("Different prompt IDs")
         if len(a["output"]) < 2:
             raise ValueError("No measurable decode interval")
         steps += len(a["output"]) - 1
