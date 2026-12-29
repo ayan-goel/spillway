@@ -1,6 +1,14 @@
 # Benchmark protocol
 
-No measured throughput yet. Report results here with raw sanitized JSON and the exact command. Keep failed and interrupted runs separate.
+## Reference results on the M3 Pro
+
+All speeds are llama.cpp b13791 in tokens/s, using separate synthetic prompt and generation tests. Values are medians of three warmed repetitions with the observed range in parentheses.
+
+| Model | Prompt, 128 tokens | Decode, 64 tokens | Evidence |
+| --- | ---: | ---: | --- |
+| Qwen3-1.7B Q8_0 | 1,584.30 (1,580.25–1,585.52) | 65.25 (64.87–65.55) | [Raw timings and host samples](results/qwen3-1.7b-b13791.json) |
+
+The control ran on Metal with six CPU threads. Wall time including startup was 3.93 seconds. Pressure stayed normal, swap stayed at 256.5 MiB and sampled background CPU ranged from 266.1% to 277.2% of one core. This is a dense-model control, not a projection of 35B throughput.
 
 ## Pinned inputs
 

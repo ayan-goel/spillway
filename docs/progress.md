@@ -39,3 +39,7 @@ The runner stopped before any timing samples when memory pressure and background
 ## 2026-12-28 · Small control preflight
 
 Verified Qwen3-1.7B against the pinned SHA-256. Its first run started at 266.5% background CPU and stopped at the first in-run sample of 303.1%. Pressure stayed normal and swap stayed at 256.5 MiB. Only prompt data was present, so the run is excluded. Added coverage for short bursts, sustained contention and immediate stop conditions. All 20 tests passed.
+
+## 2026-12-28 · Resident reference measured
+
+Qwen3-1.7B Q8_0 completed with normal pressure and no swap growth. Recomputed medians from the three nanosecond samples for each test. The control achieved 1,584.30 prompt tokens/s and 65.25 decode tokens/s. See [raw results](results/qwen3-1.7b-b13791.json) for configuration and host readings.

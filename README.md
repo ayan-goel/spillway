@@ -4,7 +4,7 @@ Can an 18 GiB MacBook Pro generate text faster than llama.cpp from a 22 GB model
 
 [Qwen3.5-35B-A3B](https://huggingface.co/Qwen/Qwen3.5-35B-A3B) routes each token to just 8 of 256 experts per layer. The bet is that enough of those choices repeat to keep the busiest weights in unified memory and fetch the rest from SSD while the GPU works. A wrong prediction costs bandwidth. It must never change which experts run.
 
-**Status** · Baseline preparation. No Spillway inference results yet. [Progress log](docs/progress.md) · [Benchmark protocol](docs/benchmarks.md)
+**Status** · llama.cpp measured 65.25 decode tokens/s on the Qwen3-1.7B Q8_0 control. The 35B comparison is pending. [Progress log](docs/progress.md) · [Benchmark protocol](docs/benchmarks.md)
 
 ## Run the checks
 
