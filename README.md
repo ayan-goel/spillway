@@ -6,6 +6,19 @@ Can an 18 GiB MacBook Pro generate text faster than llama.cpp from a 22 GB model
 
 **Status** · llama.cpp measured **4.43 tokens/s** on Qwen3.5-35B-A3B in three separate CPU-only 64-token runs. Mixed Metal runs stopped on memory pressure. Spillway has no speed comparison yet. [Progress log](docs/progress.md) · [Benchmark protocol](docs/benchmarks.md)
 
+## Inspect a model
+
+Build the standalone reader with CMake 3.20 or newer and a C++20 compiler. The test fixtures need Python. The reader itself has no llama.cpp dependency.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build --output-on-failure
+build/spillway-inspect .local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf
+```
+
+The first line shows architecture, tensor count and payload bytes. Each following row gives a tensor name, type ID, dimensions, absolute offset and byte count. See the [loader notes](docs/loader.md) for supported layouts.
+
 ## Run the checks
 
 From the repository root on macOS with Python 3.10 or later, run the tests and inspect the current workload. Neither command loads a model.

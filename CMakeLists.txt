@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.20)
+project(spillway LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+add_library(spillway src/gguf.cpp src/mapped_file.cpp)
+target_include_directories(spillway PUBLIC src)
+target_compile_options(spillway PRIVATE -Wall -Wextra -Wpedantic)
+add_executable(spillway-inspect src/inspect.cpp)
+target_link_libraries(spillway-inspect PRIVATE spillway)
+
+include(CTest)
+if(BUILD_TESTING)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME gguf COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/native/gguf_cases.py $<TARGET_FILE:spillway-inspect>)
+endif()

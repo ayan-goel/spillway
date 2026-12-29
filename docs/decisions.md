@@ -47,3 +47,7 @@ The mixed backend reached generation and then hit warning pressure even with bat
 ## 2026-12-28 · Preserve completed CPU timing rows
 
 llama-bench buffers the three repetitions until the last one finishes. After a third-repetition pressure stop, use separate CPU processes to capture individual samples without relaxing the memory checks. Changing process lifetime changes locality. Keep this comparison separate and avoid interpreting it as steady state.
+
+## 2026-12-28 · Own the GGUF index
+
+Use a standalone C++ parser and read-only mapping for the dense control and metadata inspection. This makes the address ranges available for future positional expert reads without linking the reference runtime. Validate against the pinned llama.cpp API instead of maintaining a second set of expected offsets.

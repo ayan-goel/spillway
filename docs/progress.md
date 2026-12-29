@@ -59,3 +59,7 @@ The first CPU-only tg64 run reached repetition three before pressure rose at 60.
 ## 2026-12-28 · CPU reference measured on the 35B target
 
 Three separately launched CPU-only llama.cpp runs completed at 4.400, 4.429 and 4.554 tokens/s. Recomputed the median from nanosecond timings and verified the build, model, CPU placement, pressure and swap readings. See [raw data](results/qwen35-35b-cpu-tg64.json). The first speed target is 4.43 tokens/s under this exact protocol. A claim about the fastest llama.cpp configuration still requires a broader placement comparison.
+
+## 2026-12-28 · C++ loader
+
+Built with Apple Clang 21 and CMake 4.0.3 in Release mode. CTest passed the valid and malformed GGUF fixtures. The independent index check matched every tensor in Qwen3-1.7B (310), Gemma 4 12B (667) and Qwen3.5-35B-A3B (733), including the 35B tensor ranges beyond 4 GiB. See [loader notes](loader.md).
