@@ -122,7 +122,7 @@ The 35B model has ten full attention layers with two 256-element KV heads each. 
 
 ## 2026-12-29 · Separate long generation from short replays
 
-Freeze new two-turn workloads before performance tuning. Use common token IDs and identical greedy stopping rules while generating independently. Keep the reference expert matrices file-backed and start with four dense layers offloaded because maximum offload previously hit warning pressure. Require actual Metal allocation evidence. Never infer GPU use merely from the library being linked.
+Freeze new two-turn workloads before performance tuning. Use common token IDs and identical greedy stopping rules while generating independently. Keep the reference expert matrices file-backed and start with the output and three repeating layers offloaded because maximum offload previously hit warning pressure. Require actual Metal allocation evidence. Never infer GPU use merely from the library being linked.
 
 ## 2026-12-29 · Skip output scores for known history
 

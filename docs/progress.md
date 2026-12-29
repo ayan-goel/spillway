@@ -243,3 +243,9 @@ The second synthetic attempt completed 64 native steps at 6.46 tokens/s, matchin
 ## 2026-12-29 · First live two-turn result
 
 Spillway generated 256 visible tokens across two turns. The follow-up retained the three-worker setting. The combined decode rate was 6.34 tokens/s. The scorer now checks positions after both capped and early-ending replies. The CPU reference exited under the background-load guard at 2.11 seconds and was reaped in under 5 ms. No reference speed was recorded.
+
+## 2026-12-29 · Metal placement check
+
+Separate-process shader preparation failed to prevent a CPU spike in the next process. Matching b13791's compile options inside the reference process let its loader initialize all 39 libraries in 14 ms after serial preparation. The four-layer driver mapped 509.63 MiB on Metal and 20,476 MiB on CPU. The log confirmed three repeating layers and the vocabulary head on Metal. Warning pressure stopped the run at 14.54 seconds with unchanged swap. Exit was verified in 47 ms. The new one-layer driver tests only the head, matching Spillway's weight placement.
+
+The first head-only attempt stopped during preparation when background load exceeded three cores on two consecutive checks. The child exited in under 2 ms. Model placement was not yet confirmed.

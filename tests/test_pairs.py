@@ -43,3 +43,9 @@ class PairTests(unittest.TestCase):
         for hybrid, layers in [(False, 4), (True, 99)]:
             with self.assertRaises(ValueError):
                 commands([3]*64, 384, hybrid, layers=layers)
+
+    def test_one_layer_control_uses_the_same_hybrid_binary(self):
+        from bench.pairs import commands
+        pair = commands([17]*64, 384, True, layers=1)
+        self.assertEqual(pair["native"], commands([17]*64, 384, True)["native"])
+        self.assertEqual(pair["reference"][0], "build/context/pair-ref-1")

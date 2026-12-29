@@ -146,6 +146,18 @@ sh bench/build_partial.sh
 python3 -m bench.series .local/runs/metal-04 --metal-layers 4 --pairs 1 --minutes 60
 ```
 
-The 64 IDs, timing, warmup, 128-position context and 384-slot Spillway configuration are unchanged. The reference requests four dense layers on Metal with routed expert tensors pinned to the CPU backend through the public buffer override API. Its KV and operation offload settings use the upstream defaults. The archive requires a matching layer count, positive Metal model buffer and at least 18,560 MiB of CPU-mapped model buffers, enough to contain the routed tensors. These are mapping sizes, not measured resident bytes. A 12-layer build is available for a separate screen if the smaller configuration fits.
+The 64 IDs, timing, warmup, 128-position context and 384-slot Spillway configuration are unchanged. The reference requests the output layer and three repeating layers on Metal with routed expert tensors pinned to the CPU backend through the public buffer override API. Its KV and operation offload settings use the upstream defaults. The archive requires a matching layer count, positive Metal model buffer and at least 18,560 MiB of CPU-mapped model buffers, enough to contain the routed tensors. These are mapping sizes, not measured resident bytes. A 12-layer build is available for a separate screen if the smaller configuration fits.
 
 The pinned [b13791 loader](https://github.com/ggml-org/llama.cpp/blob/fb89eb95f8936e56d5ca22241a37f5cb1075dadb/src/llama-model.cpp#L2047-L2071) checks for host experts before choosing whether to prefetch an mmap file. That check runs with active GPU layers and unlocked mappings. CPU-only loading defaults to prefetch. Partial offload therefore changes startup behavior as well as compute placement. Keep these series separate, including under memory pressure.
+
+### Matching output-layer placement on the M3 Pro
+
+The b13791 log confirms that four GPU layers include the vocabulary head. To match Spillway's weight placement, run the output-only reference with the same 384-slot native driver, eight reference threads and a separate results directory. For the two-turn test, build the long drivers before this helper.
+
+```sh
+sh bench/build_head.sh
+python3 -m bench.series .local/runs/metal-01 --metal-layers 1 --pairs 1 --minutes 60
+python3 -m bench.long queue 1 128 native
+```
+
+This driver serially compiles the 39 embedded Metal libraries from the verified b13791 distribution on the M3 Pro. It matches the [upstream compile options](https://github.com/ggml-org/llama.cpp/blob/fb89eb95f8936e56d5ca22241a37f5cb1075dadb/ggml/src/ggml-metal/ggml-metal-device.m#L456-L505) before calling the unmodified library in the same process. The stock parallel compiler repeatedly exceeded the background CPU limit. The guards remain active during initialization. Report serial preparation as part of process wall time and the long driver's model setup time. It occurs before the one-token warmup and all timed decode steps. Avoid comparing cold launch times across these configurations.

@@ -8,6 +8,9 @@
 
 #ifdef REFERENCE
 #include <llama.h>
+#ifdef SERIAL_METAL
+void warm_reference_metal();
+#endif
 struct Engine {
     ggml_backend_dev_t devices[1] = {nullptr};
 #ifdef METAL_LAYERS
@@ -19,11 +22,14 @@ struct Engine {
     llama_pos position = 0;
 
     Engine(const char* path, unsigned) {
+#ifdef SERIAL_METAL
+        warm_reference_metal();
+#endif
         llama_backend_init();
         auto mp = llama_model_default_params();
 #ifdef METAL_LAYERS
         // Keep all 18.125 GiB of routed experts file-backed on CPU.
-        // The selected last layers may offload their dense work to Metal.
+        // GPU placement counts the vocabulary head before repeating layers.
         placement[0] = {R"(blk\.[0-9]+\.ffn_(gate|up|down|gate_up)_exps\.weight)", ggml_backend_cpu_buffer_type()};
         mp.tensor_buft_overrides = placement;
         mp.n_gpu_layers = METAL_LAYERS;

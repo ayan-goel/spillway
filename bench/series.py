@@ -81,6 +81,6 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--minutes", type=int, default=60)
     parser.add_argument("--pairs", type=int, choices=range(17), default=16)
-    parser.add_argument("--metal-layers", type=int, choices=(0, 4, 12), default=0)
+    parser.add_argument("--metal-layers", type=int, choices=(0, 1, 4, 12), default=0)
     options = parser.parse_args()
     print(resume(options.directory, time.time()+60*options.minutes, options.pairs, layers=options.metal_layers))

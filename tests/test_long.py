@@ -61,3 +61,12 @@ class LongTests(TestCase):
         data = json.loads(Path("docs/results/queue-native-128.json").read_text())
         prompts = [list(map(int, ids.split(","))) for ids in data["host"][0]["args"][4:]]
         self.assertEqual(turn_rates(data["sample"], prompts, data["limit"]), data["metrics"])
+
+    def test_one_layer_requires_output_head_without_repeating_layers(self):
+        base = ("offloaded 1/41 layers to GPU\nMTL0_Mapped model buffer size = 397.86 MiB\n"
+                "CPU_Mapped model buffer size = 20587.78 MiB\n")
+        with self.assertRaises(ValueError):
+            placement(base, 1)
+        self.assertEqual(placement(base + "offloading output layer to GPU", 1), 397.86)
+        with self.assertRaises(ValueError):
+            placement(base + "offloading output layer to GPU\noffloading 1 repeating layers to GPU", 1)

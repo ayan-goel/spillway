@@ -32,6 +32,9 @@ def placement(log, layers):
         raise ValueError("Reference layer placement unconfirmed")
     if not layers:
         return 0
+    if layers == 1 and ("offloading output layer to GPU" not in log or
+                        re.search(r"offloading [1-9]\d* repeating layers to GPU", log)):
+        raise ValueError("Expected output-only offload")
     sizes = re.findall(r"(?:MTL\d+|Metal\d*)(?:_Mapped)?\s+model buffer size\s*=\s*([0-9.]+) MiB", log)
     total = sum(map(float, sizes))
     if total <= 0:
@@ -97,7 +100,7 @@ def inputs(label):
 
 
 def compare(label, layers, limit, first, ready=Host.read):
-    if layers not in (0, 4, 12) or not 2 <= limit <= 256 or first not in ("native", "reference"):
+    if layers not in (0, 1, 4, 12) or not 2 <= limit <= 256 or first not in ("native", "reference"):
         raise ValueError("Invalid trial settings")
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     folder = Path(".local/runs") / f"{stamp}-long-{label}-{layers}"
