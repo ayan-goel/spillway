@@ -12,6 +12,21 @@ Use the [macOS arm64 archive for llama.cpp b13791](https://github.com/ggml-org/l
 | [gemma-4-12b-it-Q4_K_M.gguf](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/fc034cfff751157913579611efad8462ac1be606/gemma-4-12b-it-Q4_K_M.gguf) | 7,121,861,440 | `0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42` |
 | [Qwen3.5-35B-A3B-Q4_K_M.gguf](https://huggingface.co/unsloth/Qwen3.5-35B-A3B-GGUF/blob/bc014a17be43adabd7066b7a86075ff935c6a4e2/Qwen3.5-35B-A3B-Q4_K_M.gguf) | 22,016,023,168 | `3b46d1066bc91cc2d613e3bc22ce691dd77e6f0d33c9060690d24ce6de494375` |
 
+## Running the reference
+
+Use Python 3.10 or newer, with no additional Python dependencies. After verifying the artifacts, run the following from the repository root. Inspect each result before moving on to the larger model.
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 -m bench.host
+python3 -m bench.reference gemma
+python3 -m bench.reference qwen
+```
+
+The wrapper checks host conditions before launch and about every two seconds during execution. It stops its own benchmark if conditions deteriorate or the 15-minute limit expires. The limit bounds exposure to a thrashing configuration. Review the cause before retrying. Partial runs have no score.
+
+Each run gets a UTC-stamped folder under `.local/runs/` containing the exact argument list and host readings in `host.jsonl`, raw `samples.json`, `stderr.log` and, on success, `rates.json`. Check the build ID, device and placement in the raw output before publishing.
+
 ## First measurements
 
 On the 12-core M3 Pro (six performance cores), 18 GiB, macOS 27.2.1 build 26B131, check power, calls, other builds, CPU load, memory pressure and free space before starting. Run one model at a time on AC while quiet. Monitor pressure and swap while running. Do not force a cold cache or adjust system limits.

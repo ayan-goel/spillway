@@ -1,0 +1,103 @@
+"""Capture separate prompt and decode timings from the pinned llama-bench."""
+
+import argparse
+from dataclasses import asdict
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+from statistics import median
+import subprocess
+import time
+
+from .host import Host
+
+
+MODELS = {
+    "gemma": ("gemma-4-12b-it-Q4_K_M.gguf", 7_121_861_440, 0),
+    "qwen": ("Qwen3.5-35B-A3B-Q4_K_M.gguf", 22_016_023_168, 40),
+}
+
+
+def command(model):
+    name, _, cpu_layers = MODELS[model]
+    return [".local/llama/llama-bench", "-m", f".local/models/{name}",
+            "-t", "6", "-ngl", "99", "-ncmoe", str(cpu_layers), "-lm", "mmap",
+            "-fa", "auto", "-b", "128", "-ub", "128", "-p", "128", "-n", "64",
+            "-r", "3", "-o", "json"]
+
+
+def summarize(rows):
+    # INVARIANT: never infer a rate from partial output or mix prompt and decode.
+    labels = {(128, 0): "pp128", (0, 64): "tg64"}
+    scores = {}
+    for row in rows:
+        shape = (row["n_prompt"], row["n_gen"])
+        samples = row["samples_ns"]
+        if shape not in labels or labels[shape] in scores:
+            raise ValueError("Unexpected benchmark shape")
+        if len(samples) != 3 or any(type(ns) is not int or ns <= 0 for ns in samples):
+            raise ValueError("Missing or invalid timing samples")
+        # One noisy repetition can skew a mean. Preserve the extremes alongside the median.
+        rates = [sum(shape) * 1e9 / ns for ns in samples]
+        scores[labels[shape]] = {"min": min(rates), "median": median(rates), "max": max(rates)}
+    if len(scores) != 2:
+        raise ValueError("Incomplete benchmark")
+    return scores
+
+
+def measure(args, directory, initial, timeout=900):
+    raw = directory / "samples.json"
+    start = time.monotonic()
+    with (raw.open("x") as out, (directory / "stderr.log").open("x") as err,
+          (directory / "host.jsonl").open("x") as log):
+        print(json.dumps({"args": args, **asdict(initial)}), file=log, flush=True)
+        # Direct execution keeps the child PID unambiguous for CPU accounting and cleanup.
+        child = subprocess.Popen(args, stdout=out, stderr=err)
+        try:
+            while True:
+                try:
+                    child.wait(timeout=min(2, timeout))
+                except subprocess.TimeoutExpired:
+                    pass
+                current = Host.read(child.pid)
+                elapsed = time.monotonic() - start
+                print(json.dumps({"seconds": elapsed, **asdict(current)}), file=log, flush=True)
+                reason = current.blocker(initial.swap)
+                if reason or elapsed >= timeout:
+                    raise RuntimeError(reason or "time limit")
+                if child.returncode is not None:
+                    break
+        finally:
+            # On pressure or monitor failure, stop only the benchmark we launched.
+            if child.poll() is None:
+                child.terminate()
+                child.wait(timeout=5)
+        if child.returncode:
+            raise subprocess.CalledProcessError(child.returncode, args)
+    return summarize(json.loads(raw.read_text()))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("model", choices=MODELS)
+    model = parser.parse_args().model
+    host = Host.read()
+    if reason := host.blocker():
+        raise SystemExit(f"Deferred: {reason}")
+    args = command(model)
+    # Downloads stay under a temporary name until verified. Reject truncated copies.
+    path = Path(args[2])
+    if not path.is_file() or path.stat().st_size != MODELS[model][1]:
+        raise SystemExit(f"Missing or incomplete model: {path}")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    directory = Path(".local/runs") / f"{stamp}-{model}"
+    directory.mkdir(parents=True)
+    print(directory, flush=True)
+    scores = measure(args, directory, host)
+    report = json.dumps(scores, indent=2)
+    (directory / "rates.json").write_text(report + "\n")
+    print(report)
+
+
+if __name__ == "__main__":
+    main()

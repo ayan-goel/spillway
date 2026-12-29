@@ -6,6 +6,17 @@ Can an 18 GiB MacBook Pro generate text faster than llama.cpp from a 22 GB model
 
 **Status** · Baseline preparation. No Spillway inference results yet. [Progress log](docs/progress.md) · [Benchmark protocol](docs/benchmarks.md)
 
+## Run the checks
+
+From the repository root on macOS with Python 3.10 or later, run the tests and inspect the current workload. Neither command loads a model.
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 -m bench.host
+```
+
+For the timed runs, [download and verify the pinned files](docs/benchmarks.md) and start with `python3 -m bench.reference gemma`.
+
 ## What counts as a win
 
 Compare sustained, single-user decode in tokens per second on the same M3 Pro with the same GGUF, input tokens and generation settings. Report prompt speed, startup, memory pressure, swap and SSD reads alongside it. A faster run with changed routing, a different quantization or a shorter context does not qualify.

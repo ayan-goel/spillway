@@ -11,3 +11,7 @@ Next step is the Gemma reference, then Qwen on the same machine.
 ## 2026-12-28 · Host checks
 
 Six host tests passed with `python3 -m unittest discover -s tests -v`. A live preflight detected simultaneous work and pressure level 2 and correctly deferred the run.
+
+## 2026-12-28 · Reference runner
+
+The benchmark wrapper captures raw measurements and rejects incomplete samples. All 13 tests passed, including a subprocess fixture, timeout cleanup and simulated memory pressure. The Gemma invocation deferred before loading weights because another workload was active. Fixture rates are not model measurements.

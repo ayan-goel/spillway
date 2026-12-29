@@ -1,0 +1,68 @@
+from dataclasses import replace
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from bench.host import Host
+from bench.reference import command, measure, summarize
+
+
+class ReferenceTests(unittest.TestCase):
+    def setUp(self):
+        self.pp = {"n_prompt": 128, "n_gen": 0, "samples_ns": [10**9] * 3}
+        self.tg = {"n_prompt": 0, "n_gen": 64, "samples_ns": [10**9, 4*10**9, 2*10**9]}
+
+    def test_synthetic_rates_stay_separate(self):
+        scores = summarize([self.tg, self.pp])
+        self.assertEqual(scores["pp128"]["median"], 128)
+        self.assertEqual(scores["tg64"], {"min": 16, "median": 32, "max": 64})
+
+    def test_incomplete_or_mixed_results_fail(self):
+        for rows in ([self.pp], [self.tg, self.tg], [self.pp, dict(self.tg, n_prompt=1)],
+                     [self.pp, dict(self.tg, samples_ns=[0, 1, 2])],
+                     [self.pp, dict(self.tg, samples_ns=[1, 2])]):
+            with self.assertRaises(ValueError):
+                summarize(rows)
+
+    def test_cpu_expert_placement(self):
+        for model, layers in (("gemma", "0"), ("qwen", "40")):
+            args = command(model)
+            self.assertEqual(args[args.index("-ncmoe") + 1], layers)
+
+    def test_successful_run_keeps_raw_samples(self):
+        host = Host(True, 1, False, False, 50, 0)
+        rows = [self.pp, self.tg]
+        with tempfile.TemporaryDirectory() as temp, patch.object(Host, "read", return_value=host):
+            args = [sys.executable, "-c", f"print({json.dumps(rows)!r})"]
+            scores = measure(args, Path(temp), host)
+            self.assertEqual(scores, summarize(rows))
+            self.assertEqual(json.loads((Path(temp) / "samples.json").read_text()), rows)
+
+    def test_pressure_terminates_only_the_owned_child(self):
+        host = Host(True, 1, False, False, 50, 0)
+        with tempfile.TemporaryDirectory() as temp, patch.object(Host, "read", return_value=replace(host, pressure=2)):
+            with patch("bench.reference.subprocess.Popen") as launch:
+                child = launch.return_value
+                child.poll.return_value = None
+                with self.assertRaisesRegex(RuntimeError, "memory pressure"):
+                    measure(["dummy"], Path(temp), host)
+                child.terminate.assert_called_once_with()
+                child.wait.assert_called_with(timeout=5)
+
+    def test_interrupted_run_reaps_child(self):
+        host = Host(True, 1, False, False, 50, 0)
+        with tempfile.TemporaryDirectory() as temp, patch.object(Host, "read", return_value=host):
+            args = [sys.executable, "-c", "import time; time.sleep(30)"]
+            with self.assertRaisesRegex(RuntimeError, "time limit"):
+                measure(args, Path(temp), host, timeout=0.1)
+            self.assertTrue((Path(temp) / "host.jsonl").exists())
+
+    def test_failed_process_is_not_scored(self):
+        host = Host(True, 1, False, False, 50, 0)
+        with tempfile.TemporaryDirectory() as temp, patch.object(Host, "read", return_value=host):
+            with self.assertRaises(subprocess.CalledProcessError):
+                measure([sys.executable, "-c", "raise SystemExit(1)"], Path(temp), host)
