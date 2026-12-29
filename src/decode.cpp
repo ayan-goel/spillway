@@ -1,4 +1,5 @@
 #include "qwen3.hpp"
+#include "timing.hpp"
 #ifdef SPILLWAY_METAL
 #include "metal.hpp"
 #endif
@@ -42,6 +43,10 @@ int main(int argc, char** argv) try {
 #else
     spillway::Qwen3 model(file);
 #endif
+    if (argc == 3 && std::string_view(argv[2]) == "--tg64") {
+        spillway::time_decode(model);
+        return 0;
+    }
     std::uint32_t next = 0;
     for (std::size_t i = first; i < std::size_t(argc) + count - 1; ++i) {
         const auto input = i < std::size_t(argc) ? integer(argv[i]) : next;

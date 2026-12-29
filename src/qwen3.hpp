@@ -11,6 +11,8 @@ public:
     using Projection = std::function<Vec(Bytes, std::span<const float>)>;
     explicit Qwen3(const ModelFile& model, Projection project = matvec_q8);
     Vec step(std::uint32_t token);
+    // Attention visits only positions written since reset, so old storage can be reused.
+    void reset() { position_ = 0; }
 
 private:
     struct Cache { std::vector<_Float16> keys, values; };

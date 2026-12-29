@@ -1,0 +1,554 @@
+{
+  "1-cpu": {
+    "samples": 2800810791,
+    "host": [
+      {
+        "args": [
+          "build/spillway-decode",
+          ".local/models/Qwen3-1.7B-Q8_0.gguf",
+          "--tg64"
+        ],
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.374,
+        "swap": 248.5,
+        "background_cpu_pct": 193.6
+      },
+      {
+        "seconds": 2.078616458000397,
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.372,
+        "swap": 248.5,
+        "background_cpu_pct": 201.4
+      },
+      {
+        "seconds": 3.1628924579999875,
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.372,
+        "swap": 248.5,
+        "background_cpu_pct": 175.1
+      }
+    ]
+  },
+  "2-cpu": {
+    "samples": 2778188750,
+    "host": [
+      {
+        "args": [
+          "build/spillway-decode",
+          ".local/models/Qwen3-1.7B-Q8_0.gguf",
+          "--tg64"
+        ],
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.398,
+        "swap": 248.5,
+        "background_cpu_pct": 128.1
+      },
+      {
+        "seconds": 2.0662632080002368,
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.398,
+        "swap": 248.5,
+        "background_cpu_pct": 119.1
+      },
+      {
+        "seconds": 3.052546708000591,
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.398,
+        "swap": 248.5,
+        "background_cpu_pct": 128.4
+      }
+    ]
+  },
+  "3-cpu": {
+    "samples": 2778238625,
+    "host": [
+      {
+        "args": [
+          "build/spillway-decode",
+          ".local/models/Qwen3-1.7B-Q8_0.gguf",
+          "--tg64"
+        ],
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.398,
+        "swap": 248.5,
+        "background_cpu_pct": 138.9
+      },
+      {
+        "seconds": 2.06960216600055,
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.398,
+        "swap": 248.5,
+        "background_cpu_pct": 156.0
+      },
+      {
+        "seconds": 3.0557845830007864,
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.398,
+        "swap": 248.5,
+        "background_cpu_pct": 128.2
+      }
+    ]
+  },
+  "1-metal": {
+    "samples": 3284763959,
+    "host": [
+      {
+        "args": [
+          "build/spillway-metal-decode",
+          ".local/models/Qwen3-1.7B-Q8_0.gguf",
+          "--tg64"
+        ],
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.372,
+        "swap": 248.5,
+        "background_cpu_pct": 184.4
+      },
+      {
+        "seconds": 2.068748458999835,
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.375,
+        "swap": 248.5,
+        "background_cpu_pct": 240.7
+      },
+      {
+        "seconds": 3.9159511670004576,
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.405,
+        "swap": 248.5,
+        "background_cpu_pct": 161.1
+      }
+    ]
+  },
+  "2-metal": {
+    "samples": 3196845250,
+    "host": [
+      {
+        "args": [
+          "build/spillway-metal-decode",
+          ".local/models/Qwen3-1.7B-Q8_0.gguf",
+          "--tg64"
+        ],
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.403,
+        "swap": 248.5,
+        "background_cpu_pct": 139.2
+      },
+      {
+        "seconds": 2.077632624999751,
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.398,
+        "swap": 248.5,
+        "background_cpu_pct": 133.6
+      },
+      {
+        "seconds": 3.5494045409996033,
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.401,
+        "swap": 248.5,
+        "background_cpu_pct": 120.0
+      }
+    ]
+  },
+  "3-metal": {
+    "samples": 3135982208,
+    "host": [
+      {
+        "args": [
+          "build/spillway-metal-decode",
+          ".local/models/Qwen3-1.7B-Q8_0.gguf",
+          "--tg64"
+        ],
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.398,
+        "swap": 248.5,
+        "background_cpu_pct": 128.2
+      },
+      {
+        "seconds": 2.0666625409994595,
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.399,
+        "swap": 248.5,
+        "background_cpu_pct": 121.3
+      },
+      {
+        "seconds": 3.538114749999295,
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.399,
+        "swap": 248.5,
+        "background_cpu_pct": 129.1
+      }
+    ]
+  },
+  "1-llama": {
+    "samples": [
+      {
+        "build_commit": "fb89eb95f",
+        "build_number": 13791,
+        "cpu_info": "Accelerate, Apple M3 Pro",
+        "gpu_info": "Apple M3 Pro",
+        "backends": "MTL,BLAS",
+        "model_filename": ".local/models/Qwen3-1.7B-Q8_0.gguf",
+        "model_type": "qwen3 1.7B Q8_0",
+        "model_size": 1828474880,
+        "model_n_params": 1720574976,
+        "n_batch": 1,
+        "n_ubatch": 1,
+        "n_threads": 6,
+        "cpu_mask": "0x0",
+        "cpu_strict": false,
+        "poll": 50,
+        "type_k": "f16",
+        "type_v": "f16",
+        "type_act": "f32",
+        "n_gpu_layers": 99,
+        "n_cpu_moe": 0,
+        "split_mode": "layer",
+        "main_gpu": 0,
+        "no_kv_offload": false,
+        "flash_attn": -1,
+        "devices": "auto",
+        "tensor_split": "0.00",
+        "tensor_buft_overrides": "none",
+        "load_mode": "mmap",
+        "lazy_mode": "auto",
+        "embeddings": false,
+        "no_op_offload": 0,
+        "no_host": false,
+        "repack": true,
+        "fit_target": 0,
+        "fit_min_ctx": 0,
+        "n_prompt": 0,
+        "n_gen": 64,
+        "n_depth": 0,
+        "test_time": "2026-12-29T05:56:29Z",
+        "avg_ns": 978024375,
+        "stddev_ns": 0,
+        "avg_ts": 65.438042,
+        "stddev_ts": 0.0,
+        "samples_ns": [
+          978024375
+        ],
+        "samples_ts": [
+          65.438
+        ]
+      }
+    ],
+    "host": [
+      {
+        "args": [
+          ".local/llama/llama-bench",
+          "-m",
+          ".local/models/Qwen3-1.7B-Q8_0.gguf",
+          "-t",
+          "6",
+          "-ngl",
+          "99",
+          "-ncmoe",
+          "0",
+          "-lm",
+          "mmap",
+          "--repack",
+          "1",
+          "-fa",
+          "auto",
+          "-b",
+          "1",
+          "-ub",
+          "1",
+          "-p",
+          "0",
+          "-n",
+          "64",
+          "-r",
+          "1",
+          "-o",
+          "json",
+          "--progress"
+        ],
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.405,
+        "swap": 248.5,
+        "background_cpu_pct": 168.3
+      },
+      {
+        "seconds": 1.5311864590003097,
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.403,
+        "swap": 248.5,
+        "background_cpu_pct": 129.2
+      }
+    ]
+  },
+  "2-llama": {
+    "samples": [
+      {
+        "build_commit": "fb89eb95f",
+        "build_number": 13791,
+        "cpu_info": "Accelerate, Apple M3 Pro",
+        "gpu_info": "Apple M3 Pro",
+        "backends": "MTL,BLAS",
+        "model_filename": ".local/models/Qwen3-1.7B-Q8_0.gguf",
+        "model_type": "qwen3 1.7B Q8_0",
+        "model_size": 1828474880,
+        "model_n_params": 1720574976,
+        "n_batch": 1,
+        "n_ubatch": 1,
+        "n_threads": 6,
+        "cpu_mask": "0x0",
+        "cpu_strict": false,
+        "poll": 50,
+        "type_k": "f16",
+        "type_v": "f16",
+        "type_act": "f32",
+        "n_gpu_layers": 99,
+        "n_cpu_moe": 0,
+        "split_mode": "layer",
+        "main_gpu": 0,
+        "no_kv_offload": false,
+        "flash_attn": -1,
+        "devices": "auto",
+        "tensor_split": "0.00",
+        "tensor_buft_overrides": "none",
+        "load_mode": "mmap",
+        "lazy_mode": "auto",
+        "embeddings": false,
+        "no_op_offload": 0,
+        "no_host": false,
+        "repack": true,
+        "fit_target": 0,
+        "fit_min_ctx": 0,
+        "n_prompt": 0,
+        "n_gen": 64,
+        "n_depth": 0,
+        "test_time": "2026-12-29T05:56:34Z",
+        "avg_ns": 960762041,
+        "stddev_ns": 0,
+        "avg_ts": 66.613789,
+        "stddev_ts": 0.0,
+        "samples_ns": [
+          960762041
+        ],
+        "samples_ts": [
+          66.6138
+        ]
+      }
+    ],
+    "host": [
+      {
+        "args": [
+          ".local/llama/llama-bench",
+          "-m",
+          ".local/models/Qwen3-1.7B-Q8_0.gguf",
+          "-t",
+          "6",
+          "-ngl",
+          "99",
+          "-ncmoe",
+          "0",
+          "-lm",
+          "mmap",
+          "--repack",
+          "1",
+          "-fa",
+          "auto",
+          "-b",
+          "1",
+          "-ub",
+          "1",
+          "-p",
+          "0",
+          "-n",
+          "64",
+          "-r",
+          "1",
+          "-o",
+          "json",
+          "--progress"
+        ],
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.401,
+        "swap": 248.5,
+        "background_cpu_pct": 120.0
+      },
+      {
+        "seconds": 1.333557292000478,
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.398,
+        "swap": 248.5,
+        "background_cpu_pct": 127.3
+      }
+    ]
+  },
+  "3-llama": {
+    "samples": [
+      {
+        "build_commit": "fb89eb95f",
+        "build_number": 13791,
+        "cpu_info": "Accelerate, Apple M3 Pro",
+        "gpu_info": "Apple M3 Pro",
+        "backends": "MTL,BLAS",
+        "model_filename": ".local/models/Qwen3-1.7B-Q8_0.gguf",
+        "model_type": "qwen3 1.7B Q8_0",
+        "model_size": 1828474880,
+        "model_n_params": 1720574976,
+        "n_batch": 1,
+        "n_ubatch": 1,
+        "n_threads": 6,
+        "cpu_mask": "0x0",
+        "cpu_strict": false,
+        "poll": 50,
+        "type_k": "f16",
+        "type_v": "f16",
+        "type_act": "f32",
+        "n_gpu_layers": 99,
+        "n_cpu_moe": 0,
+        "split_mode": "layer",
+        "main_gpu": 0,
+        "no_kv_offload": false,
+        "flash_attn": -1,
+        "devices": "auto",
+        "tensor_split": "0.00",
+        "tensor_buft_overrides": "none",
+        "load_mode": "mmap",
+        "lazy_mode": "auto",
+        "embeddings": false,
+        "no_op_offload": 0,
+        "no_host": false,
+        "repack": true,
+        "fit_target": 0,
+        "fit_min_ctx": 0,
+        "n_prompt": 0,
+        "n_gen": 64,
+        "n_depth": 0,
+        "test_time": "2026-12-29T05:56:38Z",
+        "avg_ns": 955713916,
+        "stddev_ns": 0,
+        "avg_ts": 66.965646,
+        "stddev_ts": 0.0,
+        "samples_ns": [
+          955713916
+        ],
+        "samples_ts": [
+          66.9656
+        ]
+      }
+    ],
+    "host": [
+      {
+        "args": [
+          ".local/llama/llama-bench",
+          "-m",
+          ".local/models/Qwen3-1.7B-Q8_0.gguf",
+          "-t",
+          "6",
+          "-ngl",
+          "99",
+          "-ncmoe",
+          "0",
+          "-lm",
+          "mmap",
+          "--repack",
+          "1",
+          "-fa",
+          "auto",
+          "-b",
+          "1",
+          "-ub",
+          "1",
+          "-p",
+          "0",
+          "-n",
+          "64",
+          "-r",
+          "1",
+          "-o",
+          "json",
+          "--progress"
+        ],
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.398,
+        "swap": 248.5,
+        "background_cpu_pct": 128.4
+      },
+      {
+        "seconds": 1.3225477920004778,
+        "ac": true,
+        "pressure": 1,
+        "call": false,
+        "busy": false,
+        "free_gib": 90.398,
+        "swap": 248.5,
+        "background_cpu_pct": 132.6
+      }
+    ]
+  }
+}

@@ -63,3 +63,7 @@ Keep the initial engine interface at token IDs so tokenizer differences cannot m
 ## 2026-12-28 · Match Q8 arithmetic before reducing dispatch overhead
 
 Use eight Metal lanes per output row to mirror the two groups of four ARM accumulators. Share packed activations and page-aligned weights through unified memory. Compile the embedded kernel with safe math at runtime. The first version waits after each projection to make staging ownership unambiguous. It exposes the cost of per-matrix synchronization before any batching work.
+
+## 2026-12-28 · Do not extrapolate from the dense path
+
+The initial Metal path was slower than the single-threaded CPU implementation. Keep it as the numerical reference for future GPU kernels. Measure the 35B expert access stream and effective SSD throughput before choosing whether to invest in a different kernel layout or prediction. A 4.43 tokens/s reference permits approximately 226 ms per step including compute, reads and synchronization.

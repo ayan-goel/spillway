@@ -83,3 +83,7 @@ The Q8_0 matrix-vector kernel compiled and ran on the M3 Pro. The Metal test mat
 ## 2026-12-28 · First Metal-backed generation
 
 The Qwen3 decoder now runs every Q8_0 projection on the GPU, retaining attention and nonlinear operations on CPU. Three CTest groups passed. Running the six fixed prompts through the Metal executable matched all 77 full vocabulary rows bit for bit and all 48 generated IDs from the llama.cpp CPU oracle. See [work split](metal.md).
+
+## 2026-12-28 · Dense comparison
+
+Nine guarded runs completed on the 1.7B control. Median rates were 23.04 tokens/s on Spillway CPU, 20.02 with Metal projections and 66.61 on llama.cpp Metal. Normal pressure throughout. The per-projection synchronous GPU path does not earn a speed claim. See [measurements](benchmarks.md#first-dense-comparison).

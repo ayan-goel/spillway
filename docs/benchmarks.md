@@ -108,3 +108,15 @@ The [CPU-only attempt](results/qwen35-35b-cpu-pressure.json) reached repetition 
 Run `python3 -m bench.isolated` to use three consecutive processes, each with the CPU-only decode command above and `-r 1`. Each process runs its own one-token warmup. The harness keeps the initial swap baseline across all processes and logs the launch and subsequent host readings separately. Each successful repetition has a complete JSON row. Only three successes yield a median. Startup is excluded from decode speed.
 
 The synthetic sequence restarts in each process, and filesystem caches persist between processes. Compare this result only to a matching sequence and restart protocol. Do not use it to estimate long-session throughput or a Metal speedup.
+
+## First dense comparison
+
+Run `python3 -m bench.dense` on the M3 Pro after building both executables. Each trial launches a new process, runs one untimed token, resets sequence state and times 64 batch-one steps with a full logit projection. The CLI's `--tg64` uses the Darwin C library's seed-one pseudo-random IDs and consumes the extra warmup draw to follow b13791's generation pattern. These are synthetic token steps, without sampling or text decoding. We have not traced the reference input stream to prove ID identity. The tool rotates backend order across three trials. Initialization, shader compilation and loading are outside the timer. All projection waits are inside it. The CPU decoder uses a single thread. llama.cpp uses Metal and six host threads.
+
+| Qwen3-1.7B Q8_0 backend | Run 1 | Run 2 | Run 3 | Median tokens/s |
+| --- | ---: | ---: | ---: | ---: |
+| Spillway CPU | 22.85 | 23.04 | 23.04 | 23.04 |
+| Spillway Metal projections | 19.48 | 20.02 | 20.41 | 20.02 |
+| llama.cpp b13791 Metal | 65.44 | 66.61 | 66.97 | 66.61 |
+
+[Raw timings and host readings](results/dense-first.json). The first GPU path lost to both alternatives. It issues 197 synchronous submissions per step, but these results alone cannot separate dispatch cost from kernel cost. The earlier 65.25 control used one process and a separate prefill test. This table uses a different protocol and cannot establish a 35B speedup.
