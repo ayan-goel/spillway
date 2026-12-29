@@ -47,17 +47,27 @@ Each run gets a UTC-stamped folder under `.local/runs/` containing the exact arg
 
 On December 28, the first Gemma run stopped after 8.32 seconds. Pressure rose from normal to warning, background CPU reached 331.3% and system swap rose from 88.56 to 256.50 MiB. The output file contained zero bytes. There is no rate to report from this attempt. The first Qwen3-1.7B attempt yielded only a prompt row before stopping on background activity. It is also excluded.
 
+The first Qwen3.5-35B run with 40 CPU expert layers and Metal for the remaining work reached warning pressure at 12.48 seconds. Swap held at 256.5 MiB. No complete sample was written. The [host log](results/qwen35-35b-pressure.json) cannot distinguish model initialization from the first prompt pass. Later commands include `--progress` for stage diagnostics. This changes stderr logging only.
+
+### Isolated decode
+
+```sh
+python3 -m bench.reference qwen --decode-only
+```
+
+This replaces `-p 128 -b 128 -ub 128` with `-p 0 -b 1 -ub 1` in the Qwen command below. A 128-token prompt can touch many experts at once. Skipping prompt processing isolates the single-token path and reduces batch scratch. Keep the same file, six threads, placement, warmup and three 64-token decode repetitions. Report this configuration separately. It cannot supply a prompt rate or establish interactive performance.
+
 ## First measurements
 
 On the 12-core M3 Pro (six performance cores), 18 GiB, macOS 27.2.1 build 26B131, check power, calls, other builds, CPU load, memory pressure and free space before starting. Run one model at a time on AC while quiet. Monitor pressure and swap while running. Do not force a cold cache or adjust system limits.
 
 ```sh
 .local/llama/llama-bench -m .local/models/Qwen3-1.7B-Q8_0.gguf \
-  -t 6 -ngl 99 -ncmoe 0 -lm mmap --repack 1 -fa auto -b 128 -ub 128 -p 128 -n 64 -r 3 -o json
+  -t 6 -ngl 99 -ncmoe 0 -lm mmap --repack 1 -fa auto -b 128 -ub 128 -p 128 -n 64 -r 3 -o json --progress
 .local/llama/llama-bench -m .local/models/gemma-4-12b-it-Q4_K_M.gguf \
-  -t 6 -ngl 99 -ncmoe 0 -lm mmap --repack 1 -fa auto -b 128 -ub 128 -p 128 -n 64 -r 3 -o json
+  -t 6 -ngl 99 -ncmoe 0 -lm mmap --repack 1 -fa auto -b 128 -ub 128 -p 128 -n 64 -r 3 -o json --progress
 .local/llama/llama-bench -m .local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf \
-  -t 6 -ngl 99 -ncmoe 40 -lm mmap --repack 0 -fa auto -b 128 -ub 128 -p 128 -n 64 -r 3 -o json
+  -t 6 -ngl 99 -ncmoe 40 -lm mmap --repack 0 -fa auto -b 128 -ub 128 -p 128 -n 64 -r 3 -o json --progress
 ```
 
 [llama-bench](https://github.com/ggml-org/llama.cpp/blob/b13791/tools/llama-bench/llama-bench.cpp) uses synthetic IDs. These are separate pp128 and tg64 tests, each with the built-in warmup (128 prompt tokens or one decode step). Report median and range of the three individual rates to reduce sensitivity to transient OS activity. Never combine the two speeds. Record load errors, elapsed time and swap delta. CPU expert placement applies to the first 40 blocks. Test more GPU placement where safe before drawing conclusions.

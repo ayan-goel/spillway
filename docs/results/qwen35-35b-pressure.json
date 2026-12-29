@@ -1,0 +1,104 @@
+{
+  "status": "interrupted",
+  "reason": "memory pressure",
+  "host": [
+    {
+      "args": [
+        ".local/llama/llama-bench",
+        "-m",
+        ".local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf",
+        "-t",
+        "6",
+        "-ngl",
+        "99",
+        "-ncmoe",
+        "40",
+        "-lm",
+        "mmap",
+        "--repack",
+        "0",
+        "-fa",
+        "auto",
+        "-b",
+        "128",
+        "-ub",
+        "128",
+        "-p",
+        "128",
+        "-n",
+        "64",
+        "-r",
+        "3",
+        "-o",
+        "json"
+      ],
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 91.458,
+      "swap": 256.5,
+      "background_cpu_pct": 210.4
+    },
+    {
+      "seconds": 2.0832018749997587,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 91.458,
+      "swap": 256.5,
+      "background_cpu_pct": 211.2
+    },
+    {
+      "seconds": 4.163463500000034,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 91.463,
+      "swap": 256.5,
+      "background_cpu_pct": 200.4
+    },
+    {
+      "seconds": 6.233311500000127,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 91.462,
+      "swap": 256.5,
+      "background_cpu_pct": 212.1
+    },
+    {
+      "seconds": 8.317101874999935,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 91.465,
+      "swap": 256.5,
+      "background_cpu_pct": 295.2
+    },
+    {
+      "seconds": 10.396083208000164,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 91.465,
+      "swap": 256.5,
+      "background_cpu_pct": 327.7
+    },
+    {
+      "seconds": 12.479620582999814,
+      "ac": true,
+      "pressure": 2,
+      "call": false,
+      "busy": false,
+      "free_gib": 91.465,
+      "swap": 256.5,
+      "background_cpu_pct": 287.5
+    }
+  ]
+}

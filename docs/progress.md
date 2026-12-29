@@ -43,3 +43,7 @@ Verified Qwen3-1.7B against the pinned SHA-256. Its first run started at 266.5% 
 ## 2026-12-28 · Resident reference measured
 
 Qwen3-1.7B Q8_0 completed with normal pressure and no swap growth. Recomputed medians from the three nanosecond samples for each test. The control achieved 1,584.30 prompt tokens/s and 65.25 decode tokens/s. See [raw results](results/qwen3-1.7b-b13791.json) for configuration and host readings.
+
+## 2026-12-28 · First 35B attempt
+
+The CPU-expert configuration reached warning pressure after 12.48 seconds, with no swap growth or timing samples. Saved the host readings and added explicit batch-one decode-only testing with stage logging. All 21 tests passed. The browser verification has the Mac before the next run.

@@ -19,20 +19,24 @@ MODELS = {
 }
 
 
-def command(model):
+def command(model, *, decode_only=False):
     name, _, cpu_layers = MODELS[model]
     # Repacking CPU experts can turn file-backed weights into private allocations.
     # Keep the upstream default for the smaller control that fits in memory.
     repack = "0" if model == "qwen" else "1"
+    # Skip the broad prefill working set without shortening the decode test.
+    batch, prompt = ("1", "0") if decode_only else ("128", "128")
     return [".local/llama/llama-bench", "-m", f".local/models/{name}",
             "-t", "6", "-ngl", "99", "-ncmoe", str(cpu_layers), "-lm", "mmap", "--repack", repack,
-            "-fa", "auto", "-b", "128", "-ub", "128", "-p", "128", "-n", "64",
-            "-r", "3", "-o", "json"]
+            "-fa", "auto", "-b", batch, "-ub", batch, "-p", prompt, "-n", "64",
+            "-r", "3", "-o", "json", "--progress"]
 
 
-def summarize(rows):
+def summarize(rows, *, decode_only=False):
     # INVARIANT: never infer a rate from partial output or mix prompt and decode.
-    labels = {(128, 0): "pp128", (0, 64): "tg64"}
+    labels = {(0, 64): "tg64"}
+    if not decode_only:
+        labels[(128, 0)] = "pp128"
     scores = {}
     for row in rows:
         shape = (row["n_prompt"], row["n_gen"])
@@ -44,12 +48,12 @@ def summarize(rows):
         # One noisy repetition can skew a mean. Preserve the extremes alongside the median.
         rates = [sum(shape) * 1e9 / ns for ns in samples]
         scores[labels[shape]] = {"min": min(rates), "median": median(rates), "max": max(rates)}
-    if len(scores) != 2:
+    if len(scores) != len(labels):
         raise ValueError("Incomplete benchmark")
     return scores
 
 
-def measure(args, directory, initial, timeout=900):
+def measure(args, directory, initial, timeout=900, *, decode_only=False):
     raw = directory / "samples.json"
     start = time.monotonic()
     with (raw.open("x") as out, (directory / "stderr.log").open("x") as err,
@@ -80,17 +84,19 @@ def measure(args, directory, initial, timeout=900):
                 child.wait(timeout=5)
         if child.returncode:
             raise subprocess.CalledProcessError(child.returncode, args)
-    return summarize(json.loads(raw.read_text()))
+    return summarize(json.loads(raw.read_text()), decode_only=decode_only)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", choices=MODELS)
-    model = parser.parse_args().model
+    parser.add_argument("--decode-only", action="store_true", help="Run only tg64 with batch one")
+    options = parser.parse_args()
+    model = options.model
     host = Host.read()
     if reason := host.blocker():
         raise SystemExit(f"Deferred: {reason}")
-    args = command(model)
+    args = command(model, decode_only=options.decode_only)
     # Downloads stay under a temporary name until verified. Reject truncated copies.
     path = Path(args[2])
     if not path.is_file() or path.stat().st_size != MODELS[model][1]:
@@ -99,7 +105,7 @@ def main():
     directory = Path(".local/runs") / f"{stamp}-{model}"
     directory.mkdir(parents=True)
     print(directory, flush=True)
-    scores = measure(args, directory, host)
+    scores = measure(args, directory, host, decode_only=options.decode_only)
     report = json.dumps(scores, indent=2)
     (directory / "rates.json").write_text(report + "\n")
     print(report)

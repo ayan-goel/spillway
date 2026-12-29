@@ -28,6 +28,18 @@ class ReferenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 summarize(rows)
 
+    def test_decode_only_is_explicit_and_preserves_sequence_length(self):
+        args = command("qwen", decode_only=True)
+        for flag, value in (("-p", "0"), ("-b", "1"), ("-ub", "1"), ("-n", "64"), ("-r", "3")):
+            self.assertEqual(args[args.index(flag) + 1], value)
+        self.assertIn("--progress", args)
+        self.assertEqual(summarize([self.tg], decode_only=True)["tg64"]["median"], 32)
+        for rows in ([], [self.pp], [self.pp, self.tg], [self.tg, self.tg]):
+            with self.assertRaises(ValueError):
+                summarize(rows, decode_only=True)
+        with self.assertRaises(ValueError):
+            summarize([self.tg])
+
     def test_cpu_expert_placement(self):
         for model, layers in (("small", "0"), ("gemma", "0"), ("qwen", "40")):
             args = command(model)

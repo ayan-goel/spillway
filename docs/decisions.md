@@ -35,3 +35,7 @@ Gemma 4 12B hit warning pressure before it returned any samples. Use the 1.83 GB
 ## 2026-12-28 · Distinguish isolated CPU spikes from sustained load
 
 After the first Qwen3 control stopped on one 303.1% sample, keep the 300% launch cutoff but require two consecutive high readings about two seconds apart to interrupt for unrelated CPU load. At 600%, half the 12-core capacity is occupied, so stop immediately. The workload flag now represents protected processes separately from the CPU total. All call, power, memory, disk and protected-workload checks remain immediate. Keep the CPU readings with every result for review.
+
+## 2026-12-28 · Separate 35B decode after the first pressure stop
+
+The combined reference run failed before its first result. Use the upstream zero-prompt option to measure only decode while keeping 64 tokens and three repetitions. The [benchmark source](https://github.com/ggml-org/llama.cpp/blob/b13791/tools/llama-bench/llama-bench.cpp) skips a zero-length prompt. This may reduce the number of simultaneous expert reads. It cannot fix pressure caused by mapping or initial residency. Keep the host limits and require explicit decode-only mode so truncated output cannot score.
