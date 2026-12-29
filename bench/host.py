@@ -33,10 +33,7 @@ def workload(processes):
         if re.search("kalshi|collector|prediction.market", name, re.I) and float(cpu) >= 10:
             protected = True
         total += float(cpu)
-    # Keep nine of twelve cores available for six inference threads and GPU dispatch.
-    # ps counts 100% per core. Protected jobs take priority regardless of total load.
-    total = round(total, 1)
-    return protected or total >= 300, total
+    return protected, round(total, 1)
 
 
 @dataclass(frozen=True)
@@ -65,7 +62,11 @@ class Host:
             swap=swap_mib(output("sysctl", "-n", "vm.swapusage")),
         )
 
-    def blocker(self, starting_swap=None):
+    @property
+    def high_load(self):
+        return self.background_cpu_pct >= 300
+
+    def blocker(self, starting_swap=None, *, previous_high=False):
         if not self.ac:
             return "battery power"
         if self.call:
@@ -80,6 +81,10 @@ class Host:
             return "swap grew by at least 256 MiB"
         if self.busy:
             return "other workload"
+        # ps counts 100% per core. Reject busy starts and sustained contention,
+        # but let a single OS burst pass unless it occupies half the machine.
+        if self.high_load and (starting_swap is None or previous_high or self.background_cpu_pct >= 600):
+            return "background CPU load"
         return None
 
 

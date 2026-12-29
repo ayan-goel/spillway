@@ -57,6 +57,7 @@ def measure(args, directory, initial, timeout=900):
         print(json.dumps({"args": args, **asdict(initial)}), file=log, flush=True)
         # Direct execution keeps the child PID unambiguous for CPU accounting and cleanup.
         child = subprocess.Popen(args, stdout=out, stderr=err)
+        previous_high = False
         try:
             while True:
                 try:
@@ -66,7 +67,8 @@ def measure(args, directory, initial, timeout=900):
                 current = Host.read(child.pid)
                 elapsed = time.monotonic() - start
                 print(json.dumps({"seconds": elapsed, **asdict(current)}), file=log, flush=True)
-                reason = current.blocker(initial.swap)
+                reason = current.blocker(initial.swap, previous_high=previous_high)
+                previous_high = current.high_load
                 if reason or elapsed >= timeout:
                     raise RuntimeError(reason or "time limit")
                 if child.returncode is not None:

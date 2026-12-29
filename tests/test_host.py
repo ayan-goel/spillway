@@ -41,5 +41,14 @@ class HostTests(unittest.TestCase):
 
     def test_background_cpu_logged_even_when_busy(self):
         self.assertEqual(workload(" 78.0 foo\n 96.2 bar"), (False, 174.2))
-        self.assertEqual(workload(" 170.0 foo\n 130.0 bar"), (True, 300.0))
+        self.assertEqual(workload(" 170.0 foo\n 130.0 bar"), (False, 300.0))
         self.assertEqual(workload(" 0.0 cargo\n 32.0 bar"), (True, 32.0))
+
+    def test_only_a_single_in_run_background_spike_is_tolerated(self):
+        spike = replace(self.ready, background_cpu_pct=303.1)
+        self.assertTrue(spike.blocker())
+        self.assertIsNone(spike.blocker(self.ready.swap, previous_high=False))
+        self.assertTrue(spike.blocker(self.ready.swap, previous_high=True))
+        for change in (dict(busy=True), dict(call=True), dict(pressure=2), dict(ac=False),
+                       dict(background_cpu_pct=600), dict(swap=500)):
+            self.assertTrue(replace(spike, **change).blocker(self.ready.swap, previous_high=False))

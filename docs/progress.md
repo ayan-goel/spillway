@@ -35,3 +35,7 @@ After restart, memory pressure normalized. Spotlight indexing used about five co
 ## 2026-12-28 · First Gemma attempt
 
 The runner stopped before any timing samples when memory pressure and background load rose together. Updated the runner to report memory pressure first in that case. Added the smaller Qwen3 control and tested placement for all three models.
+
+## 2026-12-28 · Small control preflight
+
+Verified Qwen3-1.7B against the pinned SHA-256. Its first run started at 266.5% background CPU and stopped at the first in-run sample of 303.1%. Pressure stayed normal and swap stayed at 256.5 MiB. Only prompt data was present, so the run is excluded. Added coverage for short bursts, sustained contention and immediate stop conditions. All 20 tests passed.

@@ -37,7 +37,7 @@ Each run gets a UTC-stamped folder under `.local/runs/` containing the exact arg
 
 ## Interrupted attempts
 
-On December 28, the first Gemma run stopped after 8.32 seconds. Pressure rose from normal to warning, background CPU reached 331.3% and system swap rose from 88.56 to 256.50 MiB. The output file contained zero bytes. There is no rate to report from this attempt.
+On December 28, the first Gemma run stopped after 8.32 seconds. Pressure rose from normal to warning, background CPU reached 331.3% and system swap rose from 88.56 to 256.50 MiB. The output file contained zero bytes. There is no rate to report from this attempt. The first Qwen3-1.7B attempt yielded only a prompt row before stopping on background activity. It is also excluded.
 
 ## First measurements
 
@@ -62,7 +62,7 @@ Use warm sessions, one untimed pass then five paired runs per prompt, alternatin
 
 ### Host checks
 
-Run `python3 -m bench.host` from the checkout. It reads AC power, memory pressure, audio/call assertions, process CPU, swap and disk space without changing system settings. It flags builds, busy collectors and aggregate background use of three CPU cores or more on this 12-core Mac. The log records CPU use as a percentage of one core, excluding the benchmark process. Review background use and repeat runs in quieter conditions before claiming a speedup. Audio assertions are conservative indicators and can miss calls. Check the calendar and active workload independently before starting.
+Run `python3 -m bench.host` from the checkout. It reads AC power, memory pressure, audio/call assertions, process CPU, swap and disk space without changing system settings. Builds and busy collectors block immediately. Background use of at least three cores prevents launch and stops a running test after two consecutive readings. Six cores of background work stop it immediately. The log records CPU use as a percentage of one core, excluding the benchmark process. Review background use and repeat runs in quieter conditions before claiming a speedup. Audio assertions are conservative indicators and can miss calls. Check the calendar and active workload independently before starting.
 
 A pressure level other than normal, less than 40 GiB free or new swap of at least 256 MiB disqualifies a run. Existing swap is recorded separately because it can persist after the load has stopped. These are host protection limits, not performance targets.
 

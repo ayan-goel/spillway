@@ -31,3 +31,7 @@ The initial 150% aggregate limit could block on one active macOS media analysis 
 ## 2026-12-28 · Separate the control from the memory stress test
 
 Gemma 4 12B hit warning pressure before it returned any samples. Use the 1.83 GB Qwen3-1.7B Q8_0 as the resident control and first dense CPU target. Its simpler quantization makes it easier to test matrix math against llama.cpp. This does not measure 12B performance. Keep Gemma for a later attempt and retain the exact same Qwen3.5-35B target and memory protections.
+
+## 2026-12-28 · Distinguish isolated CPU spikes from sustained load
+
+After the first Qwen3 control stopped on one 303.1% sample, keep the 300% launch cutoff but require two consecutive high readings about two seconds apart to interrupt for unrelated CPU load. At 600%, half the 12-core capacity is occupied, so stop immediately. The workload flag now represents protected processes separately from the CPU total. All call, power, memory, disk and protected-workload checks remain immediate. Keep the CPU readings with every result for review.
