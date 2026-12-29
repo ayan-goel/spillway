@@ -147,3 +147,7 @@ The complete 768-slot prose pair agreed at all 64 positions. Spillway achieved 6
 ## 2026-12-28 · Speculative staging
 
 Six native test groups passed. The integration test issued ten predicted reads, promoted four useful payloads and preserved exactly 16 demand misses. All 24 delivered expert payloads matched fresh direct reads, including after useless predictions and eviction.
+
+## 2026-12-28 · Optional early reads
+
+Connected the four-slot staging queue to the live decoder under `--prefetch`. Default behavior remains demand-only. Added a same-capacity comparison that rejects differences in the ordered routes, available output IDs or invalid counters. The integration tests and six native test groups passed.

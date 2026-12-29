@@ -5,8 +5,8 @@
 
 namespace spillway {
 
-Qwen35::Qwen35(const std::filesystem::path& path, unsigned slots)
-    : model_(path), cache_(path, slots) {
+Qwen35::Qwen35(const std::filesystem::path& path, unsigned slots, bool prefetch)
+    : model_(path), cache_(path, slots, prefetch), prefetch_(prefetch) {
     // These dimensions define both recurrent state and expert slot layout.
     // Reject unsupported variants before any layer can consume a tensor.
     for (auto [name, value] : std::initializer_list<std::pair<std::string, unsigned>>{
@@ -71,12 +71,13 @@ Vec Qwen35::step(unsigned id, bool forecast) {
     for (unsigned l = 0; l < 40; ++l) {
         auto p = "blk." + std::to_string(l) + ".";
         auto norm = x;
-        if (forecast) {
-            // A causal estimate skips the current attention update. Store only
-            // the ranking. The exact post-attention route always controls math.
+        if (forecast || prefetch_) {
+            // Omit the unknown attention update for speculative I/O only.
+            // The true post-attention ranking always selects the weights.
             std::array<float, 256> scores{};
             rms_norm(norm, weights(p+"post_attention_norm.weight", 2048), eps);
             forecasts_[l] = rank(p, norm, scores);
+            if (prefetch_) cache_.predict(l, forecasts_[l]);
             norm = x;
         }
         rms_norm(norm, weights(p+"attn_norm.weight", 2048), eps);

@@ -5,11 +5,13 @@ namespace spillway {
 
 class Qwen35 {
 public:
-    explicit Qwen35(const std::filesystem::path& path, unsigned slots);
+    explicit Qwen35(const std::filesystem::path& path, unsigned slots, bool prefetch = false);
     Vec step(unsigned id, bool forecast = false);
     const auto& forecasts() const { return forecasts_; }
     void reset();
     const auto& routes() const { return routes_; }
+    std::size_t issued() const { return cache_.issued(); }
+    std::size_t useful() const { return cache_.useful(); }
     std::size_t misses() const { return cache_.misses(); }
 
 private:
@@ -28,6 +30,7 @@ private:
     std::array<Attention, 10> attention_;
     std::array<Choices, 40> routes_{}, forecasts_{};
     unsigned position_ = 0;
+    bool prefetch_;
     bool failed_ = false;
     static constexpr float eps = 1e-6f;
 };

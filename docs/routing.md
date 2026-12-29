@@ -62,3 +62,9 @@ The second command reports the top-rank cutoff, demand misses, proposed uncached
 At a cutoff of four and 768 slots, 3,005 of 3,293 proposed code reads and 2,842 of 3,035 proposed prose reads were useful. These would cover 39.6% and 43.0% of demand misses respectively. This is coverage, not observed latency savings. At cutoff eight, precision dropped to about 73–74%. Test cutoff four with a bounded staging area before enabling speculative reads by default.
 
 [Forecast counts](results/forecasts.json) list misses, proposed reads and useful reads at each rank cutoff. The math and synthetic traces were collected with 384 live slots to limit pressure. Replaying their unchanged ordered choices at 768 simulated slots gave 87.9% and 86.5% precision at cutoff four. All 10,240 groups across the four traces matched the oracle with forecasting enabled.
+
+## Live prefetch experiment
+
+Run `python3 -m bench.prefetch code 768 demand` to time demand reads first or use `prefetch` as the final argument to reverse order. Choose a label from code, prose, math or synthetic. Both processes get the same total slot count. Demand mode uses all 768 slots. Prefetch mode uses 764 resident slots and four speculative slots. Each speculative task reads a missing candidate during attention. The true route promotes useful data by swapping views and fetches any uncovered experts. All transfers join before the layer is consumed.
+
+Both paths use the same C++ model-step timer and include all cache, forecast, compute and synchronization costs. Prompt positions seed the cache. Only subsequent positions contribute to throughput. This diagnostic excludes argmax and differs from the paired llama.cpp timing. Each trial must reproduce the ordered reference selections and every available next-token ID. The number of unused reads is issued minus useful. Useful includes late arrivals, so coverage alone is not evidence of a speedup.
