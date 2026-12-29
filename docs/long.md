@@ -57,3 +57,14 @@ python3 -m bench.profile code frequency --slots 96
 ```
 
 Both use CPU inference without speculative reads. The frequency variant changes only eviction. The profiler checks ordered router selections, known predictions and the number of cache misses at every position against the matching simulation. It reports total suffix model steps per second, summed misses and exposed read time per step. This timer ends before argmax, unlike the paired llama.cpp comparison.
+
+### First full-model 96-slot code pair
+
+Before the 16 GB protocol began, one [complete pair](results/retention-code-96.json) ran the code trace with the CPU profiler. Each process used 174 MiB of expert payload, no speculative reads and no GPU projection. The first 15 positions seeded the cache. The remaining 49 positions include the output projection and exclude argmax. Each process matched the reference's 2,560 ordered expert groups. All 64 next-token predictions agreed across the two runs.
+
+| Order | Policy | Suffix misses | Exposed reads (ms/step) | Model steps/s |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | Aging frequency | 13,303 | 148.94 | 4.79 |
+| 2 | LRU | 15,680 | 172.92 | 4.30 |
+
+Throughput rose 11.5% in this pair. Peak background CPU was higher during LRU (358% vs 99% of one core), which could account for part of the difference. Both processes recorded normal pressure and unchanged swap. Neither recorded process memory peaks. Keep this result separate from new budgeted trials and from the larger-cache llama.cpp comparison.

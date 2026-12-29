@@ -265,3 +265,7 @@ The SSD-only 96-slot replay reduced mean read time by 14.73% for code and 13.85%
 ## 2026-12-29 · Shared memory budget
 
 Stopped the old queue before changing the protocol. Added physical memory accounting and a 16 GB decimal budget to GGUF captures, with a 500 MB stop margin. A small real child verified Darwin peak RSS collection. Injected over-budget samples verified preflight refusal, child shutdown and rejection of incomplete evidence. Earlier trials have no retroactive budget claim.
+
+## 2026-12-29 · First full-model eviction comparison
+
+Recovered and validated the completed code pair from the earlier queue. Aging frequency measured 4.79 model steps/s against 4.30 with LRU at 96 slots. The queued prose pair never started. This was one ordering with unequal background load before peak monitoring. The default remains unchanged.

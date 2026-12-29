@@ -58,3 +58,26 @@ class FrequencyTests(unittest.TestCase):
             self.assertEqual(sum(counts), run["misses"])
             self.assertTrue(all(t > 0 for t in times))
             self.assertAlmostEqual(sum(times)/len(times)/1e6, run["ms"])
+
+    def test_full_code_replay_reproduces_archived_step_rates(self):
+        import json
+        from pathlib import Path
+        from bench.archive_pair import verify_readings
+        from bench.profile import check_retention, report
+        root = Path("docs/results")
+        data = json.loads((root/"retention-code-96.json").read_text())
+        trace = json.loads((root/"routes/code.json").read_text())
+        prefix = sum(row["prompt"] for row in trace)
+        self.assertEqual(prefix, data["prefix"])
+        runs = data["runs"]
+        for policy, run in runs.items():
+            steps = run["steps"]
+            check_retention(trace, steps, data["slots"], policy)
+            verify_readings(run["host"], runs[data["first"]]["host"][0]["swap"])
+            suffix = steps[prefix:]
+            self.assertEqual(sum(step["misses"] for step in suffix), run["results"]["misses"])
+            self.assertAlmostEqual(len(suffix)*1e9/sum(step["ns"] for step in suffix),
+                                   run["results"]["tokens_per_sec"])
+            self.assertEqual(report(steps, prefix)["reads"]["mean_ms"], run["results"]["reads_ms"])
+        self.assertEqual([r["next"] for r in runs["cpu"]["steps"]],
+                         [r["next"] for r in runs["frequency"]["steps"]])
