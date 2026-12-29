@@ -1,0 +1,9 @@
+# Progress
+
+## 2026-12-28 · Reference environment
+
+- Confirmed M3 Pro, 12 CPU cores, 18 GiB unified memory and 83 GiB initially free on disk. Verified the official b13791 archive digest. The Metal backend identified the GPU and reported a recommended working set of 14,302.25 MB.
+- Pinned both GGUFs in the [benchmark protocol](benchmarks.md). Started staging the Gemma control. Its 7.12 GB file and the 22.02 GB target fit the initial disk budget without repacking.
+- Deferred heavy measurements while macOS reported warning-level pressure and roughly 27 GiB of existing swap. No inference rates or correctness claims yet.
+
+Next step is the Gemma reference, then Qwen on the same machine.

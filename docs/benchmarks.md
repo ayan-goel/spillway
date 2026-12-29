@@ -1,0 +1,32 @@
+# Benchmark protocol
+
+No measured throughput yet. Report results here with raw sanitized JSON and the exact command. Keep failed and interrupted runs separate.
+
+## Pinned inputs
+
+Use the [macOS arm64 archive for llama.cpp b13791](https://github.com/ggml-org/llama.cpp/releases/tag/b13791), commit `fb89eb95f8936e56d5ca22241a37f5cb1075dadb`. Extract into `.local/llama/` without the parent directory. Save the two GGUFs by their original filenames under `.local/models/`. Verify SHA-256 before use.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| [llama-b13791-bin-macos-arm64.tar.gz](https://github.com/ggml-org/llama.cpp/releases/download/b13791/llama-b13791-bin-macos-arm64.tar.gz) | 17,968,692 | `c9f4df19633a383999d9821a9293bfccdfee9f6465f95b92e5dd751756788621` |
+| [gemma-4-12b-it-Q4_K_M.gguf](https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/fc034cfff751157913579611efad8462ac1be606/gemma-4-12b-it-Q4_K_M.gguf) | 7,121,861,440 | `0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42` |
+| [Qwen3.5-35B-A3B-Q4_K_M.gguf](https://huggingface.co/unsloth/Qwen3.5-35B-A3B-GGUF/blob/bc014a17be43adabd7066b7a86075ff935c6a4e2/Qwen3.5-35B-A3B-Q4_K_M.gguf) | 22,016,023,168 | `3b46d1066bc91cc2d613e3bc22ce691dd77e6f0d33c9060690d24ce6de494375` |
+
+## First measurements
+
+On the 12-core M3 Pro (six performance cores), 18 GiB, macOS 27.2.1 build 26B131, check power, calls, other builds, CPU load, memory pressure and free space before starting. Run one model at a time on AC while quiet. Monitor pressure and swap while running. Do not force a cold cache or adjust system limits.
+
+```sh
+.local/llama/llama-bench -m .local/models/gemma-4-12b-it-Q4_K_M.gguf \
+  -t 6 -ngl 99 -ncmoe 0 -lm mmap -fa auto -b 128 -ub 128 -p 128 -n 64 -r 3 -o json
+.local/llama/llama-bench -m .local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf \
+  -t 6 -ngl 99 -ncmoe 40 -lm mmap -fa auto -b 128 -ub 128 -p 128 -n 64 -r 3 -o json
+```
+
+[llama-bench](https://github.com/ggml-org/llama.cpp/blob/b13791/tools/llama-bench/llama-bench.cpp) uses synthetic IDs. These are separate pp128 and tg64 tests, each with the built-in warmup (128 prompt tokens or one decode step). Report median and range of the three individual rates to reduce sensitivity to transient OS activity. Never combine the two speeds. Record load errors, elapsed time and swap delta. CPU expert placement applies to the first 40 blocks. Test more GPU placement where safe before drawing conclusions.
+
+## End-to-end comparison
+
+Freeze a public prompt set covering code, prose and math before tuning. Keep tuning prompts separate. Reuse exact prompt token IDs, batch one, 2,048 context, 256 greedy output tokens, identical EOS policy, no drafts and no prompt reuse. Save token IDs and verify parity before timing. If outputs diverge, report the first disagreement and replay fixed IDs for diagnostic timing only.
+
+Use warm sessions, one untimed pass then five paired runs per prompt, alternating engine order. Time load and time to first token separately. For decode, divide 255 by synchronized wall time from first token to last. Report every sample, median paired ratio and range, peak process memory, system pressure, swap change, useful and wasted read bytes and stalled time. Identify OS cache effects. Do not infer physical SSD traffic from logical read calls alone.

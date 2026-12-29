@@ -1,0 +1,28 @@
+# Spillway
+
+Can an 18 GiB MacBook Pro generate text faster than llama.cpp from a 22 GB model? Spillway is an experimental C++ and Metal inference engine built to answer that question.
+
+[Qwen3.5-35B-A3B](https://huggingface.co/Qwen/Qwen3.5-35B-A3B) routes each token to just 8 of 256 experts per layer. The bet is that enough of those choices repeat to keep the busiest weights in unified memory and fetch the rest from SSD while the GPU works. A wrong prediction costs bandwidth. It must never change which experts run.
+
+**Status** · Baseline preparation. No Spillway inference results yet. [Progress log](docs/progress.md) · [Benchmark protocol](docs/benchmarks.md)
+
+## What counts as a win
+
+Compare sustained, single-user decode in tokens per second on the same M3 Pro with the same GGUF, input tokens and generation settings. Report prompt speed, startup, memory pressure, swap and SSD reads alongside it. A faster run with changed routing, a different quantization or a shorter context does not qualify.
+
+| Milestone | Evidence |
+| --- | --- |
+| llama.cpp reference | Gemma 4 12B, then Qwen3.5 35B, with raw timing samples |
+| C++ reference | A small real GGUF decoded on CPU, checked against llama.cpp |
+| Metal backend | Matching logits and tokens with synchronized timings |
+| SSD streaming | Demand reads, bounded caching and prediction compared separately |
+
+## Start here
+
+- [Specification and roadmap](SPEC.md) defines the order and exit criteria.
+- [Design](docs/design.md) follows one token from routing to GPU completion.
+- [Prior work](docs/prior-art.md) examines Qnow's 14.11 tokens/s claim and what transfers.
+- [Decisions](docs/decisions.md) records the tradeoffs behind each choice.
+- [Benchmarks](docs/benchmarks.md) pins the binaries, weights and commands.
+
+Weights and third-party binaries stay local. The first development machine is a 12-core Apple M3 Pro with 18 GiB of unified memory.
