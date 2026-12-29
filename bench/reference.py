@@ -56,7 +56,9 @@ def summarize(rows, *, decode_only=False):
     return scores
 
 
-def measure(args, directory, initial, timeout=900, *, decode_only=False):
+def capture(args, directory, initial, timeout=900, *, swap_baseline=None):
+    if swap_baseline is None:
+        swap_baseline = initial.swap
     raw = directory / "samples.json"
     start = time.monotonic()
     with (raw.open("x") as out, (directory / "stderr.log").open("x") as err,
@@ -74,7 +76,7 @@ def measure(args, directory, initial, timeout=900, *, decode_only=False):
                 current = Host.read(child.pid)
                 elapsed = time.monotonic() - start
                 print(json.dumps({"seconds": elapsed, **asdict(current)}), file=log, flush=True)
-                reason = current.blocker(initial.swap, previous_high=previous_high)
+                reason = current.blocker(swap_baseline, previous_high=previous_high)
                 previous_high = current.high_load
                 if reason or elapsed >= timeout:
                     raise RuntimeError(reason or "time limit")
@@ -87,7 +89,11 @@ def measure(args, directory, initial, timeout=900, *, decode_only=False):
                 child.wait(timeout=5)
         if child.returncode:
             raise subprocess.CalledProcessError(child.returncode, args)
-    return summarize(json.loads(raw.read_text()), decode_only=decode_only)
+    return json.loads(raw.read_text())
+
+
+def measure(args, directory, initial, timeout=900, *, decode_only=False):
+    return summarize(capture(args, directory, initial, timeout), decode_only=decode_only)
 
 
 def main():

@@ -97,3 +97,11 @@ A pressure level other than normal, less than 40 GiB free or new swap of at leas
 ## Later comparison with Qnow
 
 For Qwen4-35B-A3B, run both engines on the M3 Pro. Start with identical greedy decoding without drafts, then compare speculative modes separately. Match the [published Qnow configuration](https://github.com/chengus/Qnow/blob/79da008bcd459e07fd045276a41f1247019a45dd/results/summary.md) where possible, including MLX 4-bit weights, a 10 GiB budget, thinking enabled, 2,012 output tokens, three draft tokens and prefetch off. Record acceptance and actual output length. Its reported M1 Pro rate of 14.11 tokens/s is external context only. Check storage requirements before downloading or repacking another checkpoint.
+
+## Separate CPU processes
+
+The [CPU-only attempt](results/qwen35-35b-cpu-pressure.json) reached repetition three before a warning at 60.56 seconds. System swap remained at 248.5 MiB. llama-bench produced no completed JSON row. Wall time includes initialization and incomplete work, so dividing an assumed token count by that duration would give an invalid rate.
+
+Run `python3 -m bench.isolated` to use three consecutive processes, each with the CPU-only decode command above and `-r 1`. Each process runs its own one-token warmup. The harness keeps the initial swap baseline across all processes and logs the launch and subsequent host readings separately. Each successful repetition has a complete JSON row. Only three successes yield a median. Startup is excluded from decode speed.
+
+The synthetic sequence restarts in each process, and filesystem caches persist between processes. Compare this result only to a matching sequence and restart protocol. Do not use it to estimate long-session throughput or a Metal speedup.

@@ -43,3 +43,7 @@ The combined reference run failed before its first result. Use the upstream zero
 ## 2026-12-28 · Check whether CPU-only placement can finish
 
 The mixed backend reached generation and then hit warning pressure even with batch one. CPU-only execution removes GPU residency and offload as variables. The mapped file still exceeds physical memory. A failed Metal run cannot be scored as zero tokens/s, and a CPU-only speedup cannot establish a win against the fastest llama.cpp configuration.
+
+## 2026-12-28 · Preserve completed CPU timing rows
+
+llama-bench buffers the three repetitions until the last one finishes. After a third-repetition pressure stop, use separate CPU processes to capture individual samples without relaxing the memory checks. Changing process lifetime changes locality. Keep this comparison separate and avoid interpreting it as steady state.

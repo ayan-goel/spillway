@@ -1,0 +1,346 @@
+{
+  "status": "interrupted",
+  "reason": "memory pressure",
+  "progress": [
+    "llama-bench: benchmark 1/1: starting",
+    "llama-bench: benchmark 1/1: warmup generation run",
+    "llama-bench: benchmark 1/1: generation run 1/3",
+    "llama-bench: benchmark 1/1: generation run 2/3",
+    "llama-bench: benchmark 1/1: generation run 3/3"
+  ],
+  "host": [
+    {
+      "args": [
+        ".local/llama/llama-bench",
+        "-m",
+        ".local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf",
+        "-t",
+        "6",
+        "-ngl",
+        "0",
+        "-dev",
+        "none",
+        "-nkvo",
+        "1",
+        "-nopo",
+        "1",
+        "-lm",
+        "mmap",
+        "--repack",
+        "0",
+        "-fa",
+        "auto",
+        "-b",
+        "1",
+        "-ub",
+        "1",
+        "-p",
+        "0",
+        "-n",
+        "64",
+        "-r",
+        "3",
+        "-o",
+        "json",
+        "--progress"
+      ],
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.353,
+      "swap": 248.5,
+      "background_cpu_pct": 226.3
+    },
+    {
+      "seconds": 2.0697594579996803,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.353,
+      "swap": 248.5,
+      "background_cpu_pct": 179.5
+    },
+    {
+      "seconds": 4.134892790998492,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.353,
+      "swap": 248.5,
+      "background_cpu_pct": 262.7
+    },
+    {
+      "seconds": 6.205103708000024,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.357,
+      "swap": 248.5,
+      "background_cpu_pct": 214.7
+    },
+    {
+      "seconds": 8.275131957998383,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.356,
+      "swap": 248.5,
+      "background_cpu_pct": 192.5
+    },
+    {
+      "seconds": 10.340853374998915,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.355,
+      "swap": 248.5,
+      "background_cpu_pct": 183.8
+    },
+    {
+      "seconds": 12.412259374999849,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.356,
+      "swap": 248.5,
+      "background_cpu_pct": 185.7
+    },
+    {
+      "seconds": 14.502838915999746,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.356,
+      "swap": 248.5,
+      "background_cpu_pct": 161.3
+    },
+    {
+      "seconds": 16.577896540999063,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.356,
+      "swap": 248.5,
+      "background_cpu_pct": 159.0
+    },
+    {
+      "seconds": 18.653658749999522,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.356,
+      "swap": 248.5,
+      "background_cpu_pct": 164.6
+    },
+    {
+      "seconds": 20.72922558299979,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.356,
+      "swap": 248.5,
+      "background_cpu_pct": 184.1
+    },
+    {
+      "seconds": 22.8167623749996,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.356,
+      "swap": 248.5,
+      "background_cpu_pct": 129.9
+    },
+    {
+      "seconds": 24.914803082998333,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.356,
+      "swap": 248.5,
+      "background_cpu_pct": 170.1
+    },
+    {
+      "seconds": 26.99722641599874,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.356,
+      "swap": 248.5,
+      "background_cpu_pct": 118.2
+    },
+    {
+      "seconds": 29.095285249999506,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.354,
+      "swap": 248.5,
+      "background_cpu_pct": 167.1
+    },
+    {
+      "seconds": 31.208044332999634,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.354,
+      "swap": 248.5,
+      "background_cpu_pct": 150.3
+    },
+    {
+      "seconds": 33.29568249999829,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.352,
+      "swap": 248.5,
+      "background_cpu_pct": 148.8
+    },
+    {
+      "seconds": 35.3778432909985,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.352,
+      "swap": 248.5,
+      "background_cpu_pct": 156.7
+    },
+    {
+      "seconds": 37.465224749999834,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.352,
+      "swap": 248.5,
+      "background_cpu_pct": 147.0
+    },
+    {
+      "seconds": 39.5526300829988,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.352,
+      "swap": 248.5,
+      "background_cpu_pct": 128.5
+    },
+    {
+      "seconds": 41.64384720799899,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.352,
+      "swap": 248.5,
+      "background_cpu_pct": 156.8
+    },
+    {
+      "seconds": 43.7530704159999,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.352,
+      "swap": 248.5,
+      "background_cpu_pct": 139.6
+    },
+    {
+      "seconds": 45.838883165999505,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.352,
+      "swap": 248.5,
+      "background_cpu_pct": 136.0
+    },
+    {
+      "seconds": 47.91742891600006,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.352,
+      "swap": 248.5,
+      "background_cpu_pct": 153.2
+    },
+    {
+      "seconds": 49.99674991599932,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.352,
+      "swap": 248.5,
+      "background_cpu_pct": 179.7
+    },
+    {
+      "seconds": 52.07796891599901,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.341,
+      "swap": 248.5,
+      "background_cpu_pct": 192.6
+    },
+    {
+      "seconds": 54.18922466599906,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.339,
+      "swap": 248.5,
+      "background_cpu_pct": 244.4
+    },
+    {
+      "seconds": 56.354299582999374,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.343,
+      "swap": 248.5,
+      "background_cpu_pct": 268.0
+    },
+    {
+      "seconds": 58.43609441599983,
+      "ac": true,
+      "pressure": 1,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.342,
+      "swap": 248.5,
+      "background_cpu_pct": 216.7
+    },
+    {
+      "seconds": 60.564604540999426,
+      "ac": true,
+      "pressure": 2,
+      "call": false,
+      "busy": false,
+      "free_gib": 90.342,
+      "swap": 248.5,
+      "background_cpu_pct": 127.4
+    }
+  ]
+}

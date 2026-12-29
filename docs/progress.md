@@ -51,3 +51,7 @@ The CPU-expert configuration reached warning pressure after 12.48 seconds, with 
 ## 2026-12-28 · 35B generation reached
 
 Stage logging confirmed the warmup finished and generation repetition one started. The run stopped at 4.16 seconds with warning pressure, unchanged swap and no timing row. Added a CPU-only placement option and verified that it preserves the file, token counts, batch size and repetition count. All 22 tests passed.
+
+## 2026-12-28 · CPU timing capture
+
+The first CPU-only tg64 run reached repetition three before pressure rose at 60.56 seconds. No JSON row was available. Added an isolated-process protocol with one validated CPU row per launch. All 24 benchmark tests passed.
