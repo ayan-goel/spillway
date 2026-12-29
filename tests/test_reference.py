@@ -33,6 +33,11 @@ class ReferenceTests(unittest.TestCase):
             args = command(model)
             self.assertEqual(args[args.index("-ncmoe") + 1], layers)
 
+    def test_oversized_model_avoids_extra_cpu_weight_copies(self):
+        for model, repack in (("gemma", "1"), ("qwen", "0")):
+            args = command(model)
+            self.assertEqual(args[args.index("--repack") + 1], repack)
+
     def test_successful_run_keeps_raw_samples(self):
         host = Host(True, 1, False, False, 50, 0)
         rows = [self.pp, self.tg]

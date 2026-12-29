@@ -20,8 +20,11 @@ MODELS = {
 
 def command(model):
     name, _, cpu_layers = MODELS[model]
+    # Repacking CPU experts can turn file-backed weights into private allocations.
+    # Keep the upstream default for the smaller control that fits in memory.
+    repack = "0" if model == "qwen" else "1"
     return [".local/llama/llama-bench", "-m", f".local/models/{name}",
-            "-t", "6", "-ngl", "99", "-ncmoe", str(cpu_layers), "-lm", "mmap",
+            "-t", "6", "-ngl", "99", "-ncmoe", str(cpu_layers), "-lm", "mmap", "--repack", repack,
             "-fa", "auto", "-b", "128", "-ub", "128", "-p", "128", "-n", "64",
             "-r", "3", "-o", "json"]
 

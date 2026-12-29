@@ -19,3 +19,7 @@ The benchmark wrapper captures raw measurements and rejects incomplete samples. 
 ## 2026-12-28 · Comparison order
 
 Confirmed the primary milestone is a same-file Qwen3.5 win against llama.cpp. Added Qwen4 and local Qnow testing as a later phase.
+
+## 2026-12-28 · Gemma staged
+
+The 7,121,861,440-byte Gemma download matched its pinned SHA-256. The Mac still reported pressure level 2 and concurrent work. Started the rate-limited Qwen download with about 76 GiB free. The reference runner now makes the CPU repack choice explicit for each model.

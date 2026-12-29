@@ -33,9 +33,9 @@ On the 12-core M3 Pro (six performance cores), 18 GiB, macOS 27.2.1 build 26B131
 
 ```sh
 .local/llama/llama-bench -m .local/models/gemma-4-12b-it-Q4_K_M.gguf \
-  -t 6 -ngl 99 -ncmoe 0 -lm mmap -fa auto -b 128 -ub 128 -p 128 -n 64 -r 3 -o json
+  -t 6 -ngl 99 -ncmoe 0 -lm mmap --repack 1 -fa auto -b 128 -ub 128 -p 128 -n 64 -r 3 -o json
 .local/llama/llama-bench -m .local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf \
-  -t 6 -ngl 99 -ncmoe 40 -lm mmap -fa auto -b 128 -ub 128 -p 128 -n 64 -r 3 -o json
+  -t 6 -ngl 99 -ncmoe 40 -lm mmap --repack 0 -fa auto -b 128 -ub 128 -p 128 -n 64 -r 3 -o json
 ```
 
 [llama-bench](https://github.com/ggml-org/llama.cpp/blob/b13791/tools/llama-bench/llama-bench.cpp) uses synthetic IDs. These are separate pp128 and tg64 tests, each with the built-in warmup (128 prompt tokens or one decode step). Report median and range of the three individual rates to reduce sensitivity to transient OS activity. Never combine the two speeds. Record load errors, elapsed time and swap delta. CPU expert placement applies to the first 40 blocks. Test more GPU placement where safe before drawing conclusions.

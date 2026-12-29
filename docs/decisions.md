@@ -19,3 +19,7 @@ Use CPU-mapped experts for the first oversized reference run. The 22 GB file exc
 ## 2026-12-28 · Optimize for llama.cpp first
 
 Select optimizations by their effect on the matched Qwen3.5 benchmark. Keep Qwen4 support and the Qnow comparison as a second phase. This avoids introducing extra checkpoint formats, PLE lookups and draft verification before isolating the cost of streaming routed experts.
+
+## 2026-12-28 · Avoid a second CPU representation for the first Qwen run
+
+In b13791, [CPU placement](https://github.com/ggml-org/llama.cpp/blob/b13791/src/llama-model-loader.cpp#L1398-L1410) can still select extra buffer types. The [repack backend](https://github.com/ggml-org/llama.cpp/blob/b13791/ggml/src/ggml-cpu/repack.cpp) supports routed matrix products and some ARM Q4_K shapes. The exact selection depends on the build and tensors. Use `--repack 0` on Qwen to avoid materializing large rearranged weights while profiling an oversized model. This could cost CPU throughput. Retain the default on Gemma and compare safe placement alternatives before claiming a win.
