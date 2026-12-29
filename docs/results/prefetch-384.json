@@ -1,0 +1,2386 @@
+{
+  "prose": {
+    "first": "demand",
+    "prompt": 16,
+    "demand": {
+      "host": [
+        {
+          "args": [
+            "build/spillway-moe",
+            ".local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf",
+            "384",
+            "814",
+            "20139",
+            "3069",
+            "279",
+            "12515",
+            "369",
+            "6105",
+            "303",
+            "3665",
+            "264",
+            "5600",
+            "1007",
+            "2235",
+            "1000",
+            "3418",
+            "13",
+            "271",
+            "248068",
+            "271",
+            "248069",
+            "271",
+            "49338",
+            "279",
+            "7806",
+            "369",
+            "1040",
+            "264",
+            "14120",
+            "75727",
+            "421",
+            "62588",
+            "4022",
+            "3000",
+            "1441",
+            "383",
+            "8964",
+            "13",
+            "1921",
+            "1532",
+            "369",
+            "279",
+            "6038",
+            "25",
+            "421",
+            "4022",
+            "3000",
+            "369",
+            "3404",
+            "1801",
+            "314",
+            "2972",
+            "528",
+            "279",
+            "7736",
+            "314",
+            "279",
+            "46026",
+            "332",
+            "9238",
+            "3658",
+            "0",
+            "271",
+            "37405",
+            "314"
+          ],
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.16,
+          "swap": 248.5,
+          "background_cpu_pct": 197.4
+        },
+        {
+          "seconds": 2.0669634160003625,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.16,
+          "swap": 248.5,
+          "background_cpu_pct": 239.8
+        },
+        {
+          "seconds": 4.142194374999235,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.16,
+          "swap": 248.5,
+          "background_cpu_pct": 297.6
+        },
+        {
+          "seconds": 6.206165040999622,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.16,
+          "swap": 248.5,
+          "background_cpu_pct": 238.7
+        },
+        {
+          "seconds": 8.281633916001738,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.16,
+          "swap": 248.5,
+          "background_cpu_pct": 299.4
+        },
+        {
+          "seconds": 10.354040916001395,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.164,
+          "swap": 248.5,
+          "background_cpu_pct": 253.9
+        },
+        {
+          "seconds": 11.26427754100223,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.164,
+          "swap": 248.5,
+          "background_cpu_pct": 299.2
+        }
+      ],
+      "steps": [
+        {
+          "next": 20139,
+          "ns": 345043375,
+          "issued": 0,
+          "useful": 0,
+          "misses": 320
+        },
+        {
+          "next": 279,
+          "ns": 276936209,
+          "issued": 0,
+          "useful": 0,
+          "misses": 237
+        },
+        {
+          "next": 279,
+          "ns": 165690166,
+          "issued": 0,
+          "useful": 0,
+          "misses": 183
+        },
+        {
+          "next": 2614,
+          "ns": 160138958,
+          "issued": 0,
+          "useful": 0,
+          "misses": 172
+        },
+        {
+          "next": 7701,
+          "ns": 207405000,
+          "issued": 0,
+          "useful": 0,
+          "misses": 271
+        },
+        {
+          "next": 6105,
+          "ns": 159339625,
+          "issued": 0,
+          "useful": 0,
+          "misses": 163
+        },
+        {
+          "next": 321,
+          "ns": 169073834,
+          "issued": 0,
+          "useful": 0,
+          "misses": 187
+        },
+        {
+          "next": 3665,
+          "ns": 182785584,
+          "issued": 0,
+          "useful": 0,
+          "misses": 222
+        },
+        {
+          "next": 314,
+          "ns": 149404291,
+          "issued": 0,
+          "useful": 0,
+          "misses": 149
+        },
+        {
+          "next": 220,
+          "ns": 187258875,
+          "issued": 0,
+          "useful": 0,
+          "misses": 226
+        },
+        {
+          "next": 1007,
+          "ns": 177782750,
+          "issued": 0,
+          "useful": 0,
+          "misses": 207
+        },
+        {
+          "next": 2235,
+          "ns": 158337583,
+          "issued": 0,
+          "useful": 0,
+          "misses": 161
+        },
+        {
+          "next": 628,
+          "ns": 159708959,
+          "issued": 0,
+          "useful": 0,
+          "misses": 168
+        },
+        {
+          "next": 3418,
+          "ns": 157037750,
+          "issued": 0,
+          "useful": 0,
+          "misses": 160
+        },
+        {
+          "next": 13,
+          "ns": 176157958,
+          "issued": 0,
+          "useful": 0,
+          "misses": 200
+        },
+        {
+          "next": 271,
+          "ns": 177690250,
+          "issued": 0,
+          "useful": 0,
+          "misses": 207
+        },
+        {
+          "next": 248068,
+          "ns": 153959125,
+          "issued": 0,
+          "useful": 0,
+          "misses": 162
+        },
+        {
+          "next": 271,
+          "ns": 176981125,
+          "issued": 0,
+          "useful": 0,
+          "misses": 210
+        },
+        {
+          "next": 248069,
+          "ns": 144400291,
+          "issued": 0,
+          "useful": 0,
+          "misses": 135
+        },
+        {
+          "next": 271,
+          "ns": 142722333,
+          "issued": 0,
+          "useful": 0,
+          "misses": 129
+        },
+        {
+          "next": 49338,
+          "ns": 141950125,
+          "issued": 0,
+          "useful": 0,
+          "misses": 129
+        },
+        {
+          "next": 279,
+          "ns": 189451333,
+          "issued": 0,
+          "useful": 0,
+          "misses": 233
+        },
+        {
+          "next": 7806,
+          "ns": 183756000,
+          "issued": 0,
+          "useful": 0,
+          "misses": 212
+        },
+        {
+          "next": 369,
+          "ns": 169407666,
+          "issued": 0,
+          "useful": 0,
+          "misses": 185
+        },
+        {
+          "next": 1040,
+          "ns": 173698417,
+          "issued": 0,
+          "useful": 0,
+          "misses": 199
+        },
+        {
+          "next": 264,
+          "ns": 144494917,
+          "issued": 0,
+          "useful": 0,
+          "misses": 130
+        },
+        {
+          "next": 14120,
+          "ns": 155722583,
+          "issued": 0,
+          "useful": 0,
+          "misses": 165
+        },
+        {
+          "next": 75727,
+          "ns": 150685333,
+          "issued": 0,
+          "useful": 0,
+          "misses": 151
+        },
+        {
+          "next": 421,
+          "ns": 162507125,
+          "issued": 0,
+          "useful": 0,
+          "misses": 170
+        },
+        {
+          "next": 62588,
+          "ns": 167209084,
+          "issued": 0,
+          "useful": 0,
+          "misses": 186
+        },
+        {
+          "next": 4022,
+          "ns": 160629542,
+          "issued": 0,
+          "useful": 0,
+          "misses": 171
+        },
+        {
+          "next": 3000,
+          "ns": 162518833,
+          "issued": 0,
+          "useful": 0,
+          "misses": 175
+        },
+        {
+          "next": 1441,
+          "ns": 152376875,
+          "issued": 0,
+          "useful": 0,
+          "misses": 147
+        },
+        {
+          "next": 383,
+          "ns": 163298167,
+          "issued": 0,
+          "useful": 0,
+          "misses": 176
+        },
+        {
+          "next": 8964,
+          "ns": 149248125,
+          "issued": 0,
+          "useful": 0,
+          "misses": 140
+        },
+        {
+          "next": 13,
+          "ns": 181269459,
+          "issued": 0,
+          "useful": 0,
+          "misses": 209
+        },
+        {
+          "next": 1921,
+          "ns": 198870083,
+          "issued": 0,
+          "useful": 0,
+          "misses": 243
+        },
+        {
+          "next": 1532,
+          "ns": 169988084,
+          "issued": 0,
+          "useful": 0,
+          "misses": 191
+        },
+        {
+          "next": 369,
+          "ns": 169927458,
+          "issued": 0,
+          "useful": 0,
+          "misses": 187
+        },
+        {
+          "next": 279,
+          "ns": 173150458,
+          "issued": 0,
+          "useful": 0,
+          "misses": 196
+        },
+        {
+          "next": 6038,
+          "ns": 203022000,
+          "issued": 0,
+          "useful": 0,
+          "misses": 262
+        },
+        {
+          "next": 25,
+          "ns": 211147750,
+          "issued": 0,
+          "useful": 0,
+          "misses": 277
+        },
+        {
+          "next": 421,
+          "ns": 192162667,
+          "issued": 0,
+          "useful": 0,
+          "misses": 241
+        },
+        {
+          "next": 4022,
+          "ns": 171716583,
+          "issued": 0,
+          "useful": 0,
+          "misses": 195
+        },
+        {
+          "next": 3000,
+          "ns": 168992583,
+          "issued": 0,
+          "useful": 0,
+          "misses": 187
+        },
+        {
+          "next": 369,
+          "ns": 162039417,
+          "issued": 0,
+          "useful": 0,
+          "misses": 170
+        },
+        {
+          "next": 3404,
+          "ns": 167249917,
+          "issued": 0,
+          "useful": 0,
+          "misses": 179
+        },
+        {
+          "next": 1801,
+          "ns": 131550750,
+          "issued": 0,
+          "useful": 0,
+          "misses": 102
+        },
+        {
+          "next": 314,
+          "ns": 156908250,
+          "issued": 0,
+          "useful": 0,
+          "misses": 167
+        },
+        {
+          "next": 2972,
+          "ns": 151639375,
+          "issued": 0,
+          "useful": 0,
+          "misses": 151
+        },
+        {
+          "next": 528,
+          "ns": 187757292,
+          "issued": 0,
+          "useful": 0,
+          "misses": 214
+        },
+        {
+          "next": 279,
+          "ns": 190145208,
+          "issued": 0,
+          "useful": 0,
+          "misses": 213
+        },
+        {
+          "next": 7736,
+          "ns": 157749625,
+          "issued": 0,
+          "useful": 0,
+          "misses": 150
+        },
+        {
+          "next": 314,
+          "ns": 161207166,
+          "issued": 0,
+          "useful": 0,
+          "misses": 173
+        },
+        {
+          "next": 279,
+          "ns": 164881292,
+          "issued": 0,
+          "useful": 0,
+          "misses": 178
+        },
+        {
+          "next": 46026,
+          "ns": 185404459,
+          "issued": 0,
+          "useful": 0,
+          "misses": 220
+        },
+        {
+          "next": 332,
+          "ns": 189261625,
+          "issued": 0,
+          "useful": 0,
+          "misses": 234
+        },
+        {
+          "next": 9238,
+          "ns": 158356959,
+          "issued": 0,
+          "useful": 0,
+          "misses": 164
+        },
+        {
+          "next": 3658,
+          "ns": 167015125,
+          "issued": 0,
+          "useful": 0,
+          "misses": 185
+        },
+        {
+          "next": 0,
+          "ns": 155675208,
+          "issued": 0,
+          "useful": 0,
+          "misses": 152
+        },
+        {
+          "next": 271,
+          "ns": 193114416,
+          "issued": 0,
+          "useful": 0,
+          "misses": 243
+        },
+        {
+          "next": 37405,
+          "ns": 159608334,
+          "issued": 0,
+          "useful": 0,
+          "misses": 174
+        },
+        {
+          "next": 314,
+          "ns": 201645292,
+          "issued": 0,
+          "useful": 0,
+          "misses": 256
+        },
+        {
+          "next": 1782,
+          "ns": 174050125,
+          "issued": 0,
+          "useful": 0,
+          "misses": 198
+        }
+      ],
+      "rate": 5.92554262452,
+      "counts": {
+        "issued": 0,
+        "useful": 0,
+        "misses": 8916
+      }
+    },
+    "prefetch": {
+      "host": [
+        {
+          "args": [
+            "build/spillway-moe",
+            ".local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf",
+            "384",
+            "--prefetch",
+            "814",
+            "20139",
+            "3069",
+            "279",
+            "12515",
+            "369",
+            "6105",
+            "303",
+            "3665",
+            "264",
+            "5600",
+            "1007",
+            "2235",
+            "1000",
+            "3418",
+            "13",
+            "271",
+            "248068",
+            "271",
+            "248069",
+            "271",
+            "49338",
+            "279",
+            "7806",
+            "369",
+            "1040",
+            "264",
+            "14120",
+            "75727",
+            "421",
+            "62588",
+            "4022",
+            "3000",
+            "1441",
+            "383",
+            "8964",
+            "13",
+            "1921",
+            "1532",
+            "369",
+            "279",
+            "6038",
+            "25",
+            "421",
+            "4022",
+            "3000",
+            "369",
+            "3404",
+            "1801",
+            "314",
+            "2972",
+            "528",
+            "279",
+            "7736",
+            "314",
+            "279",
+            "46026",
+            "332",
+            "9238",
+            "3658",
+            "0",
+            "271",
+            "37405",
+            "314"
+          ],
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.168,
+          "swap": 248.5,
+          "background_cpu_pct": 183.0
+        },
+        {
+          "seconds": 2.071484459000203,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.168,
+          "swap": 248.5,
+          "background_cpu_pct": 125.6
+        },
+        {
+          "seconds": 4.141267749997496,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.168,
+          "swap": 248.5,
+          "background_cpu_pct": 262.6
+        },
+        {
+          "seconds": 6.209744959000091,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.168,
+          "swap": 248.5,
+          "background_cpu_pct": 263.8
+        },
+        {
+          "seconds": 8.283224749997316,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.168,
+          "swap": 248.5,
+          "background_cpu_pct": 244.3
+        },
+        {
+          "seconds": 10.153649333999056,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.168,
+          "swap": 248.5,
+          "background_cpu_pct": 176.4
+        }
+      ],
+      "steps": [
+        {
+          "next": 20139,
+          "ns": 337487792,
+          "issued": 160,
+          "useful": 152,
+          "misses": 320
+        },
+        {
+          "next": 279,
+          "ns": 242287542,
+          "issued": 114,
+          "useful": 108,
+          "misses": 237
+        },
+        {
+          "next": 279,
+          "ns": 146823916,
+          "issued": 77,
+          "useful": 76,
+          "misses": 183
+        },
+        {
+          "next": 2614,
+          "ns": 143888792,
+          "issued": 65,
+          "useful": 63,
+          "misses": 172
+        },
+        {
+          "next": 7701,
+          "ns": 177557084,
+          "issued": 130,
+          "useful": 125,
+          "misses": 271
+        },
+        {
+          "next": 6105,
+          "ns": 146314083,
+          "issued": 63,
+          "useful": 61,
+          "misses": 163
+        },
+        {
+          "next": 321,
+          "ns": 154832958,
+          "issued": 91,
+          "useful": 84,
+          "misses": 187
+        },
+        {
+          "next": 3665,
+          "ns": 160932750,
+          "issued": 101,
+          "useful": 101,
+          "misses": 222
+        },
+        {
+          "next": 314,
+          "ns": 140419166,
+          "issued": 59,
+          "useful": 52,
+          "misses": 149
+        },
+        {
+          "next": 220,
+          "ns": 164278250,
+          "issued": 113,
+          "useful": 106,
+          "misses": 226
+        },
+        {
+          "next": 1007,
+          "ns": 162205333,
+          "issued": 94,
+          "useful": 85,
+          "misses": 207
+        },
+        {
+          "next": 2235,
+          "ns": 146967709,
+          "issued": 74,
+          "useful": 65,
+          "misses": 161
+        },
+        {
+          "next": 628,
+          "ns": 146508834,
+          "issued": 63,
+          "useful": 59,
+          "misses": 168
+        },
+        {
+          "next": 3418,
+          "ns": 142628458,
+          "issued": 62,
+          "useful": 60,
+          "misses": 160
+        },
+        {
+          "next": 13,
+          "ns": 159660292,
+          "issued": 89,
+          "useful": 79,
+          "misses": 200
+        },
+        {
+          "next": 271,
+          "ns": 156829792,
+          "issued": 96,
+          "useful": 96,
+          "misses": 207
+        },
+        {
+          "next": 248068,
+          "ns": 140520125,
+          "issued": 62,
+          "useful": 61,
+          "misses": 162
+        },
+        {
+          "next": 271,
+          "ns": 153302625,
+          "issued": 100,
+          "useful": 98,
+          "misses": 210
+        },
+        {
+          "next": 248069,
+          "ns": 132526458,
+          "issued": 50,
+          "useful": 48,
+          "misses": 135
+        },
+        {
+          "next": 271,
+          "ns": 136130000,
+          "issued": 40,
+          "useful": 39,
+          "misses": 129
+        },
+        {
+          "next": 49338,
+          "ns": 134247792,
+          "issued": 38,
+          "useful": 37,
+          "misses": 129
+        },
+        {
+          "next": 279,
+          "ns": 163538792,
+          "issued": 112,
+          "useful": 109,
+          "misses": 233
+        },
+        {
+          "next": 7806,
+          "ns": 160930375,
+          "issued": 98,
+          "useful": 93,
+          "misses": 212
+        },
+        {
+          "next": 369,
+          "ns": 152058209,
+          "issued": 90,
+          "useful": 81,
+          "misses": 185
+        },
+        {
+          "next": 1040,
+          "ns": 149424875,
+          "issued": 103,
+          "useful": 101,
+          "misses": 199
+        },
+        {
+          "next": 264,
+          "ns": 134963542,
+          "issued": 50,
+          "useful": 46,
+          "misses": 130
+        },
+        {
+          "next": 14120,
+          "ns": 137938500,
+          "issued": 80,
+          "useful": 77,
+          "misses": 165
+        },
+        {
+          "next": 75727,
+          "ns": 138345459,
+          "issued": 64,
+          "useful": 61,
+          "misses": 151
+        },
+        {
+          "next": 421,
+          "ns": 146016083,
+          "issued": 79,
+          "useful": 74,
+          "misses": 170
+        },
+        {
+          "next": 62588,
+          "ns": 145292416,
+          "issued": 92,
+          "useful": 90,
+          "misses": 186
+        },
+        {
+          "next": 4022,
+          "ns": 148730125,
+          "issued": 75,
+          "useful": 72,
+          "misses": 171
+        },
+        {
+          "next": 3000,
+          "ns": 147429167,
+          "issued": 77,
+          "useful": 71,
+          "misses": 175
+        },
+        {
+          "next": 1441,
+          "ns": 141866417,
+          "issued": 55,
+          "useful": 49,
+          "misses": 147
+        },
+        {
+          "next": 383,
+          "ns": 147934625,
+          "issued": 71,
+          "useful": 67,
+          "misses": 176
+        },
+        {
+          "next": 8964,
+          "ns": 136733500,
+          "issued": 59,
+          "useful": 51,
+          "misses": 140
+        },
+        {
+          "next": 13,
+          "ns": 165219833,
+          "issued": 94,
+          "useful": 81,
+          "misses": 209
+        },
+        {
+          "next": 1921,
+          "ns": 167818625,
+          "issued": 129,
+          "useful": 127,
+          "misses": 243
+        },
+        {
+          "next": 1532,
+          "ns": 150669459,
+          "issued": 90,
+          "useful": 85,
+          "misses": 191
+        },
+        {
+          "next": 369,
+          "ns": 151231333,
+          "issued": 77,
+          "useful": 73,
+          "misses": 187
+        },
+        {
+          "next": 279,
+          "ns": 173059750,
+          "issued": 84,
+          "useful": 82,
+          "misses": 196
+        },
+        {
+          "next": 6038,
+          "ns": 179840792,
+          "issued": 129,
+          "useful": 119,
+          "misses": 262
+        },
+        {
+          "next": 25,
+          "ns": 183401292,
+          "issued": 140,
+          "useful": 133,
+          "misses": 277
+        },
+        {
+          "next": 421,
+          "ns": 166545833,
+          "issued": 118,
+          "useful": 117,
+          "misses": 241
+        },
+        {
+          "next": 4022,
+          "ns": 156102792,
+          "issued": 84,
+          "useful": 79,
+          "misses": 195
+        },
+        {
+          "next": 3000,
+          "ns": 153506334,
+          "issued": 87,
+          "useful": 76,
+          "misses": 187
+        },
+        {
+          "next": 369,
+          "ns": 151505875,
+          "issued": 64,
+          "useful": 59,
+          "misses": 170
+        },
+        {
+          "next": 3404,
+          "ns": 148146542,
+          "issued": 85,
+          "useful": 82,
+          "misses": 179
+        },
+        {
+          "next": 1801,
+          "ns": 123372042,
+          "issued": 41,
+          "useful": 39,
+          "misses": 102
+        },
+        {
+          "next": 314,
+          "ns": 146145125,
+          "issued": 76,
+          "useful": 69,
+          "misses": 167
+        },
+        {
+          "next": 2972,
+          "ns": 139170667,
+          "issued": 64,
+          "useful": 56,
+          "misses": 151
+        },
+        {
+          "next": 528,
+          "ns": 156466584,
+          "issued": 106,
+          "useful": 103,
+          "misses": 214
+        },
+        {
+          "next": 279,
+          "ns": 159684666,
+          "issued": 103,
+          "useful": 93,
+          "misses": 213
+        },
+        {
+          "next": 7736,
+          "ns": 139440709,
+          "issued": 70,
+          "useful": 65,
+          "misses": 150
+        },
+        {
+          "next": 314,
+          "ns": 148438417,
+          "issued": 72,
+          "useful": 68,
+          "misses": 173
+        },
+        {
+          "next": 279,
+          "ns": 147874334,
+          "issued": 72,
+          "useful": 68,
+          "misses": 178
+        },
+        {
+          "next": 46026,
+          "ns": 161764208,
+          "issued": 106,
+          "useful": 101,
+          "misses": 220
+        },
+        {
+          "next": 332,
+          "ns": 167896166,
+          "issued": 110,
+          "useful": 103,
+          "misses": 234
+        },
+        {
+          "next": 9238,
+          "ns": 144511334,
+          "issued": 65,
+          "useful": 58,
+          "misses": 164
+        },
+        {
+          "next": 3658,
+          "ns": 152456334,
+          "issued": 86,
+          "useful": 80,
+          "misses": 185
+        },
+        {
+          "next": 0,
+          "ns": 142852208,
+          "issued": 58,
+          "useful": 51,
+          "misses": 152
+        },
+        {
+          "next": 271,
+          "ns": 165016042,
+          "issued": 137,
+          "useful": 137,
+          "misses": 243
+        },
+        {
+          "next": 37405,
+          "ns": 143455625,
+          "issued": 74,
+          "useful": 73,
+          "misses": 174
+        },
+        {
+          "next": 314,
+          "ns": 172471625,
+          "issued": 124,
+          "useful": 121,
+          "misses": 256
+        },
+        {
+          "next": 1782,
+          "ns": 153063916,
+          "issued": 83,
+          "useful": 79,
+          "misses": 198
+        }
+      ],
+      "rate": 6.61242863680524,
+      "counts": {
+        "issued": 4023,
+        "useful": 3802,
+        "misses": 8916
+      }
+    },
+    "ratio": 1.1159195124920531
+  },
+  "code": {
+    "first": "prefetch",
+    "prompt": 15,
+    "demand": {
+      "host": [
+        {
+          "args": [
+            "build/spillway-moe",
+            ".local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf",
+            "384",
+            "7734",
+            "264",
+            "12654",
+            "709",
+            "421",
+            "78161",
+            "1330",
+            "10300",
+            "11140",
+            "13",
+            "79091",
+            "279",
+            "4162",
+            "854",
+            "13",
+            "271",
+            "1206",
+            "10562",
+            "1330",
+            "10300",
+            "11140",
+            "11",
+            "567",
+            "628",
+            "958",
+            "264",
+            "1330",
+            "55755",
+            "5313",
+            "13",
+            "5514",
+            "725",
+            "264",
+            "12654",
+            "709",
+            "421",
+            "1503",
+            "411",
+            "25",
+            "271",
+            "71093",
+            "12305",
+            "198",
+            "727",
+            "10562",
+            "39914",
+            "36053",
+            "7080",
+            "16",
+            "11",
+            "1103",
+            "17",
+            "1590",
+            "198",
+            "262",
+            "25170",
+            "1951",
+            "283",
+            "2958",
+            "198",
+            "262",
+            "585",
+            "11",
+            "492"
+          ],
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.153,
+          "swap": 248.5,
+          "background_cpu_pct": 185.6
+        },
+        {
+          "seconds": 2.078291458001331,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.153,
+          "swap": 248.5,
+          "background_cpu_pct": 292.3
+        },
+        {
+          "seconds": 4.1520951250022335,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.153,
+          "swap": 248.5,
+          "background_cpu_pct": 260.1
+        },
+        {
+          "seconds": 6.2274108749988955,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.153,
+          "swap": 248.5,
+          "background_cpu_pct": 276.6
+        },
+        {
+          "seconds": 8.303641999998945,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.153,
+          "swap": 248.5,
+          "background_cpu_pct": 305.8
+        },
+        {
+          "seconds": 10.378111042002274,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.153,
+          "swap": 248.5,
+          "background_cpu_pct": 274.4
+        },
+        {
+          "seconds": 11.820536792001803,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.153,
+          "swap": 248.5,
+          "background_cpu_pct": 237.0
+        }
+      ],
+      "steps": [
+        {
+          "next": 264,
+          "ns": 839422333,
+          "issued": 0,
+          "useful": 0,
+          "misses": 320
+        },
+        {
+          "next": 2716,
+          "ns": 306139542,
+          "issued": 0,
+          "useful": 0,
+          "misses": 250
+        },
+        {
+          "next": 1957,
+          "ns": 180256208,
+          "issued": 0,
+          "useful": 0,
+          "misses": 207
+        },
+        {
+          "next": 421,
+          "ns": 148067500,
+          "issued": 0,
+          "useful": 0,
+          "misses": 138
+        },
+        {
+          "next": 4829,
+          "ns": 155592375,
+          "issued": 0,
+          "useful": 0,
+          "misses": 155
+        },
+        {
+          "next": 1330,
+          "ns": 179901709,
+          "issued": 0,
+          "useful": 0,
+          "misses": 214
+        },
+        {
+          "next": 10300,
+          "ns": 158835791,
+          "issued": 0,
+          "useful": 0,
+          "misses": 164
+        },
+        {
+          "next": 11140,
+          "ns": 156012208,
+          "issued": 0,
+          "useful": 0,
+          "misses": 160
+        },
+        {
+          "next": 1083,
+          "ns": 166927000,
+          "issued": 0,
+          "useful": 0,
+          "misses": 187
+        },
+        {
+          "next": 271,
+          "ns": 185750541,
+          "issued": 0,
+          "useful": 0,
+          "misses": 230
+        },
+        {
+          "next": 279,
+          "ns": 181684708,
+          "issued": 0,
+          "useful": 0,
+          "misses": 215
+        },
+        {
+          "next": 11870,
+          "ns": 172400834,
+          "issued": 0,
+          "useful": 0,
+          "misses": 195
+        },
+        {
+          "next": 854,
+          "ns": 181273041,
+          "issued": 0,
+          "useful": 0,
+          "misses": 215
+        },
+        {
+          "next": 314,
+          "ns": 148126250,
+          "issued": 0,
+          "useful": 0,
+          "misses": 140
+        },
+        {
+          "next": 271,
+          "ns": 183527334,
+          "issued": 0,
+          "useful": 0,
+          "misses": 222
+        },
+        {
+          "next": 1206,
+          "ns": 149127625,
+          "issued": 0,
+          "useful": 0,
+          "misses": 148
+        },
+        {
+          "next": 10562,
+          "ns": 176371042,
+          "issued": 0,
+          "useful": 0,
+          "misses": 205
+        },
+        {
+          "next": 1330,
+          "ns": 202128417,
+          "issued": 0,
+          "useful": 0,
+          "misses": 261
+        },
+        {
+          "next": 10300,
+          "ns": 173841458,
+          "issued": 0,
+          "useful": 0,
+          "misses": 201
+        },
+        {
+          "next": 11140,
+          "ns": 171090208,
+          "issued": 0,
+          "useful": 0,
+          "misses": 193
+        },
+        {
+          "next": 11,
+          "ns": 179298833,
+          "issued": 0,
+          "useful": 0,
+          "misses": 208
+        },
+        {
+          "next": 567,
+          "ns": 196941459,
+          "issued": 0,
+          "useful": 0,
+          "misses": 248
+        },
+        {
+          "next": 628,
+          "ns": 164761792,
+          "issued": 0,
+          "useful": 0,
+          "misses": 183
+        },
+        {
+          "next": 958,
+          "ns": 137968958,
+          "issued": 0,
+          "useful": 0,
+          "misses": 120
+        },
+        {
+          "next": 264,
+          "ns": 159253834,
+          "issued": 0,
+          "useful": 0,
+          "misses": 171
+        },
+        {
+          "next": 1330,
+          "ns": 164819500,
+          "issued": 0,
+          "useful": 0,
+          "misses": 182
+        },
+        {
+          "next": 55755,
+          "ns": 162774750,
+          "issued": 0,
+          "useful": 0,
+          "misses": 178
+        },
+        {
+          "next": 5313,
+          "ns": 158879000,
+          "issued": 0,
+          "useful": 0,
+          "misses": 162
+        },
+        {
+          "next": 13,
+          "ns": 186631667,
+          "issued": 0,
+          "useful": 0,
+          "misses": 221
+        },
+        {
+          "next": 5514,
+          "ns": 197076417,
+          "issued": 0,
+          "useful": 0,
+          "misses": 248
+        },
+        {
+          "next": 725,
+          "ns": 173173708,
+          "issued": 0,
+          "useful": 0,
+          "misses": 200
+        },
+        {
+          "next": 264,
+          "ns": 144413750,
+          "issued": 0,
+          "useful": 0,
+          "misses": 128
+        },
+        {
+          "next": 12654,
+          "ns": 177965625,
+          "issued": 0,
+          "useful": 0,
+          "misses": 212
+        },
+        {
+          "next": 709,
+          "ns": 167171375,
+          "issued": 0,
+          "useful": 0,
+          "misses": 183
+        },
+        {
+          "next": 421,
+          "ns": 160603333,
+          "issued": 0,
+          "useful": 0,
+          "misses": 164
+        },
+        {
+          "next": 1503,
+          "ns": 173172833,
+          "issued": 0,
+          "useful": 0,
+          "misses": 194
+        },
+        {
+          "next": 411,
+          "ns": 171175709,
+          "issued": 0,
+          "useful": 0,
+          "misses": 195
+        },
+        {
+          "next": 25,
+          "ns": 176795417,
+          "issued": 0,
+          "useful": 0,
+          "misses": 210
+        },
+        {
+          "next": 271,
+          "ns": 201674792,
+          "issued": 0,
+          "useful": 0,
+          "misses": 257
+        },
+        {
+          "next": 71093,
+          "ns": 152718250,
+          "issued": 0,
+          "useful": 0,
+          "misses": 156
+        },
+        {
+          "next": 12305,
+          "ns": 153346334,
+          "issued": 0,
+          "useful": 0,
+          "misses": 155
+        },
+        {
+          "next": 198,
+          "ns": 163844083,
+          "issued": 0,
+          "useful": 0,
+          "misses": 175
+        },
+        {
+          "next": 727,
+          "ns": 163437542,
+          "issued": 0,
+          "useful": 0,
+          "misses": 179
+        },
+        {
+          "next": 10562,
+          "ns": 159602167,
+          "issued": 0,
+          "useful": 0,
+          "misses": 164
+        },
+        {
+          "next": 39914,
+          "ns": 171922875,
+          "issued": 0,
+          "useful": 0,
+          "misses": 194
+        },
+        {
+          "next": 36053,
+          "ns": 148048791,
+          "issued": 0,
+          "useful": 0,
+          "misses": 148
+        },
+        {
+          "next": 7080,
+          "ns": 140351250,
+          "issued": 0,
+          "useful": 0,
+          "misses": 125
+        },
+        {
+          "next": 16,
+          "ns": 157124792,
+          "issued": 0,
+          "useful": 0,
+          "misses": 162
+        },
+        {
+          "next": 11,
+          "ns": 159323125,
+          "issued": 0,
+          "useful": 0,
+          "misses": 166
+        },
+        {
+          "next": 1103,
+          "ns": 179090292,
+          "issued": 0,
+          "useful": 0,
+          "misses": 214
+        },
+        {
+          "next": 17,
+          "ns": 196856167,
+          "issued": 0,
+          "useful": 0,
+          "misses": 248
+        },
+        {
+          "next": 1590,
+          "ns": 192135375,
+          "issued": 0,
+          "useful": 0,
+          "misses": 234
+        },
+        {
+          "next": 198,
+          "ns": 180768459,
+          "issued": 0,
+          "useful": 0,
+          "misses": 214
+        },
+        {
+          "next": 262,
+          "ns": 178427542,
+          "issued": 0,
+          "useful": 0,
+          "misses": 212
+        },
+        {
+          "next": 25170,
+          "ns": 172352584,
+          "issued": 0,
+          "useful": 0,
+          "misses": 194
+        },
+        {
+          "next": 1951,
+          "ns": 172328416,
+          "issued": 0,
+          "useful": 0,
+          "misses": 201
+        },
+        {
+          "next": 283,
+          "ns": 159997916,
+          "issued": 0,
+          "useful": 0,
+          "misses": 164
+        },
+        {
+          "next": 2958,
+          "ns": 172623666,
+          "issued": 0,
+          "useful": 0,
+          "misses": 199
+        },
+        {
+          "next": 198,
+          "ns": 168241500,
+          "issued": 0,
+          "useful": 0,
+          "misses": 188
+        },
+        {
+          "next": 262,
+          "ns": 171804459,
+          "issued": 0,
+          "useful": 0,
+          "misses": 195
+        },
+        {
+          "next": 585,
+          "ns": 159655916,
+          "issued": 0,
+          "useful": 0,
+          "misses": 169
+        },
+        {
+          "next": 11,
+          "ns": 176014875,
+          "issued": 0,
+          "useful": 0,
+          "misses": 203
+        },
+        {
+          "next": 492,
+          "ns": 177059834,
+          "issued": 0,
+          "useful": 0,
+          "misses": 207
+        },
+        {
+          "next": 283,
+          "ns": 170774875,
+          "issued": 0,
+          "useful": 0,
+          "misses": 192
+        }
+      ],
+      "rate": 5.885912337494088,
+      "counts": {
+        "issued": 0,
+        "useful": 0,
+        "misses": 9330
+      }
+    },
+    "prefetch": {
+      "host": [
+        {
+          "args": [
+            "build/spillway-moe",
+            ".local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf",
+            "384",
+            "--prefetch",
+            "7734",
+            "264",
+            "12654",
+            "709",
+            "421",
+            "78161",
+            "1330",
+            "10300",
+            "11140",
+            "13",
+            "79091",
+            "279",
+            "4162",
+            "854",
+            "13",
+            "271",
+            "1206",
+            "10562",
+            "1330",
+            "10300",
+            "11140",
+            "11",
+            "567",
+            "628",
+            "958",
+            "264",
+            "1330",
+            "55755",
+            "5313",
+            "13",
+            "5514",
+            "725",
+            "264",
+            "12654",
+            "709",
+            "421",
+            "1503",
+            "411",
+            "25",
+            "271",
+            "71093",
+            "12305",
+            "198",
+            "727",
+            "10562",
+            "39914",
+            "36053",
+            "7080",
+            "16",
+            "11",
+            "1103",
+            "17",
+            "1590",
+            "198",
+            "262",
+            "25170",
+            "1951",
+            "283",
+            "2958",
+            "198",
+            "262",
+            "585",
+            "11",
+            "492"
+          ],
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.168,
+          "swap": 248.5,
+          "background_cpu_pct": 166.4
+        },
+        {
+          "seconds": 2.0766565000012633,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.168,
+          "swap": 248.5,
+          "background_cpu_pct": 256.1
+        },
+        {
+          "seconds": 4.143241459001729,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.168,
+          "swap": 248.5,
+          "background_cpu_pct": 214.0
+        },
+        {
+          "seconds": 6.2124902499999735,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.167,
+          "swap": 248.5,
+          "background_cpu_pct": 263.7
+        },
+        {
+          "seconds": 8.279739292000158,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.167,
+          "swap": 248.5,
+          "background_cpu_pct": 258.5
+        },
+        {
+          "seconds": 10.20200237500103,
+          "ac": true,
+          "pressure": 1,
+          "call": false,
+          "busy": false,
+          "free_gib": 90.167,
+          "swap": 248.5,
+          "background_cpu_pct": 262.3
+        }
+      ],
+      "steps": [
+        {
+          "next": 264,
+          "ns": 286711709,
+          "issued": 160,
+          "useful": 152,
+          "misses": 320
+        },
+        {
+          "next": 2716,
+          "ns": 240137083,
+          "issued": 120,
+          "useful": 115,
+          "misses": 250
+        },
+        {
+          "next": 1957,
+          "ns": 156890708,
+          "issued": 91,
+          "useful": 89,
+          "misses": 207
+        },
+        {
+          "next": 421,
+          "ns": 135582000,
+          "issued": 57,
+          "useful": 49,
+          "misses": 138
+        },
+        {
+          "next": 4829,
+          "ns": 140473291,
+          "issued": 57,
+          "useful": 57,
+          "misses": 155
+        },
+        {
+          "next": 1330,
+          "ns": 159456292,
+          "issued": 97,
+          "useful": 90,
+          "misses": 214
+        },
+        {
+          "next": 10300,
+          "ns": 141972875,
+          "issued": 69,
+          "useful": 68,
+          "misses": 164
+        },
+        {
+          "next": 11140,
+          "ns": 140479792,
+          "issued": 76,
+          "useful": 69,
+          "misses": 160
+        },
+        {
+          "next": 1083,
+          "ns": 154860125,
+          "issued": 82,
+          "useful": 74,
+          "misses": 187
+        },
+        {
+          "next": 271,
+          "ns": 164843916,
+          "issued": 109,
+          "useful": 107,
+          "misses": 230
+        },
+        {
+          "next": 279,
+          "ns": 157673542,
+          "issued": 98,
+          "useful": 97,
+          "misses": 215
+        },
+        {
+          "next": 11870,
+          "ns": 151370291,
+          "issued": 84,
+          "useful": 82,
+          "misses": 195
+        },
+        {
+          "next": 854,
+          "ns": 159232291,
+          "issued": 100,
+          "useful": 93,
+          "misses": 215
+        },
+        {
+          "next": 314,
+          "ns": 142899792,
+          "issued": 53,
+          "useful": 47,
+          "misses": 140
+        },
+        {
+          "next": 271,
+          "ns": 159193791,
+          "issued": 108,
+          "useful": 106,
+          "misses": 222
+        },
+        {
+          "next": 1206,
+          "ns": 136672417,
+          "issued": 58,
+          "useful": 57,
+          "misses": 148
+        },
+        {
+          "next": 10562,
+          "ns": 156792792,
+          "issued": 99,
+          "useful": 94,
+          "misses": 205
+        },
+        {
+          "next": 1330,
+          "ns": 178521458,
+          "issued": 130,
+          "useful": 118,
+          "misses": 261
+        },
+        {
+          "next": 10300,
+          "ns": 157295875,
+          "issued": 91,
+          "useful": 80,
+          "misses": 201
+        },
+        {
+          "next": 11140,
+          "ns": 150472542,
+          "issued": 95,
+          "useful": 86,
+          "misses": 193
+        },
+        {
+          "next": 11,
+          "ns": 158176375,
+          "issued": 102,
+          "useful": 94,
+          "misses": 208
+        },
+        {
+          "next": 567,
+          "ns": 169809959,
+          "issued": 128,
+          "useful": 127,
+          "misses": 248
+        },
+        {
+          "next": 628,
+          "ns": 149985792,
+          "issued": 80,
+          "useful": 79,
+          "misses": 183
+        },
+        {
+          "next": 958,
+          "ns": 129590334,
+          "issued": 46,
+          "useful": 44,
+          "misses": 120
+        },
+        {
+          "next": 264,
+          "ns": 145589917,
+          "issued": 72,
+          "useful": 66,
+          "misses": 171
+        },
+        {
+          "next": 1330,
+          "ns": 148830791,
+          "issued": 77,
+          "useful": 72,
+          "misses": 182
+        },
+        {
+          "next": 55755,
+          "ns": 146300834,
+          "issued": 84,
+          "useful": 80,
+          "misses": 178
+        },
+        {
+          "next": 5313,
+          "ns": 164564750,
+          "issued": 65,
+          "useful": 51,
+          "misses": 162
+        },
+        {
+          "next": 13,
+          "ns": 164575500,
+          "issued": 101,
+          "useful": 94,
+          "misses": 221
+        },
+        {
+          "next": 5514,
+          "ns": 171958125,
+          "issued": 123,
+          "useful": 123,
+          "misses": 248
+        },
+        {
+          "next": 725,
+          "ns": 152736584,
+          "issued": 91,
+          "useful": 90,
+          "misses": 200
+        },
+        {
+          "next": 264,
+          "ns": 137353000,
+          "issued": 40,
+          "useful": 36,
+          "misses": 128
+        },
+        {
+          "next": 12654,
+          "ns": 156905917,
+          "issued": 103,
+          "useful": 97,
+          "misses": 212
+        },
+        {
+          "next": 709,
+          "ns": 148109459,
+          "issued": 83,
+          "useful": 79,
+          "misses": 183
+        },
+        {
+          "next": 421,
+          "ns": 145477250,
+          "issued": 73,
+          "useful": 69,
+          "misses": 164
+        },
+        {
+          "next": 1503,
+          "ns": 150794791,
+          "issued": 93,
+          "useful": 93,
+          "misses": 194
+        },
+        {
+          "next": 411,
+          "ns": 152758334,
+          "issued": 88,
+          "useful": 85,
+          "misses": 195
+        },
+        {
+          "next": 25,
+          "ns": 160135375,
+          "issued": 89,
+          "useful": 79,
+          "misses": 210
+        },
+        {
+          "next": 271,
+          "ns": 175259125,
+          "issued": 125,
+          "useful": 116,
+          "misses": 257
+        },
+        {
+          "next": 71093,
+          "ns": 138470292,
+          "issued": 65,
+          "useful": 62,
+          "misses": 156
+        },
+        {
+          "next": 12305,
+          "ns": 146226500,
+          "issued": 56,
+          "useful": 52,
+          "misses": 155
+        },
+        {
+          "next": 198,
+          "ns": 147181166,
+          "issued": 71,
+          "useful": 65,
+          "misses": 175
+        },
+        {
+          "next": 727,
+          "ns": 150792791,
+          "issued": 67,
+          "useful": 60,
+          "misses": 179
+        },
+        {
+          "next": 10562,
+          "ns": 147513958,
+          "issued": 57,
+          "useful": 52,
+          "misses": 164
+        },
+        {
+          "next": 39914,
+          "ns": 151463500,
+          "issued": 83,
+          "useful": 77,
+          "misses": 194
+        },
+        {
+          "next": 36053,
+          "ns": 139368000,
+          "issued": 62,
+          "useful": 54,
+          "misses": 148
+        },
+        {
+          "next": 7080,
+          "ns": 134503083,
+          "issued": 42,
+          "useful": 35,
+          "misses": 125
+        },
+        {
+          "next": 16,
+          "ns": 144953666,
+          "issued": 60,
+          "useful": 55,
+          "misses": 162
+        },
+        {
+          "next": 11,
+          "ns": 147451042,
+          "issued": 68,
+          "useful": 58,
+          "misses": 166
+        },
+        {
+          "next": 1103,
+          "ns": 165482541,
+          "issued": 91,
+          "useful": 75,
+          "misses": 214
+        },
+        {
+          "next": 17,
+          "ns": 175917833,
+          "issued": 121,
+          "useful": 108,
+          "misses": 248
+        },
+        {
+          "next": 1590,
+          "ns": 166106542,
+          "issued": 111,
+          "useful": 104,
+          "misses": 234
+        },
+        {
+          "next": 198,
+          "ns": 166222375,
+          "issued": 92,
+          "useful": 81,
+          "misses": 214
+        },
+        {
+          "next": 262,
+          "ns": 158476084,
+          "issued": 91,
+          "useful": 88,
+          "misses": 212
+        },
+        {
+          "next": 25170,
+          "ns": 155977833,
+          "issued": 70,
+          "useful": 66,
+          "misses": 194
+        },
+        {
+          "next": 1951,
+          "ns": 155011375,
+          "issued": 86,
+          "useful": 81,
+          "misses": 201
+        },
+        {
+          "next": 283,
+          "ns": 151081125,
+          "issued": 61,
+          "useful": 48,
+          "misses": 164
+        },
+        {
+          "next": 2958,
+          "ns": 156511375,
+          "issued": 74,
+          "useful": 65,
+          "misses": 199
+        },
+        {
+          "next": 198,
+          "ns": 156230208,
+          "issued": 77,
+          "useful": 70,
+          "misses": 188
+        },
+        {
+          "next": 262,
+          "ns": 160746750,
+          "issued": 82,
+          "useful": 71,
+          "misses": 195
+        },
+        {
+          "next": 585,
+          "ns": 147224125,
+          "issued": 59,
+          "useful": 56,
+          "misses": 169
+        },
+        {
+          "next": 11,
+          "ns": 157500500,
+          "issued": 90,
+          "useful": 86,
+          "misses": 203
+        },
+        {
+          "next": 492,
+          "ns": 160218458,
+          "issued": 84,
+          "useful": 75,
+          "misses": 207
+        },
+        {
+          "next": 283,
+          "ns": 154834291,
+          "issued": 90,
+          "useful": 76,
+          "misses": 192
+        }
+      ],
+      "rate": 6.495113738063486,
+      "counts": {
+        "issued": 4046,
+        "useful": 3729,
+        "misses": 9330
+      }
+    },
+    "ratio": 1.103501609544658
+  }
+}

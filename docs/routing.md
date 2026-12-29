@@ -68,3 +68,14 @@ At a cutoff of four and 768 slots, 3,005 of 3,293 proposed code reads and 2,842 
 Run `python3 -m bench.prefetch code 768 demand` to time demand reads first or use `prefetch` as the final argument to reverse order. Choose a label from code, prose, math or synthetic. Both processes get the same total slot count. Demand mode uses all 768 slots. Prefetch mode uses 764 resident slots and four speculative slots. Each speculative task reads a missing candidate during attention. The true route promotes useful data by swapping views and fetches any uncovered experts. All transfers join before the layer is consumed.
 
 Both paths use the same C++ model-step timer and include all cache, forecast, compute and synchronization costs. Prompt positions seed the cache. Only subsequent positions contribute to throughput. This diagnostic excludes argmax and differs from the paired llama.cpp timing. Each trial must reproduce the ordered reference selections and every available next-token ID. The number of unused reads is issued minus useful. Useful includes late arrivals, so coverage alone is not evidence of a speedup.
+
+## First completed prefetch pairs
+
+The [384-slot experiment](results/prefetch-384.json) used 696 MiB of expert payload in both modes. Prefetch reserved four slots inside that limit. The initial 768-slot attempt and two 384-slot attempts were excluded after workload or pressure stops.
+
+| Prompt | First | Timed steps | Demand tokens/s | Prefetch tokens/s | Change | Useful / issued |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Prose | Demand | 48 | 5.93 | 6.61 | +11.6% | 3,802 / 4,023 |
+| Code | Prefetch | 49 | 5.89 | 6.50 | +10.4% | 3,729 / 4,046 |
+
+All 2,560 ordered groups per run matched the oracle, and next-token choices matched across modes. Each run's demand miss counts matched the independent simulator. System swap held at 248.5 MiB and pressure was normal. Prefetching added 221 unused reads on prose and 317 on code. Background CPU load was lower in parts of the prefetch runs. There is only one pair per prompt. Keep prefetch opt-in until a broader comparison establishes whether the speed difference persists.

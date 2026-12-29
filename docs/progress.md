@@ -163,3 +163,7 @@ The original 768-slot attempt and the first 384-slot attempt both stopped on a m
 ## 2026-12-28 · First free-running 35B text continuation
 
 The standalone text command encoded the original code prompt and generated 12 token IDs with no reference IDs fed back. All 12 matched the [saved continuation](results/text-code.json). Verified that the executable links only system libraries. A separate 384-slot prefetch trial stopped due to sustained background CPU load. Shutdown was confirmed in 39 ms. No partial timing was scored.
+
+## 2026-12-28 · Text output and predictive I/O
+
+The default chat formatter produced “The capital of France is **Paris**.” and started a second sentence before the 12-token cutoff. Two equal-memory 384-slot comparisons completed with matching ordered expert groups and identical predictions between modes. The [first actual prefetch results](routing.md#first-completed-prefetch-pairs) show gains of 10.4% on code and 11.6% on prose. Background CPU differences and limited repetitions constrain the conclusion.
