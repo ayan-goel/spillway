@@ -227,3 +227,7 @@ Added an experimental CPU frequency mode to the profiler. Six Python checks and 
 ## 2026-12-29 · Router copies
 
 Confirmed all 40 router shapes and sizes in the pinned GGUF. All 256 synthetic rows matched the old dot product bit for bit with deliberately unaligned data. The truncated-row check and the cache, replay and profiler tests passed. The speed impact remains unmeasured.
+
+## 2026-12-29 · Recheck archived pairs
+
+The archive validator now rejects a guard stop even if the child had flushed complete output. It also rechecks CPU load, disk headroom, elapsed time and swap across both processes. All nine existing pair files passed the host checks and reproduced the stored rates and ratios from their token timings. This audit adds no new observations.

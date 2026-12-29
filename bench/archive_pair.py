@@ -1,19 +1,47 @@
 """Validate and compact a successful pair for inclusion in benchmark evidence."""
 
+from dataclasses import fields
 import json
+import math
 from pathlib import Path
 import sys
 
+from .host import Host
 from .pairs import score, commands
 
 
-def archive(root, label, destination, hybrid=False):
+def verify_readings(readings, baseline):
+    if len(readings) < 2:
+        raise ValueError("Missing in-run host samples")
+    elapsed = 0
+    previous_high = False
+    for i, row in enumerate(readings):
+        # Reuse the launch and in-flight rules, including the allowance for
+        # one short CPU spike. Both processes share the first swap baseline.
+        host = Host(**{f.name: row[f.name] for f in fields(Host)})
+        if not all(math.isfinite(v) for v in (host.swap, host.free_gib, host.background_cpu_pct)):
+            raise ValueError("Invalid host sample")
+        if i == 0 and host.blocker():
+            raise ValueError("Invalid launch conditions")
+        if reason := host.blocker(baseline, previous_high=previous_high):
+            raise ValueError(reason)
+        previous_high = host.high_load
+        if i:
+            if not elapsed < row["seconds"] < 180:
+                raise ValueError("Nonmonotonic host log or timeout")
+            elapsed = row["seconds"]
+
+
+def archive(root, label, destination, hybrid=False, first=None):
     trace = json.loads(Path(f"docs/results/routes/{label}.json").read_text())
     ids = [r["token"] for r in trace]
     prefix = sum(r["prompt"] for r in trace)
     samples, host = {}, {}
     for name in ("native", "reference"):
         source = root / name
+        # The final guard can fire after a child has flushed valid JSON.
+        if (source/"cleanup.json").exists():
+            raise ValueError("Interrupted capture")
         samples[name] = json.loads((source/"samples.json").read_text())
         readings = [json.loads(line) for line in (source/"host.jsonl").read_text().splitlines()]
         args = readings[0]["args"]
@@ -21,15 +49,18 @@ def archive(root, label, destination, hybrid=False):
         # A valid hybrid capture must never be relabeled as the CPU-only run.
         if len(args) != len(ids)+3 or args != commands(ids, int(args[2]), hybrid)[name]:
             raise ValueError("Different model, program or inputs")
-        if len(readings) < 2 or any(not h["ac"] or h["call"] or h["pressure"] != 1 or h["busy"]
-                                    for h in readings):
-            raise ValueError("Incomplete host checks or interference")
         host[name] = readings
+    # Legacy directories have no order marker. Use the stricter baseline.
+    baseline = host[first][0]["swap"] if first else min(rows[0]["swap"] for rows in host.values())
+    for rows in host.values():
+        verify_readings(rows, baseline)
     if host["native"][0]["args"][2] != host["reference"][0]["args"][2]:
         raise ValueError("Different slot settings")
     rates = score(samples["native"], samples["reference"], ids, prefix)
     print(label, rates)
     evidence = {"label": label, "prefix": prefix, "rates_and_ratio": rates, "host": host, "samples": samples}
+    if first:
+        evidence["first"] = first
     with destination.open("x") as output:
         json.dump(evidence, output, separators=(",", ":"))
         output.write("\n")

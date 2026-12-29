@@ -22,8 +22,9 @@ class ArchiveTests(unittest.TestCase):
             folder = self.root / name
             folder.mkdir(exist_ok=True)
             args = ["build/pair-"+program, ".local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf", "384", *self.ids]
-            host = dict(pressure=1, ac=True, busy=False, call=False)
-            (folder/"host.jsonl").write_text(json.dumps(dict(host, args=args))+"\n"+json.dumps(host)+"\n")
+            host = dict(pressure=1, ac=True, busy=False, call=False, free_gib=55,
+                        swap=10, background_cpu_pct=100)
+            (folder/"host.jsonl").write_text(json.dumps(dict(host, args=args))+"\n"+json.dumps(dict(host, seconds=2))+"\n")
             rows = [dict(token=int(i), next=0, ns=100000000) for i in self.ids]
             (folder/"samples.json").write_text(json.dumps(rows))
 
@@ -44,5 +45,26 @@ class ArchiveTests(unittest.TestCase):
             rows[0]["args"][index] = "42"
             p.write_text("\n".join(map(json.dumps, rows)))
             with self.assertRaises(ValueError):
+                archive(self.root, "code", self.out, True)
+            self.assertFalse(self.out.exists())
+
+    def test_guard_exit_invalidates_even_complete_output(self):
+        self.fixture(True)
+        (self.root/"native/cleanup.json").write_text('{"reaped":true}')
+        with self.assertRaises(ValueError):
+            archive(self.root, "code", self.out, True)
+        self.assertFalse(self.out.exists())
+
+    def test_replay_host_checks_with_first_process_swap_baseline(self):
+        for patch in (dict(free_gib=39), dict(swap=266), dict(background_cpu_pct=600),
+                      dict(seconds=180), dict(seconds=0)):
+            self.fixture(True)
+            path = self.root/"reference/host.jsonl"
+            first, last = map(json.loads, path.read_text().splitlines())
+            if "swap" in patch:
+                first.update(patch)
+            last.update(patch)
+            path.write_text(json.dumps(first)+"\n"+json.dumps(last)+"\n")
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
                 archive(self.root, "code", self.out, True)
             self.assertFalse(self.out.exists())
