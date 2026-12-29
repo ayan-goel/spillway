@@ -47,6 +47,7 @@ Each row uses the same 22,016,023,168-byte GGUF on the M3 Pro, with 768 native s
 | [Synthetic](results/pairs/synthetic-native-first.json) | Spillway | 64 | 6.50 | 3.85 | 1.69× |
 | [Synthetic](results/pairs/synthetic-reference-first.json) | llama.cpp | 64 | 5.94 | 4.60 | 1.29× |
 | [Code](results/pairs/code-native-first.json) | Spillway | 49 | 6.53 | 3.01 | 2.16× |
+| [Prose](results/pairs/prose-native-first.json) | Spillway | 48 | 6.64 | 3.39 | 1.96× |
 | [Math](results/pairs/math-native-first.json) | Spillway | 41 | 6.19 | 3.16 | 1.96× |
 
-Normal pressure and unchanged 248.5 MiB system swap were recorded throughout these completed pairs. The first reference-first prose attempt stopped in Spillway at 4.17 seconds on pressure. Startup and cache state matter. The two synthetic orderings differ substantially. The six-thread reference and up to eight native tasks are not identical thread budgets. No results here establish a win over llama.cpp Metal, the fastest tuned configuration, long conversations or other Macs.
+Normal pressure and unchanged 248.5 MiB system swap were recorded throughout these completed pairs. The first reference-first prose attempt stopped in Spillway at 4.17 seconds on pressure. A native-first prose retry then stopped during reference loading on CPU contention. It was excluded before the successful pair above. Startup and cache state matter. The two synthetic orderings differ substantially. The six-thread reference and up to eight native tasks are not identical thread budgets. No results here establish a win over llama.cpp Metal, the fastest tuned configuration, long conversations or other Macs.

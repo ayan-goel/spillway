@@ -60,3 +60,5 @@ python3 -m bench.forecast PATH_TO_SAMPLES_JSON 768 15
 The second command reports the top-rank cutoff, demand misses, proposed uncached reads and useful reads. It warms the simulated LRU on the 15 prompt positions and scores the generated suffix. It does not assume the useful reads completed in time. Wrong predictions never modify the simulated LRU.
 
 At a cutoff of four and 768 slots, 3,005 of 3,293 proposed code reads and 2,842 of 3,035 proposed prose reads were useful. These would cover 39.6% and 43.0% of demand misses respectively. This is coverage, not observed latency savings. At cutoff eight, precision dropped to about 73–74%. Test cutoff four with a bounded staging area before enabling speculative reads by default.
+
+[Forecast counts](results/forecasts.json) list misses, proposed reads and useful reads at each rank cutoff. The math and synthetic traces were collected with 384 live slots to limit pressure. Replaying their unchanged ordered choices at 768 simulated slots gave 87.9% and 86.5% precision at cutoff four. All 10,240 groups across the four traces matched the oracle with forecasting enabled.

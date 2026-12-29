@@ -139,3 +139,7 @@ A load-only advisory-read probe reproduced delayed termination inside macOS pref
 ## 2026-12-28 · Causal prediction probe
 
 On both code and prose, the native prediction probe preserved all 2,560 ordered groups per trace. Verified every available generated next ID (49 code and 48 prose) from the earlier oracle inputs. At 768 simulated slots, over nine in ten uncached top-four forecasts selected an expert the current layer actually used. The math attempt hit warning pressure and exited cleanly in 44 ms after the guard fired.
+
+## 2026-12-28 · Prose timing and forecast validation
+
+The complete 768-slot prose pair agreed at all 64 positions. Spillway achieved 6.64 tokens/s to 3.39 for the CPU reference on the 48-position suffix. The math and synthetic prediction probes matched all 5,120 ordered expert groups and all available next-token choices.

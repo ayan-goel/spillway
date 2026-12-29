@@ -4,7 +4,7 @@ Can an 18 GiB MacBook Pro generate text faster than llama.cpp from a 22 GB model
 
 [Qwen3.5-35B-A3B](https://huggingface.co/Qwen/Qwen3.5-35B-A3B) routes each token to just 8 of 256 experts per layer. The bet is that enough of those choices repeat to keep the busiest weights in unified memory and fetch the rest from SSD while the GPU works. A wrong prediction costs bandwidth. It must never change which experts run.
 
-**First 35B CPU results** · [Matched short replays](docs/moe.md#matched-short-replays) measured 5.94–6.50 tokens/s for Spillway versus 3.85–4.60 for six-thread llama.cpp on the same synthetic inputs, with launch order reversed. The advantage varied from 1.29× to 1.69×. Pressure interrupted other attempts. The 35B Metal comparison remains open. [Progress log](docs/progress.md) · [Benchmark protocol](docs/benchmarks.md)
+**First 35B CPU results** · [Matched short replays](docs/moe.md#matched-short-replays) measured 5.94–6.50 tokens/s for Spillway versus 3.85–4.60 for six-thread llama.cpp on the same synthetic inputs, with launch order reversed. The advantage varied from 1.29× to 1.69×. On single short code, prose and math replays the measured ratios were 2.16×, 1.96× and 1.96×, all with Spillway first. Pressure interrupted other attempts. The 35B Metal comparison remains open. [Progress log](docs/progress.md) · [Benchmark protocol](docs/benchmarks.md)
 
 The [standalone CPU decoder](docs/cpu.md) and [Metal projection path](docs/metal.md) generate Qwen3-1.7B token IDs. Both matched all 77 logit rows and 48 generated tokens in six short tests against llama.cpp. The [35B CPU decoder](docs/moe.md) streams exact experts and matched all 64 next-token predictions and 2,560 ordered expert groups on a synthetic replay.
 
