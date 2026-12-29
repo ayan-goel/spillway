@@ -111,3 +111,7 @@ Added native ARM Q4_K, Q5_K and Q6_K matrix-vector products with Q8_K activation
 ## 2026-12-28 · Bounded live expert cache
 
 The C++ cache now fills real payload slots concurrently, joins all reads before consumption and reuses the least recently used slots. Five CTest groups passed. The integrated reader test compared 24 complete slots against fresh reads from layers 0 and 39 and confirmed 16 misses on two distinct groups plus one repeated group. No throughput claim yet.
+
+## 2026-12-28 · Gated DeltaNet state update
+
+Added the 128-channel transposed recurrent update and an ARM FP32 dot product. Six CTest groups passed, including a controlled unit-key sequence checking decay, innovation, output scale and orthogonal queries.
