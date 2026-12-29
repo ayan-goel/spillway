@@ -1,0 +1,70 @@
+{
+  "code": {
+    "96": {
+      "requests": 15680,
+      "lru_misses": 15680,
+      "aged_misses": 13303
+    },
+    "384": {
+      "requests": 15680,
+      "lru_misses": 9330,
+      "aged_misses": 9687
+    },
+    "768": {
+      "requests": 15680,
+      "lru_misses": 7589,
+      "aged_misses": 7459
+    }
+  },
+  "prose": {
+    "96": {
+      "requests": 15360,
+      "lru_misses": 15360,
+      "aged_misses": 13093
+    },
+    "384": {
+      "requests": 15360,
+      "lru_misses": 8916,
+      "aged_misses": 9233
+    },
+    "768": {
+      "requests": 15360,
+      "lru_misses": 6616,
+      "aged_misses": 6933
+    }
+  },
+  "math": {
+    "96": {
+      "requests": 13120,
+      "lru_misses": 13120,
+      "aged_misses": 11291
+    },
+    "384": {
+      "requests": 13120,
+      "lru_misses": 8898,
+      "aged_misses": 8461
+    },
+    "768": {
+      "requests": 13120,
+      "lru_misses": 7563,
+      "aged_misses": 6810
+    }
+  },
+  "synthetic": {
+    "96": {
+      "requests": 20480,
+      "lru_misses": 20480,
+      "aged_misses": 16589
+    },
+    "384": {
+      "requests": 20480,
+      "lru_misses": 12151,
+      "aged_misses": 10083
+    },
+    "768": {
+      "requests": 20480,
+      "lru_misses": 8498,
+      "aged_misses": 7754
+    }
+  }
+}

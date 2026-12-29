@@ -211,3 +211,7 @@ Spillway matched all 64 synthetic predictions at 6.35 tokens/s. The eight-thread
 ## 2026-12-29 · Remove unused prompt projections
 
 The first hybrid profiling attempt encountered pressure before completing a token. It was reaped in 39 ms and excluded. Queued a smaller CPU diagnostic. The conversation fixture now verifies a 2,048-ID prompt needs only one output projection for one reply token and preserves all state updates. Native syntax checks and four long-driver tests passed. The live gain has not been measured yet.
+
+## 2026-12-29 · First complete stage profile
+
+The low-memory 96-slot CPU run completed with exact routes and known predictions. Exposed reads took 73.8% of suffix time with no cache hits. An aging frequency simulation reduced misses on all four 96-slot workloads but regressed two of the 384-slot workloads. The first partial Metal attempt stopped at library initialization under CPU load. The native-first long run stopped on pressure at 4.15 seconds. Both exits were verified. No long speed claim.
