@@ -135,3 +135,7 @@ Verified the reverse synthetic pair (1.29×), code (2.16×) and math (1.96×) ag
 ## 2026-12-28 · Shutdown handling verified
 
 A load-only advisory-read probe reproduced delayed termination inside macOS prefetch. After the fix, SIGTERM was sent at the diagnostic timeout, escalation followed after five seconds and the runner collected status −15 at 9.24 seconds after the first signal. A second wait confirmed no unreaped child. Pressure stayed normal and swap stayed at 248.5 MiB. All seven shutdown and ten reference tests passed, including a separate controlled child that ignored TERM and was reaped with status −9. No resource thresholds changed. The interrupted prose attempt is excluded.
+
+## 2026-12-28 · Causal prediction probe
+
+On both code and prose, the native prediction probe preserved all 2,560 ordered groups per trace. Verified every available generated next ID (49 code and 48 prose) from the earlier oracle inputs. At 768 simulated slots, over nine in ten uncached top-four forecasts selected an expert the current layer actually used. The math attempt hit warning pressure and exited cleanly in 44 ms after the guard fired.

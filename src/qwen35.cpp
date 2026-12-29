@@ -60,7 +60,7 @@ void Qwen35::reset() {
     position_ = 0;
 }
 
-Vec Qwen35::step(unsigned id) {
+Vec Qwen35::step(unsigned id, bool forecast) {
     if (position_ >= 128 || id >= 248320 || failed_)
         throw std::invalid_argument("Invalid token, context or decoder state");
     // In-place recurrent updates cannot be replayed after a failed layer.
@@ -71,6 +71,14 @@ Vec Qwen35::step(unsigned id) {
     for (unsigned l = 0; l < 40; ++l) {
         auto p = "blk." + std::to_string(l) + ".";
         auto norm = x;
+        if (forecast) {
+            // A causal estimate skips the current attention update. Store only
+            // the ranking. The exact post-attention route always controls math.
+            std::array<float, 256> scores{};
+            rms_norm(norm, weights(p+"post_attention_norm.weight", 2048), eps);
+            forecasts_[l] = rank(p, norm, scores);
+            norm = x;
+        }
         rms_norm(norm, weights(p+"attn_norm.weight", 2048), eps);
         auto update = l%4 == 3 ? full(l, p, norm) : linear(l, p, norm);
         for (unsigned j = 0; j < x.size(); ++j) x[j] += update[j];

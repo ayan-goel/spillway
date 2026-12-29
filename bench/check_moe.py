@@ -9,12 +9,26 @@ from .reference import MODELS, capture
 from .host import Host
 
 
-def check(label, length, slots):
+def expected_tokens(rows):
+    # The original prompt traces stored the next greedy choice only as
+    # the following input. Teacher-forced prompt IDs carry no such evidence.
+    expected = {}
+    for i, row in enumerate(rows):
+        if "next" in row:
+            expected[i] = row["next"]
+        elif i+1 < len(rows) and not rows[i+1]["prompt"]:
+            expected[i] = rows[i+1]["token"]
+    return expected
+
+
+def check(label, length, slots, forecast=False):
     rows = json.loads(Path(f"docs/results/routes/{label}.json").read_text())[:length]
     if not 1 <= length <= 64:
         raise ValueError("Expected one to 64 positions")
     args = ["build/spillway-moe", ".local/models/"+MODELS["qwen"][0], str(slots),
             *[str(row["token"]) for row in rows]]
+    if forecast:
+        args.insert(3, "--forecast")
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     folder = Path(".local/runs") / f"{stamp}-moe-{label}"
     host = Host.read()
@@ -32,12 +46,13 @@ def check(label, length, slots):
                 if not count:
                     print("First routing difference", index, layer, expected, ids)
                 count += 1
-    wrong = [(i, r["next"], a["next"]) for i, (r, a) in enumerate(zip(rows, actual))
-             if "next" in r and r["next"] != a["next"]]
-    print(f"{count} differing groups in {length*40}, differing predictions {wrong[:8]}")
+    expected = expected_tokens(rows)
+    wrong = [(i, token, actual[i]["next"]) for i, token in expected.items() if actual[i]["next"] != token]
+    print(f"{count} differing groups in {length*40}, {len(wrong)}/{len(expected)} differing predictions",
+          wrong[:8])
     if count or wrong:
         raise ValueError("Reference mismatch")
 
 
 if __name__ == "__main__":
-    check(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]))
+    check(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), "--forecast" in sys.argv[4:])

@@ -47,3 +47,16 @@ Run `python3 -m bench.storage` after building the reader. The simulator emits th
 `python3 -m bench.routes synthetic` uses 64 deterministic random IDs after the same two warmup draws as the tg64 harness, with an empty context. It captures selected experts and next-token predictions for subsequent correctness tests. It does not include a warmup token in the cache simulation. This approximates the llama-bench input procedure. It does not instrument the upstream benchmark binary itself.
 
 The [synthetic trace](results/routes/synthetic.json) achieved 81.75% simulated 6 GiB LRU hits versus 81.80% with offline eviction. Across all 64 positions the 3,738 misses represented 105.86 MiB per step. The [parallel direct-read replay](results/synthetic-io.json) took a mean of 18.90 ms per position on one pass. Even though more bytes missed per position, the trace had different per-layer concurrency and host conditions. Do not infer a sustained device bandwidth specification from this test.
+
+## Forecast before attention
+
+The optional `--forecast` mode computes the current layer's router on the residual before attention, using the post-attention RMS weights. The approximation omits the unknown attention update. The true router still runs afterward and determines all expert computations.
+
+```sh
+python3 -m bench.check_moe code 64 768 --forecast
+python3 -m bench.forecast PATH_TO_SAMPLES_JSON 768 15
+```
+
+The second command reports the top-rank cutoff, demand misses, proposed uncached reads and useful reads. It warms the simulated LRU on the 15 prompt positions and scores the generated suffix. It does not assume the useful reads completed in time. Wrong predictions never modify the simulated LRU.
+
+At a cutoff of four and 768 slots, 3,005 of 3,293 proposed code reads and 2,842 of 3,035 proposed prose reads were useful. These would cover 39.6% and 43.0% of demand misses respectively. This is coverage, not observed latency savings. At cutoff eight, precision dropped to about 73–74%. Test cutoff four with a bounded staging area before enabling speculative reads by default.

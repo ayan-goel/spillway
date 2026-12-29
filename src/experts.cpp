@@ -8,9 +8,8 @@
 
 namespace spillway {
 
-Vec Qwen35::experts(unsigned layer, const std::string& p, const Vec& x) {
+Choices Qwen35::rank(const std::string& p, const Vec& x, std::array<float, 256>& scores) const {
     auto router = weights(p+"ffn_gate_inp.weight", 2048*256);
-    std::array<float, 256> scores{};
     for (unsigned i = 0; i < 256; ++i) {
         scores[i] = dot_f32(x.data(), router.data()+i*2048, 2048);
         if (!std::isfinite(scores[i])) throw std::runtime_error("Nonfinite router score");
@@ -28,8 +27,15 @@ Vec Qwen35::experts(unsigned layer, const std::string& p, const Vec& x) {
     std::partial_sort(order.begin(), order.begin()+8, order.end(), [&](unsigned a, unsigned b) {
         return scores[a] == scores[b] ? a < b : scores[a] > scores[b];
     });
-    auto& ids = routes_[layer];
+    Choices ids;
     std::copy_n(order.begin(), 8, ids.begin());
+    return ids;
+}
+
+Vec Qwen35::experts(unsigned layer, const std::string& p, const Vec& x) {
+    std::array<float, 256> scores{};
+    auto& ids = routes_[layer];
+    ids = rank(p, x, scores);
     // b13791 reduces selected probabilities with Accelerate. A sequential
     // float sum changed the order of later expert picks in the first trace.
     float selected = 0;
