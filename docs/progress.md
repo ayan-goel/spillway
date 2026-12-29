@@ -231,3 +231,7 @@ Confirmed all 40 router shapes and sizes in the pinned GGUF. All 256 synthetic r
 ## 2026-12-29 · Recheck archived pairs
 
 The archive validator now rejects a guard stop even if the child had flushed complete output. It also rechecks CPU load, disk headroom, elapsed time and swap across both processes. All nine existing pair files passed the host checks and reproduced the stored rates and ratios from their token timings. This audit adds no new observations.
+
+## 2026-12-29 · Resume interrupted comparisons
+
+Added a runner that preserves the original launch schedule across windows. The interruption fixture confirms that the next attempt repeats both halves in the prescribed order and preserves completed pairs. A second fixture verifies refusal after a driver change or unconfirmed child exit.

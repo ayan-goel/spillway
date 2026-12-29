@@ -130,3 +130,9 @@ An interrupted capture writes `cleanup.json` with the original stop reason, chil
 Freeze the four previous 64-position inputs and the binaries built from `abe8037` before any new tuning. Run `python3 -m bench.repeat --rounds 0 1 2 3 --minutes 60` after `sh bench/build_pair.sh`. The time argument limits the window for starting a process. Each process also uses the existing runtime guards and a 180-second limit.
 
 The 16 planned pairs cover two launches per order for every input. Each uses the 384-slot hybrid configuration and eight-thread CPU reference, with the same one-step warmup and state reset. Rotate input order each round. Keep every attempt, including interruptions, outside the original pilot set. Exclude incomplete pairs and any output difference. Report per-input median paired ratios, ranges and both order strata. Do not mix these fixed replays with held-out, free-running conversation tests.
+
+### Replicating across multiple quiet windows
+
+Run `python3 -m bench.series .local/runs/replication-01 --minutes 60 --pairs 2` to collect up to two new pairs. Use the same directory on the next invocation. The runner checks driver and trace digests, follows the same 16-pair schedule and keeps each attempt in its own directory. It stops when a guard fires. A verified interruption leaves the entire pair outstanding. An unknown exit blocks further work. The runner never pairs a previous process with a replacement half.
+
+Use `--pairs 0` to print the per-input statistics without launching either model. The output is provisional until all four inputs have four completed pairs each. A balanced subset alone does not establish replication. Leave the pinned GGUF unchanged across windows. Its SHA-256 was checked at staging, and the runner avoids a full model scan immediately before timing.
