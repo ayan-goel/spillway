@@ -7,6 +7,7 @@ class Qwen35 {
 public:
     explicit Qwen35(const std::filesystem::path& path, unsigned slots);
     Vec step(unsigned id);
+    void reset();
     const auto& routes() const { return routes_; }
     std::size_t misses() const { return cache_.misses(); }
 

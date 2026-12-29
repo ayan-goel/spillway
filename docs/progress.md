@@ -119,3 +119,7 @@ Added the 128-channel transposed recurrent update and an ARM FP32 dot product. S
 ## 2026-12-28 · First native 35B steps
 
 All 40 layers ran with positional expert reads in the C++ decoder. After correcting the two reduction differences, the first eight benchmark-style inputs matched all 320 ordered groups and all eight top predictions. Six CTest groups passed. See [the 35B data path](moe.md).
+
+## 2026-12-28 · Complete 35B synthetic replay
+
+Verified all 64 top predictions and 2,560 ordered groups using 1,024 live payload slots. The native miss count matched the separate simulator. Added paired reference and native drivers with identical IDs and warmup, tested the comparison gate and kept the unpaired replay separate. All 31 Python tests passed.

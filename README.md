@@ -6,7 +6,7 @@ Can an 18 GiB MacBook Pro generate text faster than llama.cpp from a 22 GB model
 
 **Status** · llama.cpp measured **4.43 tokens/s** on Qwen3.5-35B-A3B in three separate CPU-only 64-token runs. Mixed Metal runs stopped on memory pressure. Spillway has no speed comparison yet. [Progress log](docs/progress.md) · [Benchmark protocol](docs/benchmarks.md)
 
-The [standalone CPU decoder](docs/cpu.md) and [Metal projection path](docs/metal.md) generate Qwen3-1.7B token IDs. Both matched all 77 logit rows and 48 generated tokens in six short tests against llama.cpp. The [35B CPU decoder](docs/moe.md) streams exact experts and has matched the first eight synthetic positions.
+The [standalone CPU decoder](docs/cpu.md) and [Metal projection path](docs/metal.md) generate Qwen3-1.7B token IDs. Both matched all 77 logit rows and 48 generated tokens in six short tests against llama.cpp. The [35B CPU decoder](docs/moe.md) streams exact experts and matched all 64 next-token predictions and 2,560 ordered expert groups on a synthetic replay.
 
 ## Inspect a model
 

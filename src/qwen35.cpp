@@ -46,6 +46,20 @@ Vec Qwen35::project(const std::string& key, const Vec& input, unsigned rows) con
     return matvec_q8(model_.data(key), input);
 }
 
+void Qwen35::reset() {
+    // Clear sequence history after warmup without evicting immutable weights.
+    // A poisoned decoder still requires reconstruction after a read failure.
+    for (auto& layer : recurrent_) {
+        std::fill(layer.memory.begin(), layer.memory.end(), 0);
+        std::fill(layer.history.begin(), layer.history.end(), 0);
+    }
+    for (auto& layer : attention_) {
+        layer.keys.clear();
+        layer.values.clear();
+    }
+    position_ = 0;
+}
+
 Vec Qwen35::step(unsigned id) {
     if (position_ >= 128 || id >= 248320 || failed_)
         throw std::invalid_argument("Invalid token, context or decoder state");

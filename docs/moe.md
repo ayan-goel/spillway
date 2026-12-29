@@ -21,3 +21,13 @@ python3 -m bench.check_moe synthetic 8 256
 The last two arguments specify positions and expert slots. Each slot costs 1,856 KiB. A 256-slot smoke test has fewer slots than the 320 distinct expert requests per step. Use a larger cache to test reuse. The harness compares all eight experts in order at each layer. It also checks predicted token IDs when the trace contains them. A token replay checks the model with fixed inputs, not free-running generation or long-context performance.
 
 Sources include the [model configuration](https://huggingface.co/Qwen/Qwen3.5-35B-A3B/blob/2508b2437e382c605eb0fc52b83f5545960f6b4a/config.json), [llama.cpp reference graph](https://github.com/ggml-org/llama.cpp/blob/b13791/src/models/qwen35moe.cpp) and [ggml CPU operators](https://github.com/ggml-org/llama.cpp/blob/b13791/ggml/src/ggml-cpu/ops.cpp).
+
+## First complete replay
+
+On the M3 Pro, `python3 -m bench.check_moe synthetic 64 1024` matched every next-token choice and all 2,560 ordered groups against the [recorded oracle](results/routes/synthetic.json). The 1,024 slots held at most 1,856 MiB. The 7,028 observed misses matched the independent Python simulation. [Step timings and miss counts](results/first-native35.json) include the first cold step of 2.35 seconds and exclude process setup. The 64 steps took 11.065 seconds in total, or 5.78 tokens/s. This was a correctness run, not a paired comparison.
+
+## Paired CPU timing
+
+Build the independent drivers with `sh bench/build_pair.sh` after the native build and [reference setup](cpu.md#compare-with-llamacpp). Run `python3 -m bench.pairs synthetic 1024 reference` or replace the last argument with `native` to reverse order. The fixed prompts use labels `code`, `prose` and `math`.
+
+Both drivers read the same token IDs, run one untimed warmup token (16807) and reset sequence state. Weight pages and the native expert cache survive warmup. The reference uses b13791's CPU backend, six threads, batch one, mmap, disabled repacking and no device offload. Spillway uses native ARM SIMD and dispatch for up to eight concurrent tasks. The timer includes the model step and greedy argmax, excludes process startup, file setup and reporting, and uses the entire generated suffix after excluding prompt positions. Both processes record next-token predictions and nanoseconds. The scorer rejects any different prediction, changed input or missing timing. Compare across process orders because the OS file cache can favor a later launch.
