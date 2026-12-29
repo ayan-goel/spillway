@@ -51,17 +51,21 @@ struct Engine {
         llama_model_free(model);
         llama_backend_free();
     }
+    void ingest(unsigned token) { process(token, false); }
     std::span<const float> step(unsigned token) {
-        llama_batch_ext_clear(batch);
-        if (llama_batch_ext_add_token(batch, 0, token) != 0 ||
-            !llama_batch_ext_set_pos(batch, 0, &position) ||
-            !llama_batch_ext_set_output_logits(batch, 0, true) ||
-            llama_process(ctx, LLAMA_PROCESS_TYPE_DECODE, batch))
-            throw std::runtime_error("Reference step failed");
-        ++position;
+        process(token, true);
         auto* logits = llama_get_logits_ith(ctx, 0);
         if (!logits) throw std::runtime_error("Missing logits");
         return {logits, 248320};
+    }
+    void process(unsigned token, bool logits) {
+        llama_batch_ext_clear(batch);
+        if (llama_batch_ext_add_token(batch, 0, token) != 0 ||
+            !llama_batch_ext_set_pos(batch, 0, &position) ||
+            !llama_batch_ext_set_output_logits(batch, 0, logits) ||
+            llama_process(ctx, LLAMA_PROCESS_TYPE_DECODE, batch))
+            throw std::runtime_error("Reference step failed");
+        ++position;
     }
     void reset() {
         llama_memory_clear(llama_get_memory(ctx), true);
@@ -79,6 +83,7 @@ struct Engine {
     spillway::Qwen35 model;
     Engine(const char* path, unsigned slots)
         : file(path), model(path, slots, true, spillway::make_metal_head(file.data("output.weight"))) {}
+    void ingest(unsigned token) { model.ingest(token); }
     auto step(unsigned token) { return model.step(token); }
     void reset() { model.reset(); }
 };

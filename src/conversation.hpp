@@ -25,9 +25,15 @@ public:
             limit-1 > remaining - tail_.size() - input.size())
             throw std::length_error("Prompt and requested reply exceed the remaining context");
 
-        for (unsigned id : tail_) advance(model, id);
+        // The caller already supplied these input IDs. Preserve every state
+        // transition, but leave the vocabulary projection for sampling steps.
+        auto ingest = [&](unsigned id) {
+            model.ingest(id);
+            ++position_;
+        };
+        for (unsigned id : tail_) ingest(id);
         tail_.clear();
-        for (std::size_t i = 0; i + 1 < input.size(); ++i) advance(model, input[i]);
+        for (std::size_t i = 0; i + 1 < input.size(); ++i) ingest(input[i]);
         unsigned id = input.back();
         for (unsigned i = 0; i < limit; ++i) {
             auto logits = advance(model, id);

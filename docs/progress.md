@@ -207,3 +207,7 @@ Added an opt-in model-step profiler to the isolated context build. Two Python te
 ## 2026-12-29 · First replication attempt
 
 Spillway matched all 64 synthetic predictions at 6.35 tokens/s. The eight-thread CPU reference encountered warning pressure after 16.54 seconds. The runner reaped it in 76 ms with no swap growth and excluded the incomplete pair. No paired gain is inferred. Longer conversation checks now identify the first different token and turn, including an earlier end-of-sequence.
+
+## 2026-12-29 · Remove unused prompt projections
+
+The first hybrid profiling attempt encountered pressure before completing a token. It was reaped in 39 ms and excluded. Queued a smaller CPU diagnostic. The conversation fixture now verifies a 2,048-ID prompt needs only one output projection for one reply token and preserves all state updates. Native syntax checks and four long-driver tests passed. The live gain has not been measured yet.

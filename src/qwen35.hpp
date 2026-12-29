@@ -13,7 +13,10 @@ public:
     using Head = std::function<Vec(std::span<const float>)>;
     explicit Qwen35(const std::filesystem::path& path, unsigned slots, bool prefetch = false,
                     Head head = {});
-    Vec step(unsigned id, bool forecast = false, StepProfile* profile = nullptr);
+    Vec step(unsigned id, bool forecast = false, StepProfile* profile = nullptr) {
+        return forward(id, forecast, profile, true);
+    }
+    void ingest(unsigned id) { forward(id, false, nullptr, false); }
     const auto& forecasts() const { return forecasts_; }
     void reset();
     const auto& routes() const { return routes_; }
@@ -22,6 +25,7 @@ public:
     std::size_t misses() const { return cache_.misses(); }
 
 private:
+    Vec forward(unsigned id, bool forecast, StepProfile* profile, bool need_logits);
     struct Recurrent { Vec history, memory; };
     struct Attention { std::vector<_Float16> keys, values; };
     Vec linear(unsigned layer, const std::string& p, const Vec& x);

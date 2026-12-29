@@ -61,7 +61,7 @@ void Qwen35::reset() {
     position_ = 0;
 }
 
-Vec Qwen35::step(unsigned id, bool forecast, StepProfile* profile) {
+Vec Qwen35::forward(unsigned id, bool forecast, StepProfile* profile, bool need_logits) {
     StageClock clock(profile);
     if (position_ >= capacity || id >= 248320 || failed_)
         throw std::invalid_argument("Invalid token, context or decoder state");
@@ -95,22 +95,26 @@ Vec Qwen35::step(unsigned id, bool forecast, StepProfile* profile) {
         for (unsigned j = 0; j < x.size(); ++j) x[j] += ffn[j];
     }
     clock.mark(Stage::residual);
-    rms_norm(x, weights("output_norm.weight", 2048), eps);
     Vec result;
-    if (output_) {
-        result = output_(x);
-        if (result.size() != 248320) throw std::runtime_error("Vocabulary size mismatch");
-    } else {
-        const auto head = model_.data("output.weight");
-        // Output rows are independent. Split the 417 MB head without changing
-        // the reduction order of a single logit or copying the vocabulary matrix.
-        result.resize(248320);
-        parallel_eight(8, [&](unsigned i) {
-            auto logits = matvec_k(14, head.subspan(i*(head.size()/8), head.size()/8), x);
-            std::copy(logits.begin(), logits.end(), result.begin()+i*logits.size());
-        });
+    // Output normalization and the head do not feed attention or recurrent
+    // state. Omit both for known prompt IDs to avoid a 417 MB scan per ID.
+    if (need_logits) {
+        rms_norm(x, weights("output_norm.weight", 2048), eps);
+        if (output_) {
+            result = output_(x);
+            if (result.size() != 248320) throw std::runtime_error("Vocabulary size mismatch");
+        } else {
+            const auto head = model_.data("output.weight");
+            // Output rows are independent. Split the 417 MB head without changing
+            // the reduction order of a single logit or copying the vocabulary matrix.
+            result.resize(248320);
+            parallel_eight(8, [&](unsigned i) {
+                auto logits = matvec_k(14, head.subspan(i*(head.size()/8), head.size()/8), x);
+                std::copy(logits.begin(), logits.end(), result.begin()+i*logits.size());
+            });
+        }
+        clock.mark(Stage::output);
     }
-    clock.mark(Stage::output);
     ++position_;
     failed_ = false;
     return result;

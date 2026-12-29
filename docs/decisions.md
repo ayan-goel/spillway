@@ -123,3 +123,7 @@ The 35B model has ten full attention layers with two 256-element KV heads each. 
 ## 2026-12-29 · Separate long generation from short replays
 
 Freeze new two-turn workloads before performance tuning. Use common token IDs and identical greedy stopping rules while generating independently. Keep the reference expert matrices file-backed and start with four dense layers offloaded because maximum offload previously hit warning pressure. Require actual Metal allocation evidence. Never infer GPU use merely from the library being linked.
+
+## 2026-12-29 · Skip output scores for known history
+
+The 35B output matrix alone spans 417,177,600 bytes. The earlier isolated test measured median projection times of 10.30 ms on CPU and 7.90 ms on Metal. Previously the chat path evaluated that matrix for each user ID, then discarded every row except the last. Advance all 40 layers for the known history but request scores only when selecting a token. Apply the same no-logits request to the llama.cpp conversation driver. Fixed replay benchmarks still request scores at every measured position.
