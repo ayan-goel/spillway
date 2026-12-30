@@ -17,5 +17,6 @@ float exp_approx(float x);
 float silu(float value);
 Vec decode_q8(Bytes blocks);
 Vec matvec_q8(Bytes matrix, std::span<const float> input);
+Vec matvec_q8_split(Bytes matrix, std::span<const float> input, unsigned workers);
 void rms_norm(std::span<float> values, std::span<const float> weights, float epsilon);
 } // namespace spillway

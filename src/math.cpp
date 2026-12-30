@@ -1,4 +1,7 @@
 #include "math.hpp"
+#ifdef __APPLE__
+#include "parallel.hpp"
+#endif
 
 #if defined(__ARM_FEATURE_DOTPROD)
 #include <arm_neon.h>
@@ -80,13 +83,12 @@ std::vector<Block> pack_q8(std::span<const float> input) {
     return x;
 }
 
-Vec matvec_q8(Bytes matrix, std::span<const float> input) {
-    const auto x = pack_q8(input);
+namespace {
+void multiply_rows(Bytes matrix, std::span<const Block> x, std::span<float> out,
+                   std::size_t begin, std::size_t end) {
     const auto blocks = x.size();
     const auto stride = blocks * sizeof(Block);
-    if (matrix.empty() || matrix.size() % stride) throw std::invalid_argument("Incomplete Q8_0 row");
-    Vec out(matrix.size() / stride);
-    for (std::size_t i = 0; i < out.size(); ++i) {
+    for (std::size_t i = begin; i < end; ++i) {
         const auto* row = matrix.data() + i * stride;
         float sum = 0;
         std::size_t k = 0;
@@ -111,6 +113,29 @@ Vec matvec_q8(Bytes matrix, std::span<const float> input) {
         }
         out[i] = sum;
     }
+}
+}
+
+Vec matvec_q8(Bytes matrix, std::span<const float> input) {
+    return matvec_q8_split(matrix, input, 1);
+}
+
+Vec matvec_q8_split(Bytes matrix, std::span<const float> input, unsigned workers) {
+    const auto x = pack_q8(input);
+    const auto stride = x.size() * sizeof(Block);
+    if (matrix.empty() || matrix.size() % stride) throw std::invalid_argument("Incomplete Q8_0 row");
+    if (!workers || workers > 8) throw std::invalid_argument("Unsupported row partition");
+    Vec out(matrix.size() / stride);
+#ifdef __APPLE__
+    // Pack once and split only the output rows. Every dot product retains
+    // the serial accumulation order, including the unpaired last block.
+    const auto count = std::min<std::size_t>(workers, out.size());
+    parallel_eight(count, [&](std::size_t i) {
+        multiply_rows(matrix, x, out, out.size()*i/count, out.size()*(i+1)/count);
+    });
+#else
+    multiply_rows(matrix, x, out, 0, out.size());
+#endif
     return out;
 }
 

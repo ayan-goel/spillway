@@ -385,3 +385,7 @@ Increasing from 384 to 1,280 slots reduced the code trace's combined read and ex
 ## 2026-12-30 · 6 GB file-backed attempt excluded
 
 The system swap stop fired at 269.25 MiB of growth with warning pressure. Peak RSS was 5.76 GB. The runner confirmed shutdown and skipped the rest of this batch. No timing from this attempt counts. Returned to the 1,280-slot private configuration and queued a separate attention projection experiment after paging stabilizes.
+
+## 2026-12-30 · Large Q8 projection rows
+
+Six workers reduced attention to 17.64 ms per step on both code and prose at 1,280 slots. Throughput rose 14.9% and 10.6% respectively, with all routes, choices and read counts preserved. The four runs had normal pressure and zero swap growth. See the [paired measurements](tuning.md).

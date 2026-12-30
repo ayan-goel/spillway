@@ -46,7 +46,10 @@ Vec Qwen35::project(const std::string& key, const Vec& input, unsigned rows) con
     const auto& t = model_.tensor(key);
     if (t.type != 8 || t.shape != std::vector<std::uint64_t>{input.size(), rows})
         throw std::invalid_argument("Unexpected Q8 tensor " + key);
-    return matvec_q8(model_.data(key), input);
+    // Large attention projections amortize dispatch. Keep narrow control
+    // matrices and the small shared expert serial to avoid extra barriers.
+    constexpr unsigned workers = 6;
+    return matvec_q8_split(model_.data(key), input, t.size >= 4*1024*1024 ? workers : 1);
 }
 
 void Qwen35::reset() {

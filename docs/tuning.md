@@ -1,0 +1,16 @@
+# Tuning the 35B decoder
+
+Use the [pinned file](benchmarks.md#pinned-inputs), AC power and the [same memory and workload guards](benchmarks.md#memory-budget-for-new-runs) throughout. These measurements isolate changes within Spillway. The diagnostic reports full model steps per second before argmax. Measure generated tokens separately. Any fresh llama.cpp comparison needs a new side-by-side run with the same inputs and limits.
+
+## Split large Q8 projections by row
+
+The [private cache pilot](routing.md#private-capacity-pilot) reduced routed time but left about 35 ms per step in attention. Split Q8 matrices of at least 4 MiB across six workers, using one packed activation and disjoint output rows. Each worker keeps the original floating-point reduction order within a row. Small control and shared-expert matrices stay serial.
+
+The [two pairs](results/rows-1280.json) used the same 1,280 private slots, speculative reads, independent expert dispatch and Metal vocabulary projection. The serial build is the expansion baseline at `a411701`. The candidate splits the large rows. Both use a release build of `spillway-moe` with `--profile-overlap`. Use `python3 -m bench.profile code overlap --slots 1280` after building that target in `build/context`. Repeat on prose with the order reversed. Validate all 64 predictions and 2,560 ordered routes per run against the CPU reference. Check that both modes issued identical demand and speculative work on each step.
+
+| Trace | First | Serial steps/s | Six workers steps/s | Change | Attention ms, serial / six | Routed ms, serial / six |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Code | Six workers | 7.92 | 9.09 | +14.9% | 40.25 / 17.64 | 69.67 / 76.00 |
+| Prose | Serial | 8.65 | 9.57 | +10.6% | 34.16 / 17.64 | 65.70 / 70.87 |
+
+All four processes recorded normal pressure, zero swap growth and at most 4.13 GB peak RSS. The peak host estimate was 14.13 GB. Each speed uses all 49 code or 48 prose suffix steps. There was one comparison per trace. Faster attention also shortened the time available to prefetch. The combined read and expert stage grew by 5–6 ms and now accounts for about 68–69% of each step. The overall gain is smaller than the change in the attention stage alone.

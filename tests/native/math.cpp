@@ -8,7 +8,29 @@ void near(float x, float y) {
     if (!(std::abs(x-y) < 1e-5f)) throw std::runtime_error("Unexpected math result");
 }
 
+void row_splits() {
+    // Odd block counts exercise the scalar tail. Uneven row counts check
+    // that the final worker owns the remainder without a second reduction.
+    for (unsigned width : {32u, 96u, 2048u}) {
+        Vec x(width);
+        for (unsigned i = 0; i < width; ++i) x[i] = std::sin(0.17f*i);
+        for (unsigned height : {1u, 5u, 17u, 257u}) {
+            std::vector<Block> w(width/32*height);
+            for (unsigned i = 0; i < w.size(); ++i) {
+                w[i].scale = _Float16((i%19+1)*0.015625f);
+                for (int j = 0; j < 32; ++j) w[i].values[j] = int((31*i+9*j)%255)-127;
+            }
+            auto bytes = std::as_bytes(std::span(w));
+            const auto expected = matvec_q8(bytes, x);
+            for (auto workers : {2u, 4u, 6u, 8u})
+                if (matvec_q8_split(bytes, x, workers) != expected)
+                    throw std::runtime_error("Row partition changed output");
+        }
+    }
+}
+
 int main() {
+    row_splits();
     // FP16 scales 0.5 and 2.0 with signed values at opposite block boundaries.
     std::array<std::byte, 68> blocks{};
     blocks[1] = std::byte{0x38};
