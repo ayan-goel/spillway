@@ -225,3 +225,7 @@ Spillway decoded **2.29×** as fast in this single pair. Both ran at warning pre
 | Spillway, output on Metal | 7.21 | 2.43 | 0.91 | 13.45 | 11.57 |
 
 This was one reference-first code replay of 15 prompt and 49 timed IDs with a ratio of **2.82×**. Swap stayed at 2,056.69 MiB. The eight-thread CPU reference was faster than this particular llama.cpp Metal configuration in its separate pilot. Use the stronger CPU result when estimating the gain over the fastest measured reference for this workload. Repeat in both orders before generalizing.
+
+#### Reverse order interrupted
+
+In the [Spillway-first attempt](results/pairs-head-swap-stop.json), both processes reached warning pressure. Spillway peaked at 2.41 GB RSS with 0 MiB swap growth. During the reference process, system swap grew from 2,056.69 to 2,316.69 MiB. The first sample over the 256 MiB threshold showed about 260 MiB of growth. The runner sent SIGTERM and collected the reference exit status and 4.34 GB peak RSS within 46 ms. Neither half contributes to a speed ratio. System swap includes activity from other applications, so the increase cannot be attributed to llama.cpp alone.

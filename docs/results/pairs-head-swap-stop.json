@@ -1,0 +1,53 @@
+{
+  "label": "code",
+  "first": "native",
+  "metal_layers": 1,
+  "metal_mib": 397.86,
+  "memory": {
+    "native": {
+      "limit_bytes": 16000000000,
+      "stop_bytes": 15500000000,
+      "peak_rss_bytes": 2414919680,
+      "peak_footprint_bytes": 910955920,
+      "peak_host_bytes": 13628932096,
+      "samples": 292,
+      "rss_confirmed": true,
+      "conditions": {
+        "pair_swap_mib": 2056.69,
+        "swap_start_mib": 2056.69,
+        "swap_last_mib": 2056.69,
+        "swap_peak_mib": 2056.69,
+        "swap_growth_mib": 0.0,
+        "peak_pressure": 2,
+        "label": "warning"
+      }
+    },
+    "reference": {
+      "limit_bytes": 16000000000,
+      "stop_bytes": 15500000000,
+      "peak_rss_bytes": 4335960064,
+      "peak_footprint_bytes": 309542632,
+      "peak_host_bytes": 13741817856,
+      "samples": 285,
+      "rss_confirmed": true,
+      "conditions": {
+        "pair_swap_mib": 2056.69,
+        "swap_start_mib": 2056.69,
+        "swap_last_mib": 2316.6875,
+        "swap_peak_mib": 2316.6875,
+        "swap_growth_mib": 259.99749999999995,
+        "peak_pressure": 2,
+        "label": "warning"
+      }
+    }
+  },
+  "cleanup": {
+    "reason": "swap grew by at least 256 MiB",
+    "forced": false,
+    "returncode": -15,
+    "reaped": true,
+    "seconds": 0.04515229199023452
+  },
+  "pressure": "warning",
+  "swap_growth_mib": 259.99749999999995
+}
