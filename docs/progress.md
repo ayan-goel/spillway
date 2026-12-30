@@ -417,3 +417,7 @@ The isolated [page replay](tuning.md#read-whole-pages-into-aligned-expert-buffer
 ## 2026-12-30 · Page-aligned capacity check
 
 Excluded the 768-slot attempt after the swap stop and confirmed process exit. Reduced both modes to 384 slots for the next comparison and required ten minutes without new swapouts before beginning it. The page-aligned buffers use 714 MiB at that capacity.
+
+## 2026-12-30 · Larger private pool under normal pressure
+
+The [3,121-slot profile](tuning.md#private-capacity-under-normal-pressure) reached 11.07 model steps/s on the code suffix with 5.93 GB of expert payload and zero swap. The 1,280-slot control reached 8.96. A separate retry at 768 slots completed both reader comparisons with identical routing and predictions. Page alignment improved code by 3.1% and prose by 5.1% at the cost of 36 MiB of padding.

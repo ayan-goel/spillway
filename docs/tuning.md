@@ -84,3 +84,25 @@ The prototype checked nine experts across both read layouts and both projection 
 Use `python3 -m bench.profile code pages --slots 768` after building the diagnostic target in `build/context`. Compare with `overlap` on the same executable, then reverse the order on prose. Both modes keep four prefetch slots and perform identical computation. The diagnostic counts payload and padded pool bytes separately when exporting the profile.
 
 The [first full 768-slot attempt](results/pages-768-stop.json) started at 12.29 GB of host use. The guard stopped the page-aligned process after 257.56 MiB of system swap growth at warning pressure. Peak RSS was 3.19 GB and peak host use was 14.77 GB. The process exited in 85 ms. The direct control never started. System-wide readings cannot attribute that growth to a particular application. This attempt contributes no throughput measurement.
+
+### Full decoder at 768 slots under normal pressure
+
+The [two fresh pairs](results/pages-768.json) ran after a restart. Each process used the same release build and 768 slots including four for predictions. Page alignment added 36 MiB per process. Both modes reproduced every reference choice and ordered expert group, as well as identical per-step miss and prefetch counts.
+
+| Trace | First | Exact steps/s | Whole pages steps/s | Change | Routed ms, exact / whole |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Code | Whole pages | 8.08 | 8.34 | +3.1% | 89.60 / 85.53 |
+| Prose | Exact | 8.55 | 8.99 | +5.1% | 82.34 / 78.02 |
+
+Pressure stayed normal, swap stayed at zero, peak RSS was 3.20 GB or less and the highest host estimate was 9.92 GB. This comparison holds slot count constant. A fixed byte budget can fit fewer aligned slots and needs a separate comparison.
+
+## Private capacity under normal pressure
+
+After a restart, both runs of the [code profile](results/private-normal.json) used the same direct reader with six attention workers, prefetch, overlap and the Metal head. The control ran first. For the second process, the launcher chose the largest whole number of 1,856 KiB slots that fit both 6 GB of expert storage and the 15.5 GB stop threshold minus the highest host reading over the previous minute and 400 MB of scratch allowance. Live checks stayed active.
+
+| Slots | Expert GB | Suffix misses | Routed ms/step | Model steps/s | Peak RSS GB | Peak host GB |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,280 | 2.43 | 5,756 | 76.05 | 8.96 | 4.12 | 10.46 |
+| 3,121 | 5.93 | 2,725 | 52.90 | 11.07 | 7.60 | 13.10 |
+
+Each run reproduced all 64 CPU choices and 2,560 ordered expert groups. The 49-step suffix was 23.5% faster with the larger pool. Both processes ran at normal pressure with zero swap. The routed stage still accounted for 58.5% of the larger run, followed by attention at 22.3% and output at 10.8%. This is one fixed-input pair. Timing excludes argmax. It does not establish a free-running chat rate or a comparison with another engine.

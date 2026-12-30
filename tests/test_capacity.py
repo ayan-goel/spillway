@@ -90,12 +90,17 @@ class CapacityTests(unittest.TestCase):
             records = {key:run["memory"] for key,run in runs.items()}
             for key, value in summary(records).items():
                 self.assertEqual(pair[key], value)
-            for run in runs.values():
+            for name, run in runs.items():
                 verify(run["memory"])
                 verify_readings(run["host"],run["memory"]["conditions"]["pair_swap_mib"])
                 self.assertEqual(run["slots"],slots)
                 steps = run["steps"]
-                check_retention(trace,steps,slots,"overlap")
+                mode = "pages" if name == "pages" else "overlap"
+                self.assertEqual(run["mode"], mode)
+                self.assertEqual(run["host"][0]["args"][2:4], [str(slots), "--profile-"+mode])
+                check_retention(trace, steps, slots, mode)
+                for key, value in inventory(trace, slots, pages=mode == "pages").items():
+                    self.assertEqual(run["metrics"][key], value)
                 self.assertEqual([r["next"] for r in steps],[r["next"] for r in cpu])
                 self.assertEqual(report(steps,run["prefix"]),run["stages"])
                 suffix = steps[run["prefix"]:]
@@ -121,3 +126,31 @@ class CapacityTests(unittest.TestCase):
         self.assertEqual(private_slots(13_100_000_000, pages=True), 1024)
         self.assertEqual(private_slots(13_140_000_000), 1024)
         self.assertEqual(private_slots(13_140_000_000, pages=True), 896)
+
+    def test_whole_page_pairs_keep_the_same_work(self):
+        self.check_profiles("pages-768.json", 768, "overlap", "pages")
+
+    def test_larger_private_cache_under_normal_pressure(self):
+        from bench.profile import check_retention, report
+        from bench.memory import verify, STOP
+        from bench.archive_pair import verify_readings
+        root = Path("docs/results")
+        data = json.loads((root/"private-normal.json").read_text())
+        self.assertEqual([row["slots"] for row in data], [1280, 3121])
+        trace = json.loads((root/"routes/code.json").read_text())
+        reference = json.loads((root/"repeats/0-code-reference.pair.json").read_text())["samples"]["reference"]
+        for row in data:
+            steps, slots = row["steps"], row["slots"]
+            verify(row["memory"])
+            verify_readings(row["host"], 0)
+            self.assertEqual(row["memory"]["conditions"]["label"], "normal")
+            self.assertEqual(row["memory"]["conditions"]["swap_growth_mib"], 0)
+            self.assertEqual(row["host"][0]["args"][2:4], [str(slots), "--profile-overlap"])
+            self.assertEqual([r["next"] for r in steps], [r["next"] for r in reference])
+            check_retention(trace, steps, slots, "overlap")
+            self.assertEqual(report(steps, 15), row["stages"])
+            for key, value in inventory(trace, slots).items():
+                self.assertEqual(row["metrics"][key], value)
+            self.assertEqual(row["metrics"]["steps_per_sec"], 49e9 / sum(r["ns"] for r in steps[15:]))
+            self.assertLessEqual(row["metrics"]["payload_bytes"],
+                                 min(6_000_000_000, STOP-row["preflight_max_bytes"]-400_000_000))
