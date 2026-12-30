@@ -41,3 +41,28 @@ class PrefixTests(unittest.TestCase):
         self.assertEqual(expected["native"][:-1], expected["reference"][:-1])
         self.assertEqual(len(expected["native"]), 232)
         self.assertEqual((expected["native"][-1],expected["reference"][-1]), (1501,94197))
+
+    def test_repaired_scores_and_independent_generation(self):
+        import json
+        from pathlib import Path
+        from bench.long import metrics
+        from bench.memory import verify
+        from bench.archive_pair import verify_readings
+        from bench.conditions import summary
+        root = Path("docs/results")
+        before = json.loads((root/"queue-prefix-before.json").read_text())
+        after = json.loads((root/"queue-prefix-after.json").read_text())
+        verify(after["memory"])
+        self.assertEqual(len(after["scores"]), 232)
+        self.assertEqual(after["scores"], before["scores"]["reference"])
+
+        data = json.loads((root/"queue-cpu-matched.json").read_text())
+        baseline = data["host"][data["first"]][0]["swap"]
+        for name in ("native", "reference"):
+            verify_readings(data["host"][name], baseline)
+            verify(data["memory"][name])
+        prompts = [list(map(int, arg.split(","))) for arg in data["host"]["reference"][0]["args"][4:]]
+        result = metrics(data["samples"]["native"], data["samples"]["reference"], prompts, 128)
+        self.assertEqual(result["steps"], 254)
+        for k, v in {**result, **summary(data["memory"])}.items():
+            self.assertEqual(data[k], v)

@@ -2,7 +2,7 @@
 
 Spillway runs [Qwen3.5-35B-A3B](https://huggingface.co/Qwen/Qwen3.5-35B-A3B) from a 22 GB GGUF on an 18 GiB Mac. It is an experimental C++20 inference engine for Apple silicon with a bounded expert cache, predictive SSD reads and an optional Metal output layer. It runs offline after the model download. The engine has no llama.cpp dependency.
 
-**First 35B comparison** · On a 12-core M3 Pro, Spillway with predictive reads and a Metal vocabulary projection reached **6.10–8.44 tokens/s**, versus **3.92–4.34** for eight-thread llama.cpp CPU on the same file. Each of four short paired replays was 1.51–2.16× faster. All 256 next-token predictions matched. These are single trials per input. A separate [output-only Metal comparison](docs/benchmarks.md#matched-metal-output-on-code) completed at warning pressure with zero swap growth. [Raw samples and limits](docs/moe.md#first-combined-results) · [Progress](docs/progress.md)
+**Two-turn comparison on a 12-core M3 Pro** · Spillway generated the same 256 tokens as eight-thread llama.cpp CPU at **5.94 vs 2.72 tokens/s**. Peak resident memory was **2.43 vs 6.22 GB**. This was one conversation at warning pressure with zero swap growth. Both engines used the same Q4_K_M file. [Method and evidence](docs/long.md#matched-two-turn-generation) · [Progress](docs/progress.md)
 
 ## Build and run
 
@@ -45,7 +45,7 @@ The CPU handles the hybrid recurrent and attention layers and the routed experts
 | --- | --- |
 | [35B with both output layers on Metal](docs/benchmarks.md#matched-metal-output-on-code) | 7.21 vs 2.55 tokens/s on code. One reference-first pair at warning pressure, zero swap growth. |
 | [35B code replay under a 16 GB budget](docs/benchmarks.md#first-completed-comparison-under-the-16-gb-budget) | 6.73 vs 2.94 tokens/s for eight-thread llama.cpp CPU. Peak RSS 2.44 vs 5.94 GB. One pair at warning pressure, zero swap growth. |
-| [35B two-turn generation](docs/long.md#first-two-turn-generation) | Spillway generated two 128-token replies at 6.34 tokens/s in a standalone test. The [paired run](docs/long.md#first-paired-conversation) diverged after 231 matching tokens, so no speed ratio is reported. |
+| [35B two-turn generation](docs/long.md#matched-two-turn-generation) | 2.18× vs eight-thread llama.cpp CPU after correcting attention rounding. All 256 tokens matched. Warning pressure, zero swap growth. |
 | [35B hybrid vs eight-thread llama.cpp CPU](docs/moe.md#first-combined-results) | 1.51× synthetic, 2.16× prose, 1.56× math and 1.88× code. 384 total expert slots. |
 | [35B demand reads vs six-thread llama.cpp CPU](docs/moe.md#matched-short-replays) | 5.94–6.50 vs 3.85–4.60 tokens/s on synthetic inputs. Single short code, prose and math pairs measured 2.16×, 1.96× and 1.96×, all with Spillway first. |
 | [35B prefetch vs demand](docs/routing.md#first-completed-prefetch-pairs) | +10.4% on code and +11.6% on prose with 384 slots. One pair each, with different background loads. |

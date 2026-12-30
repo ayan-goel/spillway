@@ -92,3 +92,16 @@ The [shared-prefix replay](results/queue-prefix-before.json) scored 232 position
 | llama.cpp CPU | 23.8519764 | 24.0578518 | 94197 |
 
 In b13791 the [KV cache](https://github.com/ggml-org/llama.cpp/blob/fb89eb95f8936e56d5ca22241a37f5cb1075dadb/src/llama-kv-cache.cpp#L1451-L1465) rounds the visible range up to the next multiple of 256. At 257 live positions the padded count reaches 512. The [CPU attention implementation](https://github.com/ggml-org/llama.cpp/blob/fb89eb95f8936e56d5ca22241a37f5cb1075dadb/ggml/src/ggml-cpu/ops.cpp#L9532-L9688) can then distribute keys across eight threads and merge their partial softmax sums. The original Spillway implementation accumulated all visible rows in one pass. Different rounding can change later quantization and router choices.
+
+## Matched two-turn generation
+
+Spillway now computes partial softmax sums using the eight-thread reference's KV boundaries. After the change, all 232 [shared-prefix records](results/queue-prefix-after.json) matched the reference's two highest token IDs, their scores and the vocabulary checksum. A fresh [independent two-turn run](results/queue-cpu-matched.json) then produced the same 256 visible IDs in both engines, including the previously divergent token at step 316. The original mismatch remains in the evidence above.
+
+**Warning pressure (level 2), 0 MiB swap growth.** Both processes recorded 2,322 MiB of system swap throughout. Spillway ran first. Each answer reached the 128-token limit. Both engines consumed 340 input positions in a 2,048-position context. The combined decode rate covers the 254 tokens after each turn's first token.
+
+| Engine | First token, turns 1 / 2 (s) | Decode, turns 1 / 2 (tokens/s) | Combined tokens/s | Peak RSS (GB) | Peak host estimate (GB) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Spillway hybrid, 384 slots | 6.14 / 6.79 | 6.41 / 5.53 | 5.94 | 2.43 | 14.72 |
+| llama.cpp b13791, eight CPU threads | 14.31 / 15.79 | 3.07 / 2.45 | 2.72 | 6.22 | 13.00 |
+
+The ratio of unrounded rates was **2.18×**. This was a single pair on the prompt used to diagnose the bug. It demonstrates that the repaired implementation can match a two-turn trajectory. Independent prompts and repeated trials are needed to estimate how often the gain holds. The original fixed-ID replication series keeps its earlier binaries so this change cannot affect results mid-study.

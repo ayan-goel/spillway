@@ -1,5 +1,6 @@
 #include "qwen35.hpp"
 #include "attention.hpp"
+#include "online_attention.hpp"
 #include <cmath>
 
 namespace spillway {
@@ -38,25 +39,14 @@ Vec Qwen35::full(unsigned layer, const std::string& p, const Vec& x) {
         auto gate = std::span(q).subspan(h*512+256, 256);
         auto out = std::span(output).subspan(h*256, 256);
         rotate(query, position_, qnorm);
-        float peak = -INFINITY, sum = 0;
-        for (unsigned t = 0; t <= position_; ++t) {
-            const auto offset = t*512 + (h/8)*256;
-            auto* value = state.values.data() + offset;
-            float score = attention_dot<256>(query.data(), state.keys.data()+offset) / 16;
-            float weight = 1, factor = 1;
-            if (score > peak) {
-                factor = std::exp(peak-score);
-                for (auto& a : out) a *= factor;
-                peak = score;
-            } else {
-                weight = std::exp(score-peak);
-            }
-            sum = std::fma(sum, factor, weight);
-            for (unsigned j = 0; j < 256; ++j) out[j] = std::fma(weight, float(value[j]), out[j]);
-        }
-        float inv = 1.0f / sum;
+        auto offset = [h](unsigned t) { return t*512 + (h/8)*256; };
+        auto scores = [&](unsigned t) {
+            return attention_dot<256>(query.data(), state.keys.data()+offset(t)) / 16;
+        };
+        auto values = [&](unsigned t) { return state.values.data()+offset(t); };
+        auto weighted = reduce_attention<256>(position_+1, scores, values);
         for (unsigned j = 0; j < 256; ++j)
-            out[j] = (out[j] * inv) * (1.0f/(1.0f+std::exp(-gate[j])));
+            out[j] = weighted[j] * (1.0f/(1.0f+std::exp(-gate[j])));
     }
     return project(p+"attn_output.weight", output, 2048);
 }

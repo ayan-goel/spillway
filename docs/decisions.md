@@ -143,3 +143,7 @@ Spillway and llama.cpp both rely on file-backed weights. Rejecting a large virtu
 ## 2026-12-29 · Label warning pressure and stop at critical
 
 A macOS warning can occur far below the byte limit. For new trials, allow levels 1 and 2 under the same rules for both engines. Preserve pressure peaks and transient swap growth in every memory record. Read pressure, swap and power directly during memory sampling to catch short excursions between the slower process-list checks. Stop on critical or unknown pressure, swap growth of 256 MiB, loss of AC or the existing memory and workload limits. Keep earlier results distinct.
+
+## 2026-12-29 · Match the eight-thread attention reduction
+
+Use a single online softmax through 256 live KV rows. Above that, divide the padded length by eight to choose chunk boundaries, accumulate only live values and merge unnormalized partial sums in order after rescaling to the shared maximum. This preserves the eight-thread b13791 CPU grouping without requiring extra worker threads. Other thread counts and attention implementations can round differently. Keep the linear attention path and the Metal projection unchanged. See the [split investigation and matched replay](long.md#locating-the-first-score-difference).

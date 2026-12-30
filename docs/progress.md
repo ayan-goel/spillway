@@ -301,3 +301,7 @@ Both engines finished the two-turn queue prompt at warning pressure with zero sw
 ## 2026-12-29 · Prefix diagnosis
 
 The two native output implementations agreed at every scored position. The first different vocabulary checksum against llama.cpp was at input step 260 and the first different top token at step 316. Both diagnostic processes ran under warning pressure with zero swap growth. Investigating the CPU reference's change in attention reduction order after 256 positions.
+
+## 2026-12-29 · Two-turn parity restored
+
+Fixed the attention reduction and checked it against a double-precision oracle across the 256- and 512-row boundaries and at 2,048 rows. The independent reference and native decoders generated identical 256-token outputs at 2.72 and 5.94 tokens/s respectively. Warning pressure, zero swap growth. Rebuilt the standalone decoder and verified unchanged checksums for the frozen short comparison drivers.
