@@ -1,4 +1,7 @@
 #include "math.hpp"
+#ifdef __APPLE__
+#include "kmath.hpp"
+#endif
 #include <array>
 #include <cmath>
 #include <stdexcept>
@@ -29,7 +32,28 @@ void row_splits() {
     }
 }
 
+#ifdef __APPLE__
+void k_group_extremes() {
+    // Maximal scale and packed values exercise the full integer sum.
+    // Zeroing the minimum isolates both possible signs of the activation.
+    for (unsigned type : {12u, 13u}) {
+        const unsigned peak = type == 12 ? 15 : 31;
+        std::vector<std::byte> block(type == 12 ? 144 : 176, std::byte{0xff});
+        block[0] = block[2] = block[3] = std::byte{};
+        block[1] = std::byte{0x3c};
+        for (int value : {-127, 0, 127}) {
+            auto y = matvec_k(type, block, Vec(256, value));
+            if (y.size() != 1 || y[0] != float(value * int(peak) * 63 * 256))
+                throw std::runtime_error("Incorrect K-block sum");
+        }
+    }
+}
+#endif
+
 int main() {
+#ifdef __APPLE__
+    k_group_extremes();
+#endif
     row_splits();
     // FP16 scales 0.5 and 2.0 with signed values at opposite block boundaries.
     std::array<std::byte, 68> blocks{};

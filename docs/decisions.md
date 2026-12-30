@@ -161,3 +161,7 @@ Test two approaches separately. Scale private slots within actual headroom, then
 ## 2026-12-30 · Include the shared projection in overlap mode
 
 Run the read-only shared branch beside the routed expert group when `--overlap` is enabled. Both branches join before the output is reduced, including on errors. Keeping separate vectors and applying the shared contribution last preserves the original floating-point addition order. The [four matched profiles](tuning.md#overlap-the-shared-expert-with-demand-reads) showed shorter combined expert time in both launch orders for both prompts. Keep the existing sequential schedule available for comparison.
+
+## 2026-12-30 · Reduce integer groups once per block
+
+Keep two NEON integer accumulators through all eight Q4_K or Q5_K groups. Even the largest Q5_K block fits in signed 32 bits. Sum the lanes before applying floating-point scales in the original order. The [interleaved comparison](tuning.md#same-process-kernel-comparison) favored this change in both orders. Keep four prefetch candidates because widening the search increased unused reads with little change to decoder time.

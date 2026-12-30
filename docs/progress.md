@@ -441,3 +441,7 @@ Verified all 384 generated IDs through a follow-up and reset in the standalone p
 ## 2026-12-30 · Integer vector reduction screen
 
 Verified 1,536 exact row results and every reference choice on four paired profiles. A long attention interval in one control confounded the largest difference. Retained the [full results](tuning.md#delay-the-integer-reduction-in-q4_k-and-q5_k) and set up a same-process test with alternating kernel order.
+
+## 2026-12-30 · Verified vector reductions
+
+Adopted the integer reduction after all 64 paired kernel timings improved and all outputs matched. Rebuilt the engine and verified 1,536 rows against b13791. Added boundary cases for maximal quantized products and both activation signs. Kept the current prediction cutoff after two small, inconclusive gains. [Measurements](tuning.md#same-process-kernel-comparison)

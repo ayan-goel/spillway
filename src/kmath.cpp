@@ -36,7 +36,9 @@ template<bool five>
 float affine(const std::uint8_t* w, const KInput& a, float sum) {
     const auto* meta = w + 4;
     const auto* low = w + (five ? 48 : 16);
-    int dot = 0, bias = 0;
+    int bias = 0;
+    int32x4_t sums[2]{};
+
     for (int g = 0; g < 8; ++g) {
         // Each Q4_K/Q5_K superblock packs eight six-bit scales and minima
         // into twelve bytes. The second quartet borrows the first one's high bits.
@@ -52,9 +54,13 @@ float affine(const std::uint8_t* w, const KInput& a, float sum) {
             }
             partial = vdotq_s32(partial, vreinterpretq_s8_u8(q), vld1q_s8(a.values + g*32 + j));
         }
-        dot += scale * vaddvq_s32(partial);
+        // Independent lanes postpone the horizontal sum until all eight
+        // groups are scaled. Even Q5_K is bounded by 31*128*63*256,
+        // so integer regrouping preserves the exact dot product.
+        sums[g%2] = vmlaq_n_s32(sums[g%2], partial, scale);
         bias += minimum * a.sums[g];
     }
+    const int dot = vaddvq_s32(vaddq_s32(sums[0], sums[1]));
     float d = half(w) * a.scale, m = half(w+2) * a.scale;
     // The two formats have different accumulation order in the ARM reference.
     if constexpr (five) return sum + (d * dot - m * bias);

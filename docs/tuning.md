@@ -172,3 +172,25 @@ The [four pairs at 2,048 slots](results/lanes-2048.json) used the same concurren
 | Prose | Control | 11.23 | 11.37 | 58.98 / 57.63 | 17.05 / 17.16 |
 
 The first prose pair recorded a 47.9% throughput difference. The unchanged attention stage accounted for 24.66 ms of the roughly 42 ms difference per step. Background CPU also reached 269% in the control. The other order gained 1.2%. On the quieter code pair the combined expert interval barely changed. These data alone do not isolate the kernel's contribution.
+
+### Same-process kernel comparison
+
+To separate arithmetic from disk waits and changing system load, the [interleaved check](results/integer-reduction.json) compared the previous implementation at `8735162` and the candidate in one process. It used the first 16 expert slices from the layer 0 gate and layer 3 down tensors. Two warmup passes preceded 32 paired passes per format. Each pass used a new sinusoidal activation. Both kernels evaluated the same 16 slices four times, with the first kernel alternating each pass. Every output had to match before recording the pair.
+
+| Matrix | Previous median µs | Vector median µs | Faster passes |
+| --- | ---: | ---: | ---: |
+| Q4_K gate | 38.34 | 31.20 | 32 of 32 |
+| Q5_K down | 42.56 | 32.67 | 32 of 32 |
+
+Each row in the raw array contains the GGML type, zero-based pass and the two elapsed times in nanoseconds for 64 products each. The table uses the median per-product time to limit the influence of scheduling spikes. The order-specific median ratios were 1.229× for Q4_K and 1.302–1.303× for Q5_K. Both the interleaved fixture and the rebuilt engine's 1,536 reference row checks ran at normal pressure with zero swap growth. The smaller kernel time is repeatable even though overlapping demand reads absorb much of that gain in a full decoder.
+
+## Speculative reads when the top four are resident
+
+A [separate 2,048-slot experiment](results/idle-2048.json) tried the first missing expert among ranks five and six only when all four earlier candidates were already resident. The true router still selected all experts. The control used the shared expert schedule before the vector reduction change.
+
+| Trace | First | Control steps/s | Candidate steps/s | Extra useful reads | Extra unused reads |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Code | Control | 10.98 | 11.14 | 328 | 110 |
+| Prose | Candidate | 11.28 | 11.37 | 253 | 109 |
+
+All choices, routes and demand misses agreed. All four processes recorded normal pressure and zero swap growth. Gains of 1.4% and 0.8% came with about 200 MiB of extra reads per trace. The reverse comparisons did not complete within the quiet window. Keep the four-candidate cutoff.

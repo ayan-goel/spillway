@@ -146,3 +146,46 @@ class LargePoolTests(unittest.TestCase):
             self.assertEqual(pair["ratio"], runs[candidate]["metrics"]["steps_per_sec"] /
                              runs["control"]["metrics"]["steps_per_sec"])
         return [pair["runs"] for pair in data]
+
+    def test_interleaved_integer_reductions_have_both_orders_and_exact_rows(self):
+        from statistics import median
+        data = load("integer-reduction.json")
+        for run in data.values():
+            self.check_conditions(run["memory"], run["host"])
+        exact = data["reference"]["rows"]
+        self.assertEqual(len(exact), 12)
+        self.assertTrue(all(line.endswith("mismatches 0 max error 0") for line in exact))
+        samples = data["interleaved"]["rows"]
+        self.assertEqual([(t,i) for t,i,a,b in samples], [(t,i) for t in (12,13) for i in range(32)])
+        self.assertTrue(all(a>0 and b>0 for t,i,a,b in samples))
+        for kind in (12,13):
+            for order in (0,1):
+                # Pair on the same activation before taking the median to
+                # avoid weighting unusually slow passes more heavily.
+                ratios = [a/b for t,i,a,b in samples if t==kind and i%2==order]
+                self.assertEqual(median(ratios), data["interleaved"]["ratios"][str(kind)][order])
+
+    def test_idle_forecasts_alter_reads_but_preserve_routes_and_choices(self):
+        pairs = load("idle-2048.json")
+        self.assertEqual([(p["label"], p["first"]) for p in pairs], [("code","control"), ("prose","idle")])
+        for pair in pairs:
+            label = pair["label"]
+            trace = load(f"routes/{label}.json")
+            path, = (ROOT/"repeats").glob(f"0-{label}-*.pair.json")
+            cpu = json.loads(path.read_text())["samples"]["reference"]
+            runs = pair["runs"]
+            for run in runs.values():
+                self.check_conditions(run["memory"], run["host"])
+                self.assertEqual(run["slots"], 2048)
+                rows = run["steps"]
+                self.assertEqual([r["next"] for r in rows], [r["next"] for r in cpu])
+                check_retention(trace, rows, 2048, "overlap")
+                prefix = sum(t["prompt"] for t in trace)
+                self.assertEqual(report(rows, prefix), run["stages"])
+                self.assertEqual(run["metrics"]["steps_per_sec"],
+                                 (64-prefix)*1e9 / sum(r["ns"] for r in rows[prefix:]))
+            for a,b in zip(runs["idle"]["steps"], runs["control"]["steps"], strict=True):
+                self.assertGreaterEqual(a["issued"]-b["issued"], a["useful"]-b["useful"])
+                self.assertGreaterEqual(a["useful"], b["useful"])
+            self.assertEqual(pair["ratio"], runs["idle"]["metrics"]["steps_per_sec"] /
+                             runs["control"]["metrics"]["steps_per_sec"])
