@@ -285,3 +285,7 @@ Stopped the waiting normal-only job. The replacement CPU comparison accepts norm
 ## 2026-12-29 · Completed monitored CPU comparison
 
 The first matched budgeted code replay passed all prediction checks. At warning pressure with zero swap growth, Spillway measured 6.73 tokens/s and 2.44 GB peak RSS versus 2.94 tokens/s and 5.94 GB for eight-thread llama.cpp CPU. The reference ran first. Kept the pilot separate from the scheduled repeated trials.
+
+## 2026-12-29 · First completed Metal control
+
+With only the vocabulary head on Metal for each engine, the reference-first code pair measured 7.21 vs 2.55 tokens/s. Both recordings showed warning pressure and zero swap growth. Peak RSS was 2.43 vs 5.36 GB. The CPU-only reference remains the faster of the two monitored llama.cpp pilots. Queued the reverse order and independent two-turn comparison.

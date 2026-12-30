@@ -2,7 +2,7 @@
 
 Spillway runs [Qwen3.5-35B-A3B](https://huggingface.co/Qwen/Qwen3.5-35B-A3B) from a 22 GB GGUF on an 18 GiB Mac. It is an experimental C++20 inference engine for Apple silicon with a bounded expert cache, predictive SSD reads and an optional Metal output layer. It runs offline after the model download. The engine has no llama.cpp dependency.
 
-**First 35B comparison** · On a 12-core M3 Pro, Spillway with predictive reads and a Metal vocabulary projection reached **6.10–8.44 tokens/s**, versus **3.92–4.34** for eight-thread llama.cpp CPU on the same file. Each of four short paired replays was 1.51–2.16× faster. All 256 next-token predictions matched. These are single trials per input. Memory pressure interrupted the llama.cpp Metal baseline. [Raw samples and limits](docs/moe.md#first-combined-results) · [Progress](docs/progress.md)
+**First 35B comparison** · On a 12-core M3 Pro, Spillway with predictive reads and a Metal vocabulary projection reached **6.10–8.44 tokens/s**, versus **3.92–4.34** for eight-thread llama.cpp CPU on the same file. Each of four short paired replays was 1.51–2.16× faster. All 256 next-token predictions matched. These are single trials per input. A separate [output-only Metal comparison](docs/benchmarks.md#matched-metal-output-on-code) completed at warning pressure with zero swap growth. [Raw samples and limits](docs/moe.md#first-combined-results) · [Progress](docs/progress.md)
 
 ## Build and run
 
@@ -43,6 +43,7 @@ The CPU handles the hybrid recurrent and attention layers and the routed experts
 
 | Experiment | Observed result |
 | --- | --- |
+| [35B with both output layers on Metal](docs/benchmarks.md#matched-metal-output-on-code) | 7.21 vs 2.55 tokens/s on code. One reference-first pair at warning pressure, zero swap growth. |
 | [35B code replay under a 16 GB budget](docs/benchmarks.md#first-completed-comparison-under-the-16-gb-budget) | 6.73 vs 2.94 tokens/s for eight-thread llama.cpp CPU. Peak RSS 2.44 vs 5.94 GB. One pair at warning pressure, zero swap growth. |
 | [35B two-turn generation](docs/long.md#first-two-turn-generation) | Spillway generated 128 tokens per reply at 6.34 tokens/s across both turns. No paired reference completed. |
 | [35B hybrid vs eight-thread llama.cpp CPU](docs/moe.md#first-combined-results) | 1.51× synthetic, 2.16× prose, 1.56× math and 1.88× code. 384 total expert slots. |

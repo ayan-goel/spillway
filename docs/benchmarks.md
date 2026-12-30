@@ -214,3 +214,14 @@ The pinned release can compile Metal libraries at backend registration even with
 | Spillway hybrid | 6.73 | 2.44 | 0.91 | 13.40 | 12.89 |
 
 Spillway decoded **2.29×** as fast in this single pair. Both ran at warning pressure throughout the full host checks. Swap held at 2,056.69 MiB. RSS includes resident mapped pages, so a higher RSS can coexist with a lower private footprint. Treat this observation separately from normal-pressure trials. The launch order may favor Spillway through filesystem caching. These data establish neither a repeated speed ratio nor a comparison with llama.cpp Metal.
+
+### Matched Metal output on code
+
+**Warning pressure (level 2), 0 MiB swap growth.** In the [first output-only pair](results/pairs/code-head-warning.json) both engines put the vocabulary projection on Metal and ran the repeating layers on CPU. The reference log confirmed 1/41 layers offloaded, zero repeating layers and a 397.86 MiB Metal model buffer. Serial shader preparation was part of process startup. Decode began after warmup and reset. All 64 greedy choices matched each other and the separate CPU reference.
+
+| Engine | Decode tokens/s | Peak RSS (GB) | Observed peak footprint (GB) | Peak host estimate (GB) | Process seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| llama.cpp b13791, output on Metal | 2.55 | 5.36 | 0.31 | 13.98 | 29.00 |
+| Spillway, output on Metal | 7.21 | 2.43 | 0.91 | 13.45 | 11.57 |
+
+This was one reference-first code replay of 15 prompt and 49 timed IDs with a ratio of **2.82×**. Swap stayed at 2,056.69 MiB. The eight-thread CPU reference was faster than this particular llama.cpp Metal configuration in its separate pilot. Use the stronger CPU result when estimating the gain over the fastest measured reference for this workload. Repeat in both orders before generalizing.

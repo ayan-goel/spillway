@@ -51,12 +51,21 @@ class PairTests(unittest.TestCase):
         self.assertEqual(pair["reference"][0], "build/context/pair-ref-1")
 
     def test_monitored_cpu_replay(self):
+        self.check_monitored("code-cpu-warning", 0)
+
+    def test_monitored_output_head_replay(self):
+        self.check_monitored("code-head-warning", 1)
+
+    def check_monitored(self, name, layers):
         import json
         from bench.archive_pair import verify_readings
         from bench.conditions import summary
         from bench.memory import verify
-        data = json.loads(Path("docs/results/pairs/code-cpu-warning.json").read_text())
+        data = json.loads(Path(f"docs/results/pairs/{name}.json").read_text())
         trace = json.loads(Path("docs/results/routes/code.json").read_text())
+        self.assertEqual(data.get("metal_layers", 0), layers)
+        if layers:
+            self.assertEqual(data["metal_mib"], 397.86)
         baseline = data["host"][data["first"]][0]["swap"]
         for engine in ("native", "reference"):
             verify(data["memory"][engine])
