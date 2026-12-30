@@ -321,3 +321,7 @@ Verified the scheduled code and prose pairs at warning pressure with zero swap g
 ## 2026-12-30 · Completed the balanced CPU study
 
 Verified all 16 pairs from the frozen schedule, including both launch orders twice per workload. All 1,024 predictions matched and all 16 ratios exceeded one. The median gain was 2.49×, with a lower median when Spillway ran first. All pairs encountered warning pressure. Fifteen recorded zero swap growth and one recorded 186.69 MiB. The two interrupted attempts were excluded and repeated. The next tests use the two held-out conversations.
+
+## 2026-12-30 · Held-out generation
+
+The two unused prompts matched all 512 independently generated IDs. Orchard measured 6.13 vs 2.31 tokens/s with the reference first. Library measured 6.68 vs 3.95 with Spillway first. Both ran at warning pressure with no measurable swap growth. Kept the two pairs separate from the queue regression case.

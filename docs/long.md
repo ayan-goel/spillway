@@ -105,3 +105,21 @@ Spillway now computes partial softmax sums using the eight-thread reference's KV
 | llama.cpp b13791, eight CPU threads | 14.31 / 15.79 | 3.07 / 2.45 | 2.72 | 6.22 | 13.00 |
 
 The ratio of unrounded rates was **2.18×**. This was a single pair on the prompt used to diagnose the bug. It demonstrates that the repaired implementation can match a two-turn trajectory. Independent prompts and repeated trials are needed to estimate how often the gain holds. The original fixed-ID replication series keeps its earlier binaries so this change cannot affect results mid-study.
+
+## Held-out conversations
+
+Neither of these prompts was used to diagnose or tune the attention correction. The December 30 pairs used the same checkpoint, 384-slot hybrid engine and eight-thread b13791 CPU reference as the corrected queue trial. Both engines generated the same 512 visible IDs across the two conversations. Each of the four replies reached its 128-token cap. Matching output shows agreement with the reference, without establishing that an answer was complete or factually correct.
+
+**Warning pressure (level 2), 0 MiB swap growth in both pairs.** The rates include 254 post-first tokens per engine per conversation. Peak RSS values use decimal GB.
+
+| Prompt | First engine | Final position | Spillway tokens/s | llama.cpp tokens/s | Ratio | Peak RSS, Spillway / reference |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [Orchard arithmetic](results/orchard-cpu-matched.json) | llama.cpp | 363 | 6.13 | 2.31 | 2.66× | 2.42 / 6.23 |
+| [Library story](results/library-cpu-matched.json) | Spillway | 347 | 6.68 | 3.95 | 1.69× | 2.43 / 6.40 |
+
+| Prompt | Spillway time to first token, turns 1 / 2 (s) | llama.cpp time to first token, turns 1 / 2 (s) |
+| --- | ---: | ---: |
+| Orchard | 8.82 / 6.90 | 20.61 / 18.73 |
+| Library | 7.82 / 7.02 | 17.91 / 17.27 |
+
+Each prompt ran once in one order. Prompt and launch order therefore vary together. The reference ran faster on the story than on the arithmetic task. The two speed ratios describe those particular runs. They do not establish the fastest possible llama.cpp configuration or behavior near the 2,048-step context limit.

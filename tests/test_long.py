@@ -81,3 +81,24 @@ class LongTests(TestCase):
             self.assertEqual(row["pressure"][-1], 2)
             self.assertTrue(row["cleanup"]["reaped"])
             self.assertNotIn("rates", row)
+
+    def test_held_out_conversations_reproduce_each_measured_pair(self):
+        import json
+        from pathlib import Path
+        from bench.archive_pair import verify_readings
+        from bench.conditions import summary
+        from bench.memory import verify
+        for label, first in [("orchard", "reference"), ("library", "native")]:
+            trial = json.loads(Path(f"docs/results/{label}-cpu-matched.json").read_text())
+            self.assertEqual(trial["first"], first)
+            host = trial["host"]
+            prompts = [list(map(int, arg.split(","))) for arg in host[first][0]["args"][4:]]
+            for name in ("native", "reference"):
+                verify_readings(host[name], host[first][0]["swap"])
+                verify(trial["memory"][name])
+                turns = trial["samples"][name]["turns"]
+                self.assertEqual([len(t["output"]) for t in turns], [128, 128])
+            measured = metrics(trial["samples"]["native"], trial["samples"]["reference"], prompts, 128)
+            self.assertEqual(measured["steps"], 254)
+            for key, value in {**measured, **summary(trial["memory"])}.items():
+                self.assertEqual(trial[key], value)

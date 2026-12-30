@@ -4,7 +4,7 @@ Spillway runs [Qwen3.5-35B-A3B](https://huggingface.co/Qwen/Qwen3.5-35B-A3B) fro
 
 **16 paired replays on a 12-core M3 Pro** · Spillway beat eight-thread llama.cpp CPU in all 16 pairs, with a **2.49× median speedup**. Both engines used the same Q4_K_M file and matched all 1,024 next-token predictions. Peak resident memory reached 2.44 GB for Spillway and 6.50 GB for llama.cpp. All runs saw warning pressure. Fifteen pairs had zero swap growth and one recorded 187 MiB. [Results by input and launch order](docs/benchmarks.md#monitored-replication-series)
 
-In a separate [two-turn conversation](docs/long.md#matched-two-turn-generation), both engines independently generated the same 256 tokens. Spillway decoded at **5.94 vs 2.72 tokens/s** at warning pressure with zero swap growth. [Progress](docs/progress.md)
+In two [held-out conversations](docs/long.md#held-out-conversations), both engines independently generated the same 512 tokens. Spillway decoded **2.66× faster on arithmetic and 1.69× faster on a story**. Each ran once at warning pressure with zero swap growth. [Progress](docs/progress.md)
 
 ## Build and run
 
@@ -23,7 +23,7 @@ model=.local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf
 build/spillway-run "$model" --prefetch --metal-head --tokens 12 "What is the capital of France?"
 ```
 
-The default is a single turn with greedy decoding, 384 expert slots (696 MiB of payload) and up to 32 generated tokens per reply. Use `--interactive` in place of the prompt to keep a conversation across lines. The new 35B limit is **2,048 model steps** across all turns. The longest measured conversation used 340 steps. The standalone executable does not monitor system pressure. Use AC power with memory headroom.
+The default is a single turn with greedy decoding, 384 expert slots (696 MiB of payload) and up to 32 generated tokens per reply. Use `--interactive` in place of the prompt to keep a conversation across lines. The 35B limit is **2,048 model steps** across all turns. The longest measured conversation used 363 steps. The standalone executable does not monitor system pressure. Use AC power with memory headroom.
 
 | Option | Effect |
 | --- | --- |
