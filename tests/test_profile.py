@@ -49,3 +49,15 @@ class ProfileTests(unittest.TestCase):
                 profile("code", "frequency", lambda: Host(True, 4, False, False, 60, 10),
                         slots=96, root=Path(root))
             capture.assert_called_once()
+
+    def test_overlap_reserves_four_slots_and_verifies_predictor_work(self):
+        from bench.profile import check_retention, check_pair
+        trace = [{"layers": [list(range(8)), list(range(8))]} for _ in range(2)]
+        rows = [dict(next=1, issued=4, useful=3, misses=16, layers=t["layers"]) for t in trace]
+        # With 16 total slots and four staged, only 12 demand slots remain.
+        check_retention(trace, rows, 16, "overlap")
+        check_pair(rows, rows)
+        for field in ("next", "issued", "useful", "misses", "layers"):
+            altered = [dict(rows[0], **{field: None}), rows[1]]
+            with self.assertRaises(ValueError):
+                check_pair(rows, altered)

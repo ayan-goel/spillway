@@ -49,11 +49,8 @@ Vec Qwen35::experts(unsigned layer, const std::string& p, const Vec& x, StageClo
     for (unsigned i = 0; i < 8; ++i) picked[i] = scores[ids[i]];
     vDSP_sve(picked.data(), 1, &selected, picked.size());
     clock.mark(Stage::route);
-    auto slots = cache_.acquire(layer, ids);
-    clock.mark(Stage::reads);
     std::array<Vec, 8> results;
-    parallel_eight(8, [&](unsigned i) {
-        auto slot = slots[i];
+    auto compute = [&](unsigned i, Bytes slot) {
         constexpr auto stride = ExpertReader::gate_bytes;
         auto gate = matvec_k(12, slot.first(stride), x);
         auto up = matvec_k(12, slot.subspan(stride, stride), x);
@@ -62,14 +59,23 @@ Vec Qwen35::experts(unsigned layer, const std::string& p, const Vec& x, StageClo
         float scale = scores[ids[i]] / selected;
         for (auto& v : out) v *= scale;
         results[i] = std::move(out);
-    });
+    };
+    if (schedule_ == Schedule::overlap) {
+        cache_.acquire(layer, ids, compute);
+    } else {
+        auto slots = cache_.acquire(layer, ids);
+        clock.mark(Stage::reads);
+        parallel_eight(8, [&](unsigned i) { compute(i, slots[i]); });
+    }
 
     // Accumulate in router order even if the parallel workers finished out of order.
     auto result = std::move(results[0]);
     for (unsigned i = 1; i < 8; ++i)
         for (unsigned j = 0; j < 2048; ++j) result[j] += results[i][j];
 
-    clock.mark(Stage::experts);
+    // A worker can compute while another reads. Charging both to separate
+    // wall-clock intervals would overstate the work exposed to the user.
+    clock.mark(schedule_ == Schedule::overlap ? Stage::overlap : Stage::experts);
     auto gate = project(p+"ffn_gate_shexp.weight", x, 512);
     auto up = project(p+"ffn_up_shexp.weight", x, 512);
     for (unsigned i = 0; i < 512; ++i) gate[i] = silu(gate[i]) * up[i];

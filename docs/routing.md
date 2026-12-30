@@ -96,3 +96,11 @@ On December 29, 2026 the M3 Pro completed one pass of each policy per trace with
 | Prose | 48 | 15,360 | 13,093 | 171.96 | 148.14 | 13.85% |
 
 The two traces saved 25.45 and 23.82 ms per step respectively. These timings test the SSD work in isolation. They do not include the CPU cost of selecting victims, and the traces give no basis for switching the larger 384-slot default to frequency eviction.
+
+## Per-expert read and compute overlap
+
+Build `spillway-moe` in the release `build/context` directory. Run `python3 -m bench.overlap` for two paired comparisons each on code and prose, alternating which schedule starts first for each input. Each process uses 384 slots, the same four prediction slots, a Metal output projection and the same model-step timing boundary. The experiment is opt-in and leaves the interactive path unchanged.
+
+The baseline waits until all reads complete before it dispatches the eight expert calculations. In the experimental schedule each worker processes one expert as soon as the corresponding payload is ready. Both reduce results in router order. Check all ordered routes, predictions, miss counts and useful and issued reads at every step. Reject a pair if any differ. Report the combined read and routed computation interval because their wall times now overlap. In the control this interval is the sum of the two stages.
+
+The measured control on code spent 85.65 ms waiting for weights and 11.21 ms computing routed results per step. Even perfect overlap could save at most the latter amount for that profile. Test whether removing the barrier saves enough to cover extra scheduling costs before promoting it.

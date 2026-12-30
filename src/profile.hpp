@@ -7,9 +7,9 @@
 
 namespace spillway {
 
-enum class Stage { residual, forecast, attention, route, reads, experts, shared, output, count };
+enum class Stage { residual, forecast, attention, route, reads, experts, overlap, shared, output, count };
 constexpr std::array<std::string_view, static_cast<unsigned>(Stage::count)> stage_names{
-    "residual", "forecast", "attention", "route", "reads", "experts", "shared", "output"
+    "residual", "forecast", "attention", "route", "reads", "experts", "overlap", "shared", "output"
 };
 
 struct StepProfile {

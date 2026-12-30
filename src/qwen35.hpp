@@ -10,9 +10,11 @@ public:
     // Ten full-attention layers use 20 KiB of KV per position. This limit
     // bounds their combined payload to 40 MiB without changing recurrent state.
     static constexpr unsigned capacity = 2048;
+    enum class Schedule { barrier, overlap };
     using Head = std::function<Vec(std::span<const float>)>;
     explicit Qwen35(const std::filesystem::path& path, unsigned slots, bool prefetch = false,
-                    Head head = {}, Retention policy = Retention::lru);
+                    Head head = {}, Retention policy = Retention::lru,
+                    Schedule schedule = Schedule::barrier);
     Vec step(unsigned id, bool forecast = false, StepProfile* profile = nullptr) {
         return forward(id, forecast, profile, true);
     }
@@ -43,6 +45,7 @@ private:
     unsigned position_ = 0;
     Head output_;
     bool prefetch_;
+    Schedule schedule_;
     bool failed_ = false;
     static constexpr float eps = 1e-6f;
 };

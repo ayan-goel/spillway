@@ -26,11 +26,12 @@ void emit(const std::array<spillway::Choices, 40>& layers) {
 
 int main(int argc, char** argv) try {
     if (argc < 4) {
-        std::cerr << "Usage: spillway-moe MODEL SLOTS [--forecast|--prefetch|--profile-hybrid|--profile-cpu|--profile-frequency] TOKEN_ID...\n";
+        std::cerr << "Usage: spillway-moe MODEL SLOTS [--forecast|--prefetch|--profile-hybrid|--profile-overlap|--profile-cpu|--profile-frequency] TOKEN_ID...\n";
         return 2;
     }
     const std::string_view option(argv[3]);
-    const bool hybrid = option == "--profile-hybrid";
+    const bool overlap = option == "--profile-overlap";
+    const bool hybrid = overlap || option == "--profile-hybrid";
     const bool frequency = option == "--profile-frequency";
     const bool profile = hybrid || frequency || option == "--profile-cpu";
     const bool prefetch = hybrid || option == "--prefetch";
@@ -42,7 +43,9 @@ int main(int argc, char** argv) try {
         head = spillway::make_metal_head(file->data("output.weight"));
     }
     auto policy = frequency ? spillway::Retention::frequency : spillway::Retention::lru;
-    spillway::Qwen35 model(argv[1], parse(argv[2]), prefetch, std::move(head), policy);
+    using Schedule = spillway::Qwen35::Schedule;
+    spillway::Qwen35 model(argv[1], parse(argv[2]), prefetch, std::move(head), policy,
+                           overlap ? Schedule::overlap : Schedule::barrier);
     spillway::StepProfile times;
     std::cout << '[';
     int start_index = (forecast || prefetch || profile) ? 4 : 3;

@@ -329,3 +329,7 @@ The two unused prompts matched all 512 independently generated IDs. Orchard meas
 ## 2026-12-30 · Hybrid profile and per-expert completion
 
 The [384-slot code profile](results/profile-code-hybrid-384.json) measured 85.65 ms of exposed reads (57.7%), 35.40 ms of attention (23.9%) and 11.21 ms of routed expert math (7.6%) per generated step. Warning pressure, zero swap growth. Excluded the prose attempt after a CPU stop with 75.37 MiB of observed swap growth. The cache can now notify a consumer for each ready slot. The byte comparison passed for demand reads, successful predictions, false predictions, hits and eviction. A throwing consumer caused the cache to reject later use.
+
+## 2026-12-30 · Experimental overlap in the profiler
+
+Connected the independent slot callbacks to the routed expert calculation in the diagnostic tool. The control and candidate share the same runtime, quantization and output head. A paired test rejects changes in expert order, predictions, cache misses or speculative reads. The cache, stage and pairing tests passed. Queued both schedules in both orders after stable paging.
