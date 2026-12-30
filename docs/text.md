@@ -33,3 +33,5 @@ Enter one message per line. The process retains recurrent state, key/value histo
 ### Independent expert scheduling
 
 Add `--overlap` to process each selected expert as its weights become available. The tested configuration pairs it with `--prefetch --metal-head` and the default 384 slots. The original scheduling mode remains the default. Run `python3 -m bench.check_chat` on the M3 Pro after a release build to compare both turns and the first answer after `/reset` against saved llama.cpp CPU tokens. This check includes the tokenizer, chat template and interactive input handling.
+
+The [standalone run](results/interactive-overlap.json) matched the reference's first 128 tokens, its 128-token follow-up and the original 128 tokens again after reset. Peak RSS was 2.42 GB. The Mac reported warning pressure and 0 MiB swap growth. This is a correctness check with a repeated turn, separate from the throughput comparisons.

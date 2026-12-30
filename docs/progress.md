@@ -341,3 +341,7 @@ Code measured 6.49 model steps/s with the barrier and 6.66 with per-expert dispa
 ## 2026-12-30 · Overlap measured in both orders
 
 All four matched replays favored independent dispatch, by 2.69–4.75%. Median improvement was 3.07% at equal slot count. Three pairs encountered warning pressure with zero swap growth. One was normal with the earlier 0.0025 MiB rounding artifact. Added an opt-in standalone flag and a guarded test that exercises the interactive interface and reset.
+
+## 2026-12-30 · Interactive overlap validation
+
+The release CLI with prefetch, Metal output and overlap reproduced all 384 expected tokens, including the repeated first answer after resetting the conversation. Peak RSS was 2.42 GB at warning pressure with zero swap growth.

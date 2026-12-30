@@ -88,3 +88,16 @@ class OverlapTests(TestCase):
             run.return_value = "\n".join([*outputs, outputs[1]])
             with self.assertRaises(ValueError):
                 check("queue", Path(tmp)/"bad", lambda: None)
+
+    def test_standalone_cli_record_matches_reference_and_reset(self):
+        from bench.memory import verify
+        from bench.archive_pair import verify_readings
+        root = Path("docs/results")
+        actual = json.loads((root/"interactive-overlap.json").read_text())
+        fixture = json.loads((root/"queue-cpu-matched.json").read_text())
+        first, second = fixture["samples"]["reference"]["turns"]
+        self.assertEqual(actual["replies"], [first["output"], second["output"], first["output"]])
+        verify(actual["memory"])
+        verify_readings(actual["host"], actual["host"][0]["swap"])
+        for flag in ("--interactive", "--prefetch", "--metal-head", "--overlap"):
+            self.assertIn(flag, actual["host"][0]["args"])
