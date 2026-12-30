@@ -129,3 +129,14 @@ Private mode stores each slot in anonymous memory. For a second experiment, map 
 Compare `python3 -m bench.profile code overlap --slots N` across private budgets using the same binary and checkpoint. Build the release `spillway-moe` target in `build/context` first. The wide-cache experiment uses `python3 -m bench.profile code mapped --slots 3157`. At an equal slot count the difference between these two modes is how expert bytes are backed. Both use LRU, four speculative slots, independent expert work and the same Metal head.
 
 Check the ordered route at every layer and the next token at every position against the recorded traces and CPU reference. Compare actual misses to the budget-specific LRU replay. Report peak memory, pressure, swap growth, and the full model-step rate on the 49-position suffix. The diagnostic timer excludes argmax. A claim about decode throughput needs a separate uninstrumented run including token selection.
+
+### Private capacity pilot
+
+The [first matched settings](results/private-expansion.json) used the same instrumented overlap binary, Metal output and four staging slots. Code had 15 prompt positions and 49 measured steps. The larger allocation ran first. Both runs matched all 64 CPU predictions and 2,560 ordered expert groups. The timer excludes argmax. No language-model speed ratio against llama.cpp follows from this diagnostic.
+
+| Slots | Expert payload (GB) | Suffix misses | Read and expert ms/step | Attention ms/step | Steps/s | RSS (GB) | Pressure | Swap growth (MiB) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| 1,280 | 2.43 | 5,756 | 74.01 | 35.24 | 7.95 | 4.13 | Warning | 0 |
+| 384 | 0.73 | 9,330 | 97.29 | 35.23 | 6.73 | 2.41 | Normal | 0 |
+
+The first preflight recorded 12.19 GB of host use. After reserving another 400 MB, 1,280 was the largest candidate that fit under the 15.5 GB stop. Throughput increased by 18.1% in this single pair. Pressure and background load differed. Recheck in the opposite order before choosing a default.

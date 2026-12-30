@@ -377,3 +377,7 @@ Verified both backing modes against the original 35B GGUF for demand reads, resi
 ## 2026-12-30 · Expansion diagnostic
 
 Added a mapped backing option to the diagnostic decoder and a check against all 64 CPU predictions as well as all 2,560 ordered expert groups. The slot-count and profile tests passed. The new mode is confined to the diagnostic path until measured.
+
+## 2026-12-30 · First measured private capacity increase
+
+Increasing from 384 to 1,280 slots reduced the code trace's combined read and expert interval by 23.28 ms per step. The larger pool measured 7.95 model steps/s at warning pressure vs 6.73 at normal pressure, each with zero swap growth. Both produced all expected expert selections and token predictions. This is a single diagnostic pair. A separate run will measure the reclaimable 3,157-slot pool.

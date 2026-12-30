@@ -37,3 +37,32 @@ class CapacityTests(unittest.TestCase):
         rows[0]["next"] += 1
         with self.assertRaises(ValueError):
             verify_path("code",rows)
+
+    def test_published_private_capacity_replays(self):
+        from bench.profile import report, check_retention
+        from bench.memory import verify
+        from bench.archive_pair import verify_readings
+        root = Path("docs/results")
+        data = json.loads((root/"private-expansion.json").read_text())
+        self.assertEqual([row["slots"] for row in data], [1280,384])
+        self.assertEqual(private_slots(data[0]["host_start_bytes"]), 1280)
+        cpu = json.loads((root/"pairs/code-cpu-warning.json").read_text())["samples"]["reference"]
+        trace = json.loads((root/"routes/code.json").read_text())
+        for row in data:
+            steps = row["steps"]
+            verify(row["memory"])
+            verify_readings(row["host"],row["memory"]["conditions"]["pair_swap_mib"])
+            self.assertEqual([r["next"] for r in steps], [r["next"] for r in cpu])
+            check_retention(trace,steps,row["slots"],row["mode"])
+            self.assertEqual(report(steps,15),row["stages"])
+            self.assertEqual(sum(r["misses"] for r in steps[15:]),row["metrics"]["misses"])
+            self.assertAlmostEqual(49e9/sum(r["ns"] for r in steps[15:]),row["metrics"]["steps_per_sec"])
+
+    def test_profile_export_rejects_interrupted_attempt(self):
+        from tempfile import TemporaryDirectory
+        from bench.archive_profile import collect
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/"cleanup.json").write_text("{}")
+            with self.assertRaises(ValueError):
+                collect(root, "code", 384, "overlap")
