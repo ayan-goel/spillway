@@ -325,3 +325,7 @@ Verified all 16 pairs from the frozen schedule, including both launch orders twi
 ## 2026-12-30 · Held-out generation
 
 The two unused prompts matched all 512 independently generated IDs. Orchard measured 6.13 vs 2.31 tokens/s with the reference first. Library measured 6.68 vs 3.95 with Spillway first. Both ran at warning pressure with no measurable swap growth. Kept the two pairs separate from the queue regression case.
+
+## 2026-12-30 · Hybrid profile and per-expert completion
+
+The [384-slot code profile](results/profile-code-hybrid-384.json) measured 85.65 ms of exposed reads (57.7%), 35.40 ms of attention (23.9%) and 11.21 ms of routed expert math (7.6%) per generated step. Warning pressure, zero swap growth. Excluded the prose attempt after a CPU stop with 75.37 MiB of observed swap growth. The cache can now notify a consumer for each ready slot. The byte comparison passed for demand reads, successful predictions, false predictions, hits and eviction. A throwing consumer caused the cache to reject later use.

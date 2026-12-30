@@ -2,6 +2,7 @@
 #include "expert_io.hpp"
 #include "math.hpp"
 #include "prefetch.hpp"
+#include <functional>
 #include <list>
 #include <memory>
 #include <utility>
@@ -40,7 +41,10 @@ public:
     std::size_t useful() const { return useful_; }
     // Views expire on the next call. The serial decoder must finish all
     // consumers of a layer before requesting the next layer.
-    std::array<Bytes, 8> acquire(unsigned layer, const Choices& ids);
+    // Consumers run concurrently. They may write only their own result and
+    // must leave publication to the caller after the whole group succeeds.
+    using Consumer = std::function<void(unsigned, Bytes)>;
+    std::array<Bytes, 8> acquire(unsigned layer, const Choices& ids, const Consumer& consume = {});
     std::size_t misses() const { return misses_; }
 
 private:

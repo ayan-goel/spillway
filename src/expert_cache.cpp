@@ -34,13 +34,17 @@ void ExpertCache::predict(unsigned layer, const Choices& guesses) {
     }
 }
 
-std::array<Bytes, 8> ExpertCache::acquire(unsigned layer, const Choices& ids) {
+std::array<Bytes, 8> ExpertCache::acquire(unsigned layer, const Choices& ids,
+                                         const Consumer& consume) {
     if (failed_) throw std::runtime_error("Cache invalid after failed read");
     // A failed reservation may already have recycled a previous slot.
     failed_ = true;
     auto group = table_.reserve(layer, ids);
     std::array<Bytes, 8> views;
-    std::array<ExpertRead, 8> reads;
+    std::array<ExpertRead, 8> reads{};
+    std::array<unsigned, 8> demand{};
+    std::array<unsigned, 8> staged;
+    staged.fill(Prefetch::limit);
     unsigned n = 0;
     for (unsigned i = 0; i < ids.size(); ++i) {
         auto [slot, hit] = group[i];
@@ -48,20 +52,31 @@ std::array<Bytes, 8> ExpertCache::acquire(unsigned layer, const Choices& ids) {
         if (!hit) {
             const auto index = pending_.find(layer, ids[i]);
             if (index == Prefetch::limit) {
-                reads[n++] = {layer, ids[i], buffer};
+                demand[n++] = i;
+                reads[i] = {layer, ids[i], buffer};
             } else {
                 // Promote by swapping views, never copying a 1.8 MiB payload.
                 std::swap(buffer, buffers_[capacity_ + index]);
+                staged[i] = index;
                 ++useful_;
             }
             ++misses_;
         }
         views[i] = buffer;
     }
-    parallel_eight(n, [&](unsigned i) { reader_.read(reads[i]); });
+    if (consume) {
+        // Each worker can start the matrix products while slower reads are
+        // in flight. All reservations and buffer swaps precede dispatch.
+        parallel_eight(8, [&](unsigned i) {
+            if (!reads[i].slot.empty()) reader_.read(reads[i]);
+            else if (staged[i] != Prefetch::limit) pending_.wait_for(staged[i]);
+            consume(i, views[i]);
+        });
+    } else {
+        parallel_eight(n, [&](unsigned i) { reader_.read(reads[demand[i]]); });
+    }
+    // INVARIANT: publish no layer results if a read or consumer failed.
     pending_.join();
-    // INVARIANT: reserved slots are consumable only after all reads succeed.
-    // Poison the cache on failure rather than serving stale or partial data.
     failed_ = false;
     return views;
 }

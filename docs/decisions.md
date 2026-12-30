@@ -147,3 +147,7 @@ A macOS warning can occur far below the byte limit. For new trials, allow levels
 ## 2026-12-29 · Match the eight-thread attention reduction
 
 Use a single online softmax through 256 live KV rows. Above that, divide the padded length by eight to choose chunk boundaries, accumulate only live values and merge unnormalized partial sums in order after rescaling to the shared maximum. This preserves the eight-thread b13791 CPU grouping without requiring extra worker threads. Other thread counts and attention implementations can round differently. Keep the linear attention path and the Metal projection unchanged. See the [split investigation and matched replay](long.md#locating-the-first-score-difference).
+
+## 2026-12-30 · Try starting each expert independently
+
+A layer previously waited for all reads before starting any expert. Give each speculative slot a separate completion group and let a worker consume an individual slot after its read finishes. Reserve all slots and resolve swaps before dispatch. Keep each output separate until every read and callback succeeds, then reduce in router order. The maximum savings from hiding all routed math in the measured code trace is about 11 ms per step before dispatch costs. This needs a measured comparison because the last reader still has to compute its own result.

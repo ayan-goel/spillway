@@ -17,15 +17,18 @@ public:
     Prefetch& operator=(const Prefetch&) = delete;
     ~Prefetch() {
         // An exception during attention may bypass the normal join.
-        dispatch_group_wait(group_, DISPATCH_TIME_FOREVER);
-        dispatch_release(group_);
+        for (auto group : groups_) {
+            dispatch_group_wait(group, DISPATCH_TIME_FOREVER);
+            dispatch_release(group);
+        }
     }
 
     void enqueue(const ExpertRead& request) {
         if (size_ >= limit) throw std::logic_error("Prediction batch full");
-        auto& job = jobs_[size_++];
+        const auto index = size_++;
+        auto& job = jobs_[index];
         job = {&reader_, request, nullptr};
-        dispatch_group_async_f(group_, dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0),
+        dispatch_group_async_f(groups_[index], dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0),
                                &job, [](void* context) noexcept {
             auto& current = *static_cast<Job*>(context);
             try { current.reader->read(current.request); }
@@ -41,11 +44,15 @@ public:
         return limit;
     }
 
+    void wait_for(unsigned index) const {
+        if (index >= size_) throw std::logic_error("Missing prefetch");
+        dispatch_group_wait(groups_[index], DISPATCH_TIME_FOREVER);
+        if (jobs_[index].error) std::rethrow_exception(jobs_[index].error);
+    }
+
     void join() {
-        if (!size_) return;
-        dispatch_group_wait(group_, DISPATCH_TIME_FOREVER);
-        for (unsigned i = 0; i < size_; ++i)
-            if (jobs_[i].error) std::rethrow_exception(jobs_[i].error);
+        // Even unused predictions own their buffers until the read finishes.
+        for (unsigned i = 0; i < size_; ++i) wait_for(i);
         size_ = 0;
     }
     unsigned size() const { return size_; }
@@ -58,7 +65,12 @@ private:
     };
     const ExpertReader& reader_;
     std::array<Job, limit> jobs_{};
-    dispatch_group_t group_ = dispatch_group_create();
+    // Independent completion allows each consumer to wait only on its slot.
+    std::array<dispatch_group_t, limit> groups_ = [] {
+        std::array<dispatch_group_t, limit> result;
+        for (auto& group : result) group = dispatch_group_create();
+        return result;
+    }();
     unsigned size_ = 0;
 };
 
