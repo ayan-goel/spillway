@@ -10,6 +10,7 @@ using namespace spillway;
 namespace {
 struct Batch {
     const ExpertReader& reader;
+    bool split;
     std::array<ExpertRead, 8> requests{};
     std::array<std::exception_ptr, 8> errors{};
 };
@@ -19,7 +20,7 @@ void fetch(void* context, std::size_t i) noexcept {
     // the barrier so no outstanding reader retains a dangling slot.
     auto& batch = *static_cast<Batch*>(context);
     try {
-        batch.reader.read(batch.requests[i]);
+        batch.reader.read(batch.requests[i], batch.split);
     } catch (...) {
         batch.errors[i] = std::current_exception();
     }
@@ -50,7 +51,7 @@ std::vector<Step> load(std::istream& input) {
 int main(int argc, char** argv) try {
     if (argc != 4) return 2;
     const std::string mode(argv[3]);
-    if (mode != "parallel" && mode != "serial") return 2;
+    if (mode != "parallel" && mode != "serial" && mode != "split") return 2;
     std::ifstream input(argv[2]);
     auto plan = load(input);
     ExpertReader reader(argv[1]);
@@ -63,13 +64,13 @@ int main(int argc, char** argv) try {
         for (unsigned layer = 0; layer < step.size(); ++layer) {
             const auto& ids = step[layer];
             if (ids.empty()) continue;
-            Batch batch{reader};
+            Batch batch{reader, mode == "split" && ids.size() <= 2};
             for (std::size_t i = 0; i < ids.size(); ++i)
                 batch.requests[i] = {layer, ids[i], std::span(storage).subspan(
                     i * ExpertReader::slot_bytes, ExpertReader::slot_bytes)};
             // Only the current layer's misses may overlap. The next layer's
             // routing decision is unavailable during a real demand read.
-            if (mode == "parallel" && ids.size() > 1)
+            if (mode != "serial" && ids.size() > 1)
                 dispatch_apply_f(ids.size(), queue, &batch, fetch);
             else
                 for (std::size_t i = 0; i < ids.size(); ++i) fetch(&batch, i);

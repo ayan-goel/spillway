@@ -74,6 +74,9 @@ int main(int argc, char** argv) try {
     for (unsigned layer : {0u, 3u, 39u}) {
         for (unsigned id : {0u, 127u, 255u}) {
             reader.read({layer, id, slot});
+            std::vector<std::byte> concurrent(ExpertReader::slot_bytes);
+            reader.read({layer, id, concurrent}, true);
+            if (concurrent != slot) throw std::runtime_error("Projection reads changed bytes");
             auto pos = slot.begin();
             for (auto part : {"gate", "up", "down"}) {
                 auto data = model.data("blk." + std::to_string(layer) + ".ffn_" + part + "_exps.weight");

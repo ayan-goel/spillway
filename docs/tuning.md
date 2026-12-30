@@ -33,3 +33,24 @@ python3 -m bench.long orchard 0 128 reference --overlap --slots 768
 ```
 
 The examples use 768 total Spillway slots, four reserved for prediction. The reference uses its own memory management under the same physical limit. In the short test both processes perform an untimed warmup, clear the context, then consume the same 64 inputs. A valid pair requires 64 identical greedy choices, complete memory records and placement evidence for Metal. The timed suffix includes argmax. The conversation test generates each reply independently and checks every output ID before reporting a ratio.
+
+## Parallel projection reads
+
+For each layer, the storage replay removes cache hits and the expert reads covered by predictions. The remaining IDs match the 1,280-slot profiles at every position. Both modes fetch different experts concurrently. The control reads each expert's gate, up and down projections in sequence. The candidate also reads these three disjoint regions concurrently when just one or two experts remain. Larger groups already supply several outstanding requests.
+
+To reproduce the plan, build `read-trace` and `spillway-moe` in `build`. Use `python3 -m bench.check_moe code 64 384 --forecast` and pass its saved samples to `python3 -m bench.storage --forecast PATH_TO_SAMPLES_JSON --label code --slots 1280`. Repeat for prose. The original forecast run's capacity does not affect routing. The replay simulates 1,276 resident and four staging slots with eight scratch buffers.
+
+| Trace | First mode | Demand reads | Sequential projections, ms/step | Concurrent projections, ms/step | Pressure |
+| --- | --- | ---: | ---: | ---: | --- |
+| Code | Sequential | 3,582 | 55.99 | 46.78 | Normal |
+| Code | Concurrent | 3,582 | 53.36 | 47.62 | Warning |
+| Prose | Concurrent | 2,975 | 46.73 | 41.55 | Warning |
+| Prose | Sequential | 2,975 | 47.13 | 40.63 | Warning |
+
+[Samples and memory readings](results/projection-replay.json) include all 49 code or 48 prose suffix intervals per process. Each mean includes all waits. A CPU guard interruption invalidated the first reverse code attempt, so that pair restarted from scratch. Peak RSS was under 18 MB. No completed process grew swap. The replay excludes prefetch traffic, model math and pressure from a populated cache. Only a full decoder test can show how much of this saving survives overlap.
+
+### Metal vocabulary experiment
+
+The same [sample file](results/projection-replay.json) includes a separate Q6_K test. A candidate loaded four packed bytes at a time while preserving the 210-byte block layout and integer reduction. Each process checked all 248,320 logits against CPU output on six input vectors. One warmup preceded five timed dispatches. The median reduces the influence of isolated GPU scheduling delays.
+
+In the first order the median moved from 7.31 to 7.25 ms. In reverse order the packed version took 7.39 ms and the control took 8.12 ms. All four processes recorded warning pressure, zero swap growth and under 445 MB of peak RSS. The first pair saved only 0.06 ms and the slower second control accounts for most of the apparent gain. Kept the existing Metal kernel.

@@ -401,3 +401,7 @@ Excluded the 1,280-slot parallel read attempt after the swap stop and confirmed 
 ## 2026-12-30 · Independent overlap drivers
 
 Built separate short replay and two-turn executables for the overlap scheduler. The short comparison now checks saved launch arguments and measured memory before reporting a tuned pair. Tests cover schedule mislabelling and identical input, slot and reference settings. The original barrier executable paths remain unchanged.
+
+## 2026-12-30 · Isolated storage and Metal checks
+
+Splitting the three projections for one or two uncovered experts saved 5.18–9.22 ms per suffix step in four storage comparisons. Added a replay mode and verified every read count against the prior full profiles. The packed Metal kernel preserved the logits but showed little consistent benefit. Kept it out of the decoder. [Method and timings](tuning.md#parallel-projection-reads)

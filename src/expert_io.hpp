@@ -58,7 +58,7 @@ public:
     static constexpr std::size_t slot_bytes = 2 * gate_bytes + down_bytes;
 
     explicit ExpertReader(const std::filesystem::path& path, Backing backing = Backing::direct);
-    void read(const ExpertRead& request) const;
+    void read(const ExpertRead& request, bool split = false) const;
 
 private:
     DirectFile file_;

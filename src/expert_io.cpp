@@ -1,4 +1,5 @@
 #include "expert_io.hpp"
+#include "parallel.hpp"
 #include <cerrno>
 #include <fcntl.h>
 #include <stdexcept>
@@ -73,7 +74,7 @@ ExpertWeights ExpertRead::weights() const {
     return {slot.first(stride), slot.subspan(stride, stride), slot.last(ExpertReader::down_bytes)};
 }
 
-void ExpertReader::read(const ExpertRead& request) const {
+void ExpertReader::read(const ExpertRead& request, bool split) const {
     auto [layer, id, slot, mapped] = request;
     if (layer >= offsets_.size() || id >= 256 || (mapped ? !slot.empty() : slot.size() != slot_bytes))
         throw std::invalid_argument("Invalid expert read");
@@ -86,9 +87,15 @@ void ExpertReader::read(const ExpertRead& request) const {
         file_.map(up, gate_bytes, mapped->up);
         file_.map(down, down_bytes, mapped->down);
     } else {
-        file_.read(gate, slot.first(gate_bytes));
-        file_.read(up, slot.subspan(gate_bytes, gate_bytes));
-        file_.read(down, slot.last(down_bytes));
+        auto fetch = [&](unsigned part) {
+            if (part == 0) file_.read(gate, slot.first(gate_bytes));
+            if (part == 1) file_.read(up, slot.subspan(gate_bytes, gate_bytes));
+            if (part == 2) file_.read(down, slot.last(down_bytes));
+        };
+        // The three projections occupy disjoint ranges. Join all writes
+        // before returning the slot, even if one of the reads failed.
+        if (split) parallel_eight(3, fetch);
+        else for (unsigned part = 0; part < 3; ++part) fetch(part);
     }
 }
 
