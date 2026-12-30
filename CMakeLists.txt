@@ -52,7 +52,7 @@ if(APPLE)
 endif()
 
 if(APPLE)
-    target_sources(spillway PRIVATE src/expert_io.cpp src/kmath.cpp src/expert_cache.cpp src/slots.cpp)
+    target_sources(spillway PRIVATE src/expert_io.cpp src/weight_window.cpp src/kmath.cpp src/expert_cache.cpp src/slots.cpp)
     if(BUILD_TESTING)
         add_executable(expert-tests tests/native/expert_io.cpp)
         target_link_libraries(expert-tests PRIVATE spillway)

@@ -5,12 +5,31 @@
 
 namespace spillway {
 
+enum class Backing { direct, mapped };
+
+class WeightWindow {
+public:
+    WeightWindow() = default;
+    WeightWindow(const WeightWindow&) = delete;
+    WeightWindow& operator=(const WeightWindow&) = delete;
+    ~WeightWindow();
+    std::span<const std::byte> bytes() const { return view_; }
+
+private:
+    friend class DirectFile;
+    void release();
+    std::span<const std::byte> view_;
+    void* base_ = nullptr;
+    std::size_t length_ = 0;
+};
+
 class DirectFile {
 public:
-    explicit DirectFile(const std::filesystem::path& path);
+    explicit DirectFile(const std::filesystem::path& path, Backing backing = Backing::direct);
     ~DirectFile();
     DirectFile(const DirectFile&) = delete;
     DirectFile& operator=(const DirectFile&) = delete;
+    void map(std::size_t offset, std::size_t length, WeightWindow& window) const;
     void read(std::size_t offset, std::span<std::byte> destination) const;
 private:
     int fd_;

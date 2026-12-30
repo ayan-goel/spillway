@@ -151,3 +151,9 @@ Use a single online softmax through 256 live KV rows. Above that, divide the pad
 ## 2026-12-30 · Try starting each expert independently
 
 A layer previously waited for all reads before starting any expert. Give each speculative slot a separate completion group and let a worker consume an individual slot after its read finishes. Reserve all slots and resolve swaps before dispatch. Keep each output separate until every read and callback succeeds, then reduce in router order. The maximum savings from hiding all routed math in the measured code trace is about 11 ms per step before dispatch costs. This needs a measured comparison because the last reader still has to compute its own result.
+
+## 2026-12-30 · Separate expert capacity from private allocations
+
+The first expansion target is 3,157 slots, or 6,000,017,408 bytes of expert payload including four prediction buffers. The code trace predicts 2,699 suffix misses at this size, down from 9,330 at 384 slots. The Mac already used about 13 GB in wired, anonymous and compressed pages at preflight. A 6 GB private allocation would exceed the 15.5 GB stop unless macOS first freed substantial memory.
+
+Test two approaches separately. Scale private slots within actual headroom, then try read-only mappings of the original expert projections. A window maps a page-aligned range, exposes only validated tensor bytes and unmaps the previous range before reuse. A projection-specific read hint requests the pages without locking them. Clean pages can be reclaimed, so a slot hit can still incur storage latency. Measure end-to-end behavior before drawing conclusions from logical reuse.

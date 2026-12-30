@@ -8,13 +8,14 @@
 
 namespace spillway {
 
-DirectFile::DirectFile(const std::filesystem::path& path) {
+DirectFile::DirectFile(const std::filesystem::path& path, Backing backing) {
     fd_ = open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NONBLOCK);
     if (fd_ < 0) throw std::system_error(errno, std::generic_category(), "open");
     struct stat info{};
-    // Apply cache policy to this descriptor only. A second OS-managed cache
-    // would hide read costs and compete with the explicitly allocated slots.
-    if (fstat(fd_, &info) != 0 || fcntl(fd_, F_NOCACHE, 1) != 0 || fcntl(fd_, F_RDAHEAD, 0) != 0) {
+    // Private slots bypass the OS cache to avoid holding two copies.
+    // Mapped windows depend on clean file pages that macOS can reclaim.
+    if (fstat(fd_, &info) != 0 || (backing == Backing::direct && fcntl(fd_, F_NOCACHE, 1) != 0)
+            || fcntl(fd_, F_RDAHEAD, 0) != 0) {
         const int error = errno;
         close(fd_);
         throw std::system_error(error, std::generic_category(), "SSD setup");
