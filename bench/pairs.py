@@ -3,7 +3,6 @@
 from datetime import datetime, timezone
 import json
 from pathlib import Path
-import sys
 
 from .host import Host
 from .reference import GPU_LAYERS, MODELS, capture
@@ -24,16 +23,17 @@ def score(native, reference, ids, prefix):
     return a, b, a/b
 
 
-def commands(ids, slots, hybrid=False, *, layers=0):
+def commands(ids, slots, hybrid=False, *, layers=0, overlap=False):
     programs = ("hybrid", "reference8") if hybrid else ("native", "reference")
     common = [".local/models/"+MODELS["qwen"][0], str(slots), *map(str, ids)]
-    if layers not in GPU_LAYERS or (layers and not hybrid):
-        raise ValueError("Unsupported reference configuration")
+    if layers not in GPU_LAYERS or ((layers or overlap) and not hybrid):
+        raise ValueError("Unsupported pair configuration")
     reference = f"build/context/pair-ref-{layers}" if layers else "build/pair-"+programs[1]
-    return {"native": ["build/pair-"+programs[0], *common], "reference": [reference, *common]}
+    native = "build/tuned/pair-overlap" if overlap else "build/pair-"+programs[0]
+    return {"native": [native, *common], "reference": [reference, *common]}
 
 
-def compare(label, slots, first, hybrid=False, ready=Host.read):
+def compare(label, slots, first, hybrid=False, ready=Host.read, *, layers=0, overlap=False):
     trace = json.loads(Path(f"docs/results/routes/{label}.json").read_text())
     ids = [row["token"] for row in trace]
     prefix = sum(row["prompt"] for row in trace)
@@ -41,7 +41,7 @@ def compare(label, slots, first, hybrid=False, ready=Host.read):
     root = Path(".local/runs") / f"{stamp}-pair-{label}"
     print(root, flush=True)
     baseline = ready().swap
-    binaries = commands(ids, slots, hybrid)
+    binaries = commands(ids, slots, hybrid, layers=layers, overlap=overlap)
     samples = {}
     order = ["native", "reference"]
     if first == "reference":
@@ -54,8 +54,24 @@ def compare(label, slots, first, hybrid=False, ready=Host.read):
         path.mkdir(parents=True)
         args = binaries[name]
         samples[name] = capture(args, path, host, timeout=180, swap_baseline=baseline)
-    print(label, score(samples["native"], samples["reference"], ids, prefix), flush=True)
+    if overlap or layers:
+        # Require measured budget and actual offload evidence before reporting
+        # a tuned pair. Keep the original replay entry points available.
+        from .archive_pair import archive
+        archive(root, label, root/"pair.json", hybrid, first, layers=layers, overlap=overlap)
+    else:
+        print(label, score(samples["native"], samples["reference"], ids, prefix), flush=True)
 
 
 if __name__ == "__main__":
-    compare(sys.argv[1], int(sys.argv[2]), sys.argv[3], "--hybrid" in sys.argv[4:])
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("label", choices=("code", "prose", "math", "synthetic"))
+    parser.add_argument("slots", type=int)
+    parser.add_argument("first", choices=("native", "reference"))
+    parser.add_argument("--hybrid", action="store_true")
+    parser.add_argument("--overlap", action="store_true")
+    parser.add_argument("--metal-layers", type=int, choices=GPU_LAYERS, default=0)
+    opts = parser.parse_args()
+    compare(opts.label, opts.slots, opts.first, opts.hybrid or opts.overlap,
+            layers=opts.metal_layers, overlap=opts.overlap)

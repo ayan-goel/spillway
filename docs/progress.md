@@ -397,3 +397,7 @@ The 1,664-slot attempt hit the swap guard and produced no eligible result. The n
 ## 2026-12-30 · Projection read test under pressure
 
 Excluded the 1,280-slot parallel read attempt after the swap stop and confirmed process exit. Moved the scheduling comparison to a 14.5 MiB scratch buffer. Replaying the previous forecasts with 1,276 resident slots reproduced the miss, issued and useful counts at all 64 positions on each trace.
+
+## 2026-12-30 · Independent overlap drivers
+
+Built separate short replay and two-turn executables for the overlap scheduler. The short comparison now checks saved launch arguments and measured memory before reporting a tuned pair. Tests cover schedule mislabelling and identical input, slot and reference settings. The original barrier executable paths remain unchanged.

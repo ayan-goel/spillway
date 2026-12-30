@@ -83,12 +83,18 @@ struct Engine {
 #ifdef HYBRID
 #include "metal.hpp"
 struct Engine {
-    // The GPU borrows the vocabulary mapping for the whole run. Neither
-    // acquisition nor initialization participates in the steady-state timer.
+    // Build distinct executables so the older barrier measurements stay reproducible.
+#ifdef OVERLAP
+    static constexpr auto schedule = spillway::Qwen35::Schedule::overlap;
+#else
+    static constexpr auto schedule = spillway::Qwen35::Schedule::barrier;
+#endif
+    // Keep the vocabulary mapping alive for the entire GPU pipeline lifetime.
     spillway::ModelFile file;
     spillway::Qwen35 model;
     Engine(const char* path, unsigned slots)
-        : file(path), model(path, slots, true, spillway::make_metal_head(file.data("output.weight"))) {}
+        : file(path), model(path, slots, true, spillway::make_metal_head(file.data("output.weight")),
+                            spillway::Retention::lru, schedule) {}
     void ingest(unsigned token) { model.ingest(token); }
     auto step(unsigned token) { return model.step(token); }
     void reset() { model.reset(); }

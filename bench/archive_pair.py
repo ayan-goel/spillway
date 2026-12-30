@@ -35,7 +35,7 @@ def verify_readings(readings, baseline):
             elapsed = row["seconds"]
 
 
-def archive(root, label, destination, hybrid=False, first=None, *, layers=0):
+def archive(root, label, destination, hybrid=False, first=None, *, layers=0, overlap=False):
     trace = json.loads(Path(f"docs/results/routes/{label}.json").read_text())
     ids = [r["token"] for r in trace]
     prefix = sum(r["prompt"] for r in trace)
@@ -50,7 +50,8 @@ def archive(root, label, destination, hybrid=False, first=None, *, layers=0):
         args = readings[0]["args"]
         # Verify the complete launch contract against the requested pair.
         # A valid hybrid capture must never be relabeled as the CPU-only run.
-        if len(args) != len(ids)+3 or args != commands(ids, int(args[2]), hybrid, layers=layers)[name]:
+        if len(args) != len(ids)+3 or args != commands(
+                ids, int(args[2]), hybrid, layers=layers, overlap=overlap)[name]:
             raise ValueError("Different model, program or inputs")
         if readings[0].get("memory_budget_bytes") != BUDGET:
             raise ValueError("Missing or changed launch budget")
@@ -72,6 +73,8 @@ def archive(root, label, destination, hybrid=False, first=None, *, layers=0):
     rates = score(samples["native"], samples["reference"], ids, prefix)
     evidence = {"label": label, "prefix": prefix, "rates_and_ratio": rates, "host": host,
                 "samples": samples, "memory": memory, **summary(memory)}
+    if overlap:
+        evidence["schedule"] = "overlap"
     if layers:
         log = (root/"reference"/"stderr.log").read_text()
         evidence["metal_layers"] = layers

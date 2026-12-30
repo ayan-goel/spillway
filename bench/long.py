@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 import re
 import subprocess
-import sys
 
 from .conditions import summary
 from .host import Host
@@ -106,15 +105,20 @@ def inputs(label):
     return [list(map(int, row.split())) for row in lines]
 
 
-def compare(label, layers, limit, first, ready=Host.read):
+def turn_commands(prompts, layers, limit, slots=384, overlap=False):
+    native = "build/tuned/turn-overlap" if overlap else "build/context/turn-native"
+    common = [".local/models/"+MODELS["qwen"][0], str(slots), str(limit),
+              *[",".join(map(str, turn)) for turn in prompts]]
+    return {"native": [native, *common], "reference": [f"build/context/turn-ref-{layers}", *common]}
+
+
+def compare(label, layers, limit, first, ready=Host.read, *, slots=384, overlap=False):
     if layers not in GPU_LAYERS or not 2 <= limit <= 256 or first not in ("native", "reference"):
         raise ValueError("Invalid trial settings")
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     folder = Path(".local/runs") / f"{stamp}-long-{label}-{layers}"
     prompts = inputs(label)
-    programs = {"native": "turn-native", "reference": f"turn-ref-{layers}"}
-    common = [".local/models/"+MODELS["qwen"][0], "384", str(limit),
-              *[",".join(map(str, turn)) for turn in prompts]]
+    programs = turn_commands(prompts, layers, limit, slots, overlap)
     captures = {}
     baseline = None
     print(folder, flush=True)
@@ -126,12 +130,12 @@ def compare(label, layers, limit, first, ready=Host.read):
             raise SystemExit(reason)
         stage = folder / name
         stage.mkdir(parents=True)
-        args = ["build/context/"+programs[name], *common]
-        captures[name] = capture(args, stage, h, timeout=600, swap_baseline=baseline)
+        captures[name] = capture(programs[name], stage, h, timeout=600, swap_baseline=baseline)
         if name == "reference":
             size = placement((stage/"stderr.log").read_text(), layers)
             print("Metal weight buffer MiB", size, flush=True)
     result = metrics(captures["native"], captures["reference"], prompts, limit)
+    result.update(slots=slots, schedule="overlap" if overlap else "barrier", first=first, metal_layers=layers)
     result["memory"] = {name: json.loads((folder/name/"memory.json").read_text()) for name in programs}
     result.update(summary(result["memory"]))
     (folder/"result.json").write_text(json.dumps(result, indent=2)+"\n")
@@ -140,4 +144,12 @@ def compare(label, layers, limit, first, ready=Host.read):
 
 
 if __name__ == "__main__":
-    compare(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4])
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("label", choices=QUESTIONS)
+    parser.add_argument("layers", type=int, choices=GPU_LAYERS)
+    parser.add_argument("limit", type=int)
+    parser.add_argument("first", choices=("native", "reference"))
+    parser.add_argument("--slots", type=int, default=384)
+    parser.add_argument("--overlap", action="store_true")
+    compare(**vars(parser.parse_args()))

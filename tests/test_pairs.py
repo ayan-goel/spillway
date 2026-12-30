@@ -78,3 +78,14 @@ class PairTests(unittest.TestCase):
                        [row["token"] for row in trace], sum(row["prompt"] for row in trace))
         self.assertEqual(list(result), data["rates_and_ratio"])
         self.assertEqual(summary(data["memory"]), {"pressure": "warning", "swap_growth_mib": 0})
+
+    def test_overlap_changes_only_native_schedule_for_any_placement(self):
+        from bench.pairs import commands
+        for layers in (0, 12, 24):
+            control = commands([7]*64, 768, True, layers=layers)
+            args = commands([7]*64, 768, True, layers=layers, overlap=True)
+            self.assertEqual(args["native"][0], "build/tuned/pair-overlap")
+            self.assertEqual(args["native"][1:], control["native"][1:])
+            self.assertEqual(args["reference"], control["reference"])
+        with self.assertRaises(ValueError):
+            commands([7]*64, 768, overlap=True)

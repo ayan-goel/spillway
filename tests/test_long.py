@@ -130,3 +130,15 @@ class LongTests(TestCase):
                     log.replace("41/41", "40/41")):
             with self.assertRaises(ValueError):
                 placement(bad, 41)
+
+    def test_overlap_uses_the_same_turns_and_reference(self):
+        from bench.long import turn_commands
+        prompts = [[11, 22], [33, 44]]
+        args = turn_commands(prompts, 12, 128, 768, True)
+        self.assertEqual(args["native"][0], "build/tuned/turn-overlap")
+        self.assertEqual(args["reference"][0], "build/context/turn-ref-12")
+        self.assertEqual(args["native"][1:], args["reference"][1:])
+        self.assertEqual(args["native"][2:], ["768", "128", "11,22", "33,44"])
+        original = turn_commands(prompts, 0, 128)
+        self.assertEqual(original["native"][0], "build/context/turn-native")
+        self.assertEqual(original["native"][2], "384")

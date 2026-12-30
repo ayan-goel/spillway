@@ -20,3 +20,16 @@ All four processes recorded normal pressure, zero swap growth and at most 4.13 G
 The first test above 1,280 slots selected 1,664 slots, or 3.16 GB of payload, from 11.74 GB of starting host use. It [stopped during code](results/rows-1664-stop.json) after 271.81 MiB of system swap growth at warning pressure. Peak host use reached 15.27 GB and process RSS reached 4.56 GB. The guard confirmed exit in 106 ms. No speed is reported. Preflight headroom alone cannot predict reclaim or compression on this Mac. Hold the next kernel experiments at the 1,280 slots that completed both traces.
 
 A later [1,280-slot run](results/split-1280-stop.json) also hit the swap guard. The parallel-read candidate started at 11.22 GB of host use with normal pressure. Pressure rose to warning and swap grew 256.875 MiB. The process exited in 114 ms. The control never started, so there is no timing pair. The 1,280-slot setting is conditional on available memory, even when the starting host estimate is lower than in a previous successful run.
+
+## Compare an overlap build with llama.cpp
+
+Build the [reference drivers](benchmarks.md) and [conversation tools](long.md) first. Then run `sh bench/build_overlap.sh`. The new drivers live under `build/tuned` to keep the original barrier executables intact. Pass the same slot count and use the same placement for both orders of each comparison.
+
+```sh
+python3 -m bench.pairs code 768 native --overlap
+python3 -m bench.pairs code 768 reference --overlap
+python3 -m bench.pairs code 768 native --overlap --metal-layers 12
+python3 -m bench.long orchard 0 128 reference --overlap --slots 768
+```
+
+The examples use 768 total Spillway slots, four reserved for prediction. The reference uses its own memory management under the same physical limit. In the short test both processes perform an untimed warmup, clear the context, then consume the same 64 inputs. A valid pair requires 64 identical greedy choices, complete memory records and placement evidence for Metal. The timed suffix includes argmax. The conversation test generates each reply independently and checks every output ID before reporting a ratio.

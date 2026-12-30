@@ -119,3 +119,13 @@ class ArchiveTests(unittest.TestCase):
         data = json.loads(self.out.read_text())
         self.assertEqual(data["pressure"], "warning")
         self.assertEqual(data["swap_growth_mib"], 5)
+
+    def test_overlap_driver_cannot_be_relabelled_as_barrier(self):
+        self.fixture(True)
+        log = self.root/"native/host.jsonl"
+        log.write_text(log.read_text().replace("build/pair-hybrid", "build/tuned/pair-overlap"))
+        with self.assertRaises(ValueError):
+            archive(self.root, "code", self.out, True)
+        with redirect_stdout(io.StringIO()):
+            archive(self.root, "code", self.out, True, overlap=True)
+        self.assertEqual(json.loads(self.out.read_text())["schedule"], "overlap")
