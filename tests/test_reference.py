@@ -79,7 +79,7 @@ class ReferenceTests(unittest.TestCase):
 
     def test_pressure_terminates_only_the_owned_child(self):
         host = Host(True, 1, False, False, 50, 0)
-        with tempfile.TemporaryDirectory() as temp, patch.object(Host, "read", return_value=replace(host, pressure=2)):
+        with tempfile.TemporaryDirectory() as temp, patch.object(Host, "read", return_value=replace(host, pressure=4)):
             with patch("bench.reference.subprocess.Popen") as launch:
                 child = launch.return_value
                 child.pid = 123

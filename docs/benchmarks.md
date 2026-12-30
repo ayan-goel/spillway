@@ -12,7 +12,7 @@ The parent samples during loading, warmup and generation, with 25 ms sleeps betw
 
 The code replay compares 384 total Spillway expert slots (696 MiB including four staging slots) and the Metal head with eight-thread llama.cpp, one GPU output layer, CPU-mapped experts, no repacking, batch one and a 128-position context. Both use the same checkpoint and inputs. The 22.02 GB mapping describes virtual file ranges. It does not determine RAM use. The first budgeted comparison also waits for three normal readings 15 seconds apart, below 170% background CPU and 13.3 GB of system use, leaving room for startup.
 
-The launch record includes `memory_budget_bytes`. Each process writes `memory.json` with the thresholds, peak bytes and sample count. Paired archives and successful conversation results include both records. Older results without these measurements predate this protocol. All previous power, call, workload, pressure, swap and disk stops still apply.
+The launch record includes `memory_budget_bytes`. Each process writes `memory.json` with the thresholds, peak bytes and sample count. Paired archives and successful conversation results include both records. Older results without these measurements predate this protocol. Power, call, workload, swap and disk stops still apply. The pressure rule is described below.
 
 ## Reference results on the M3 Pro
 
@@ -109,7 +109,9 @@ Use warm sessions, one untimed pass then five paired runs per prompt, alternatin
 
 Run `python3 -m bench.host` from the checkout. It reads AC power, memory pressure, audio/call assertions, process CPU, swap and disk space without changing system settings. Builds and busy collectors block immediately. Background use of at least three cores prevents launch and stops a running test after two consecutive readings. Six cores of background work stop it immediately. The log records CPU use as a percentage of one core, excluding the benchmark process. Review background use and repeat runs in quieter conditions before claiming a speedup. Audio assertions are conservative indicators and can miss calls. Check the calendar and active workload independently before starting.
 
-A pressure level other than normal, less than 40 GiB free or new swap of at least 256 MiB disqualifies a run. Existing swap is recorded separately because it can persist after the load has stopped. These are host protection limits, not performance targets.
+As of the evening of December 29, both engines can start and continue at macOS pressure 1 (normal) or 2 (warning). A run that encounters a warning keeps the warning label even if pressure later falls. Level 4 (critical), unknown pressure, loss of AC power, less than 40 GiB of disk space or at least 256 MiB of swap growth disqualifies a run. The 15.5 GB memory stop still applies. Earlier interrupted runs remain excluded.
+
+Each GGUF capture samples pressure, swap and the current power source alongside memory, with 25 ms sleeps between probes. It also runs the full workload checks approximately every two seconds. Stops happen on detection, subject to scheduling and system calls. Each engine's memory record includes the peak pressure and the starting, final and highest swap readings in MiB. Growth is the maximum increase over the lower of the pair and process starting values. Use the worse pressure and larger swap increase when labelling a pair. Report warning runs separately because compression and paging can affect throughput.
 
 ## Later comparison with Qnow
 

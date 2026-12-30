@@ -1,10 +1,11 @@
 """Apply the same decimal memory budget to each measured engine."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import os
 import time
 
-from .darwin import host_bytes, process_bytes
+from .darwin import host_bytes, process_bytes, conditions
+from .conditions import Conditions, validate
 
 BUDGET = 16_000_000_000
 # Leave room for allocations between observations. macOS treats RLIMIT_RSS
@@ -22,6 +23,7 @@ class Memory:
     peak_host_bytes: int = 0
     samples: int = 0
     rss_confirmed: bool = False
+    conditions: Conditions = field(default_factory=Conditions)
 
     def check(self):
         # Footprint, host use and RSS overlap on unified memory. Summing
@@ -54,6 +56,7 @@ class Memory:
     def wait(self, child, duration):
         until = time.monotonic() + duration
         while True:
+            self.conditions.observe(*conditions())
             try:
                 self.record(*process_bytes(child.pid), host_bytes())
             except ProcessLookupError:
@@ -79,6 +82,7 @@ class Memory:
 
 
 def verify(data):
+    validate(data.get("conditions", {}))
     if data.get("limit_bytes") != BUDGET or data.get("stop_bytes") != STOP:
         raise ValueError("Inconsistent memory budget")
     if data.get("rss_confirmed") is not True or data.get("samples", 0) < 1:

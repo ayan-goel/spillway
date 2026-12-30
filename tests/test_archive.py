@@ -27,7 +27,9 @@ class ArchiveTests(unittest.TestCase):
             (folder/"host.jsonl").write_text(json.dumps(dict(host, args=args, memory_budget_bytes=16_000_000_000))+"\n"+json.dumps(dict(host, seconds=2))+"\n")
             memory = dict(limit_bytes=16_000_000_000, stop_bytes=15_500_000_000, samples=2,
                           peak_rss_bytes=101, peak_footprint_bytes=99, peak_host_bytes=120,
-                          rss_confirmed=True)
+                          rss_confirmed=True, conditions=dict(peak_pressure=1, label="normal",
+                              swap_start_mib=10, pair_swap_mib=10, swap_last_mib=10,
+                              swap_peak_mib=10, swap_growth_mib=0))
             (folder/"memory.json").write_text(json.dumps(memory))
             rows = [dict(token=int(i), next=0, ns=100000000) for i in self.ids]
             (folder/"samples.json").write_text(json.dumps(rows))
@@ -98,3 +100,22 @@ class ArchiveTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             archive(self.root, "code", self.out, True)
         self.assertFalse(self.out.exists())
+
+    def test_warned_pair_is_labelled_even_if_final_reading_recovers(self):
+        self.fixture(True)
+        ref = self.root/"reference"
+        path = ref/"host.jsonl"
+        rows = list(map(json.loads, path.read_text().splitlines()))
+        rows[0]["pressure"] = 2
+        path.write_text("\n".join(map(json.dumps, rows))+"\n")
+        with self.assertRaises(ValueError):
+            archive(self.root, "code", self.out, True)
+        path = ref/"memory.json"
+        memory = json.loads(path.read_text())
+        memory["conditions"].update(label="warning", peak_pressure=2, swap_peak_mib=15, swap_growth_mib=5)
+        path.write_text(json.dumps(memory))
+        with redirect_stdout(io.StringIO()):
+            archive(self.root, "code", self.out, True)
+        data = json.loads(self.out.read_text())
+        self.assertEqual(data["pressure"], "warning")
+        self.assertEqual(data["swap_growth_mib"], 5)

@@ -46,6 +46,6 @@ class ProfileTests(unittest.TestCase):
                 profile("code", "frequency", lambda: host, slots=96, root=Path(root))
             self.assertEqual(capture.call_args.args[0][2:4], ["96", "--profile-frequency"])
             with self.assertRaises(SystemExit):
-                profile("code", "frequency", lambda: Host(True, 2, False, False, 60, 10),
+                profile("code", "frequency", lambda: Host(True, 4, False, False, 60, 10),
                         slots=96, root=Path(root))
             capture.assert_called_once()

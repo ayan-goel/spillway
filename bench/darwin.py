@@ -36,3 +36,45 @@ def process_bytes(pid):
         error = c.get_errno()
         raise OSError(error, os.strerror(error))
     return info[8], max(info[9], info[30])
+
+
+@cache
+def power_interfaces():
+    io = c.CDLL("/System/Library/Frameworks/IOKit.framework/IOKit")
+    cf = c.CDLL("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")
+    io.IOPSCopyPowerSourcesInfo.restype = c.c_void_p
+    io.IOPSGetProvidingPowerSourceType.argtypes = [c.c_void_p]
+    io.IOPSGetProvidingPowerSourceType.restype = c.c_void_p
+    cf.CFStringGetCString.argtypes = [c.c_void_p, c.c_char_p, c.c_long, c.c_uint32]
+    cf.CFStringGetCString.restype = c.c_bool
+    cf.CFRelease.argtypes = [c.c_void_p]
+    cf.CFRelease.restype = None
+    return io, cf
+
+
+def on_ac():
+    io, cf = power_interfaces()
+    snapshot = io.IOPSCopyPowerSourcesInfo()
+    if not snapshot:
+        return False
+    try:
+        source = io.IOPSGetProvidingPowerSourceType(snapshot)
+        text = c.create_string_buffer(32)
+        return bool(source and cf.CFStringGetCString(source, text, len(text), 0x08000100)
+                    and text.value == b"AC Power")
+    finally:
+        cf.CFRelease(snapshot)
+
+
+def conditions():
+    # Query native counters at the memory sampling cadence. Spawning sysctl
+    # and pmset for every sample would compete with the timed processes.
+    system = interfaces()[0]
+    level = c.c_int()
+    swap = (c.c_uint64 * 4)()
+    for key, data in ((b"kern.memorystatus_vm_pressure_level", level), (b"vm.swapusage", swap)):
+        size = c.c_size_t(c.sizeof(data))
+        if system.sysctlbyname(key, c.byref(data), c.byref(size), None, 0) or size.value != c.sizeof(data):
+            raise RuntimeError("Missing pressure or swap reading")
+    # Darwin xsw_usage stores total, available and used bytes in that order.
+    return on_ac(), level.value, swap[2]/2**20

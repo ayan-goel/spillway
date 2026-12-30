@@ -12,7 +12,7 @@ python3 -m bench.long queue 0 128 native
 python3 -m bench.long queue 4 128 reference
 ```
 
-The arguments are conversation label (`queue`, `orchard`, `library`), reference GPU layer count (0, 1, 4, 12), maximum tokens per answer, and which process starts first. Check each run's logs before increasing GPU placement. Only run with normal pressure on a quiet Mac on AC, outside calls. All normal benchmark guards remain active.
+The arguments are conversation label (`queue`, `orchard`, `library`), reference GPU layer count (0, 1, 4, 12), maximum tokens per answer, and which process starts first. Check each run's logs before increasing GPU placement. Use a quiet Mac on AC outside calls. Apply the [shared pressure and swap rules](benchmarks.md) and label any warning-level run.
 
 ## Method
 

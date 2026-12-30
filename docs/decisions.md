@@ -139,3 +139,7 @@ Each of the 40 router matrices in the pinned GGUF has 256 rows of 2,048 float32 
 ## 2026-12-29 · Measure physical use while allowing large mappings
 
 Spillway and llama.cpp both rely on file-backed weights. Rejecting a large virtual range would disqualify both before they touched most of the file. Use the same live resident, footprint and system checks for both. Keep the macOS warning-pressure stop independent of the byte limits because the host can become constrained well below the benchmark budget. Freeze new memory-instrumented series separately from the earlier runs.
+
+## 2026-12-29 · Label warning pressure and stop at critical
+
+A macOS warning can occur far below the byte limit. For new trials, allow levels 1 and 2 under the same rules for both engines. Preserve pressure peaks and transient swap growth in every memory record. Read pressure, swap and power directly during memory sampling to catch short excursions between the slower process-list checks. Stop on critical or unknown pressure, swap growth of 256 MiB, loss of AC or the existing memory and workload limits. Keep earlier results distinct.

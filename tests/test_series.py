@@ -20,7 +20,9 @@ class SeriesTests(TestCase):
         (folder/"host.jsonl").write_text("".join(json.dumps(x)+"\n" for x in log))
         memory = dict(limit_bytes=16_000_000_000, stop_bytes=15_500_000_000, samples=2,
                       peak_rss_bytes=101, peak_footprint_bytes=99, peak_host_bytes=120,
-                      rss_confirmed=True)
+                      rss_confirmed=True, conditions=dict(peak_pressure=1, label="normal",
+                              swap_start_mib=1, pair_swap_mib=1, swap_last_mib=1,
+                              swap_peak_mib=1, swap_growth_mib=0))
         (folder/"memory.json").write_text(json.dumps(memory))
         rows = [dict(token=int(x), next=3, ns=100000) for x in args[3:]]
         (folder/"samples.json").write_text(json.dumps(rows))

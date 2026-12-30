@@ -37,7 +37,7 @@ def statistics_for(runs):
 
 
 def ready_until(deadline, baseline=None):
-    # No timed work on battery, during calls or under pressure. Two quiet
+    # No timed work on battery, during calls or at critical pressure. Two quiet
     # readings reduce startup races with short-lived background jobs.
     clear = False
     while time.time() < deadline:

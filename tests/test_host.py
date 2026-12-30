@@ -11,13 +11,13 @@ class HostTests(unittest.TestCase):
         self.assertIsNone(self.ready.blocker())
 
     def test_preflight_rejects_resource_conflicts(self):
-        for key, value in (("ac", False), ("pressure", 2), ("pressure", 4),
+        for key, value in (("ac", False), ("pressure", 0), ("pressure", 3), ("pressure", 4),
                            ("call", True), ("busy", True), ("free_gib", 39)):
             with self.subTest(key=key):
                 self.assertTrue(replace(self.ready, **{key: value}).blocker())
 
     def test_pressure_is_reported_even_if_background_load_also_spikes(self):
-        self.assertEqual(replace(self.ready, pressure=2, busy=True).blocker(), "memory pressure")
+        self.assertEqual(replace(self.ready, pressure=4, busy=True).blocker(), "memory pressure")
 
     def test_swap_growth(self):
         self.assertTrue(replace(self.ready, swap=400).blocker(self.ready.swap))
@@ -49,6 +49,14 @@ class HostTests(unittest.TestCase):
         self.assertTrue(spike.blocker())
         self.assertIsNone(spike.blocker(self.ready.swap, previous_high=False))
         self.assertTrue(spike.blocker(self.ready.swap, previous_high=True))
-        for change in (dict(busy=True), dict(call=True), dict(pressure=2), dict(ac=False),
+        for change in (dict(busy=True), dict(call=True), dict(pressure=4), dict(ac=False),
                        dict(background_cpu_pct=600), dict(swap=500)):
             self.assertTrue(replace(spike, **change).blocker(self.ready.swap, previous_high=False))
+
+    def test_warning_permits_launch_and_decode_but_keeps_other_stops(self):
+        warning = replace(self.ready, pressure=2)
+        self.assertIsNone(warning.blocker())
+        self.assertIsNone(warning.blocker(warning.swap))
+        for change in (dict(ac=False), dict(call=True), dict(busy=True),
+                       dict(swap=384), dict(pressure=4), dict(pressure=8)):
+            self.assertTrue(replace(warning, **change).blocker(warning.swap))

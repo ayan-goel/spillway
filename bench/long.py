@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 
+from .conditions import summary
 from .host import Host
 from .reference import MODELS, capture
 
@@ -126,6 +127,7 @@ def compare(label, layers, limit, first, ready=Host.read):
             print("Metal weight buffer MiB", size, flush=True)
     result = metrics(captures["native"], captures["reference"], prompts, limit)
     result["memory"] = {name: json.loads((folder/name/"memory.json").read_text()) for name in programs}
+    result.update(summary(result["memory"]))
     (folder/"result.json").write_text(json.dumps(result, indent=2)+"\n")
     print(result, flush=True)
     return result

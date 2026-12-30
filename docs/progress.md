@@ -277,3 +277,7 @@ Spillway completed the code replay at 6.47 tokens/s with 2.44 GB peak RSS. The o
 ## 2026-12-29 · CPU reference startup
 
 Removed unused Metal registration from the CPU-only reference process through the upstream device-count setting. A fixture verified isolation from the parent, Spillway and the GPU reference. The next CPU comparison uses reference-first order and waits for four normal readings 15 seconds apart under 150% background CPU and 12 GB estimated host use. Runtime guard thresholds remain unchanged.
+
+## 2026-12-29 · Warning-aware measurements
+
+Stopped the waiting normal-only job. The replacement CPU comparison accepts normal and warning pressure on both sides. A live child fixture verified shutdown at critical pressure before the next full host check. Tests also cover recovered warnings, transient swap growth, battery power and interference from the collector.

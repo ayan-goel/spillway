@@ -34,7 +34,7 @@ class RepeatTests(TestCase):
         from bench.repeat import trial
         from bench.host import Host
         with TemporaryDirectory() as d, patch("bench.repeat.capture") as launch:
-            for host in (Host(False, 1, False, False, 60, 0), Host(True, 2, False, False, 60, 0),
+            for host in (Host(False, 1, False, False, 60, 0), Host(True, 4, False, False, 60, 0),
                          Host(True, 1, True, False, 60, 0)):
                 with self.assertRaises(RuntimeError):
                     trial(Path(d), "code", "native", lambda baseline: host)

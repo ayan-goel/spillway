@@ -90,7 +90,7 @@ signal.pause()
             child.poll.return_value = None
             child.wait.side_effect = [subprocess.TimeoutExpired("test", 2),
                                       subprocess.TimeoutExpired("test", 5), -signal.SIGKILL]
-            with patch.object(Host, "read", return_value=Host(True, 2, False, False, 50, 0)):
+            with patch.object(Host, "read", return_value=Host(True, 4, False, False, 50, 0)):
                 with self.assertRaisesRegex(RuntimeError, "memory pressure"):
                     capture(["dummy"], Path(temp), host)
             result = json.loads((Path(temp) / "cleanup.json").read_text())

@@ -5,6 +5,8 @@ import re
 import shutil
 import subprocess
 
+from .conditions import ALLOWED, SWAP_STOP_MIB
+
 
 def output(*args):
     return subprocess.check_output(args, text=True)
@@ -71,13 +73,13 @@ class Host:
             return "battery power"
         if self.call:
             return "possible call or audio activity"
-        # Only normal pressure (1) permits a run. Unknown levels fail closed.
-        if self.pressure != 1:
+        # Warnings are recorded. Critical and unknown levels still stop the run.
+        if self.pressure not in ALLOWED:
             return "memory pressure"
         if self.free_gib < 40:
             return "less than 40 GiB disk headroom"
         # Existing swap can persist for days. New paging affects other applications.
-        if starting_swap is not None and self.swap - starting_swap >= 256:
+        if starting_swap is not None and self.swap - starting_swap >= SWAP_STOP_MIB:
             return "swap grew by at least 256 MiB"
         if self.busy:
             return "other workload"

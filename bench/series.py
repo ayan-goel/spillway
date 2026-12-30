@@ -9,6 +9,7 @@ import time
 from .archive_pair import archive
 from .pairs import commands
 from .memory import BUDGET, verify
+from .conditions import ALLOWED
 from .repeat import ready_until, schedule, statistics_for, trial
 
 
@@ -31,7 +32,7 @@ def check_attempts(root):
 def resume(root, deadline, count, *, layers=0):
     root.mkdir(parents=True, exist_ok=True)
     manifest = root/"inputs.json"
-    stamp = {**fingerprint(layers), "memory_budget_bytes": BUDGET}
+    stamp = {**fingerprint(layers), "memory_budget_bytes": BUDGET, "allowed_pressure": list(ALLOWED)}
     if manifest.exists():
         if json.loads(manifest.read_text()) != stamp:
             raise ValueError("Binaries or traces changed during replication")

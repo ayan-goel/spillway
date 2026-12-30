@@ -67,6 +67,8 @@ def capture(args, directory, initial, timeout=900, *, swap_baseline=None, plain_
     if memory:
         if reason := initial.blocker() or initial.blocker(swap_baseline):
             raise RuntimeError(reason)
+        memory.conditions.pair_swap_mib = swap_baseline
+        memory.conditions.observe(initial.ac, initial.pressure, initial.swap)
         memory.preflight()
     raw = directory / ("output.txt" if plain_text else "samples.json")
     start = time.monotonic()
@@ -97,6 +99,8 @@ def capture(args, directory, initial, timeout=900, *, swap_baseline=None, plain_
                 current = Host.read(child.pid)
                 elapsed = time.monotonic() - start
                 print(json.dumps({"seconds": elapsed, **asdict(current)}), file=log, flush=True)
+                if memory:
+                    memory.conditions.observe(current.ac, current.pressure, current.swap)
                 reason = current.blocker(swap_baseline, previous_high=previous_high)
                 previous_high = current.high_load
                 if reason or elapsed >= timeout:
