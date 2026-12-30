@@ -405,3 +405,7 @@ Built separate short replay and two-turn executables for the overlap scheduler. 
 ## 2026-12-30 · Isolated storage and Metal checks
 
 Splitting the three projections for one or two uncovered experts saved 5.18–9.22 ms per suffix step in four storage comparisons. Added a replay mode and verified every read count against the prior full profiles. The packed Metal kernel preserved the logits but showed little consistent benefit. Kept it out of the decoder. [Method and timings](tuning.md#parallel-projection-reads)
+
+## 2026-12-30 · Full parallel read comparison
+
+The 768-slot comparison completed both traces with zero swap growth at warning pressure. Code was flat and prose improved by 2.56%. Preserved the default reader schedule and kept the [per-step evidence](tuning.md#full-decoder-at-768-slots). Routed reads and expert work still took 71–73% of each step.

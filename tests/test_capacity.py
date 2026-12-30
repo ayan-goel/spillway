@@ -68,13 +68,19 @@ class CapacityTests(unittest.TestCase):
                 collect(root, "code", 384, "overlap")
 
     def test_row_split_replays_keep_identical_expert_work(self):
+        self.check_profiles("rows-1280.json", 1280, "expansion", "rows")
+
+    def test_parallel_read_replays_keep_identical_expert_work(self):
+        self.check_profiles("split-768.json", 768, "rows", "split")
+
+    def check_profiles(self, filename, slots, control, candidate):
         from bench.profile import report, check_retention
         from bench.archive_pair import verify_readings
         from bench.memory import verify
         from bench.conditions import summary
         root = Path("docs/results")
-        data = json.loads((root/"rows-1280.json").read_text())
-        self.assertEqual([(p["label"],p["first"]) for p in data], [("code","rows"),("prose","expansion")])
+        data = json.loads((root/filename).read_text())
+        self.assertEqual([(p["label"],p["first"]) for p in data], [("code",candidate),("prose",control)])
         for pair in data:
             label = pair["label"]
             trace = json.loads((root/f"routes/{label}.json").read_text())
@@ -87,15 +93,15 @@ class CapacityTests(unittest.TestCase):
             for run in runs.values():
                 verify(run["memory"])
                 verify_readings(run["host"],run["memory"]["conditions"]["pair_swap_mib"])
-                self.assertEqual(run["slots"],1280)
+                self.assertEqual(run["slots"],slots)
                 steps = run["steps"]
-                check_retention(trace,steps,1280,"overlap")
+                check_retention(trace,steps,slots,"overlap")
                 self.assertEqual([r["next"] for r in steps],[r["next"] for r in cpu])
                 self.assertEqual(report(steps,run["prefix"]),run["stages"])
                 suffix = steps[run["prefix"]:]
                 self.assertEqual(len(suffix)*1e9/sum(r["ns"] for r in suffix),run["metrics"]["steps_per_sec"])
             for key in ("misses","issued","useful"):
-                self.assertEqual([r[key] for r in runs["rows"]["steps"]],
-                                 [r[key] for r in runs["expansion"]["steps"]])
-            self.assertEqual(pair["ratio"],runs["rows"]["metrics"]["steps_per_sec"] /
-                             runs["expansion"]["metrics"]["steps_per_sec"])
+                self.assertEqual([r[key] for r in runs[candidate]["steps"]],
+                                 [r[key] for r in runs[control]["steps"]])
+            self.assertEqual(pair["ratio"],runs[candidate]["metrics"]["steps_per_sec"] /
+                             runs[control]["metrics"]["steps_per_sec"])

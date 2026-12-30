@@ -54,3 +54,14 @@ To reproduce the plan, build `read-trace` and `spillway-moe` in `build`. Use `py
 The same [sample file](results/projection-replay.json) includes a separate Q6_K test. A candidate loaded four packed bytes at a time while preserving the 210-byte block layout and integer reduction. Each process checked all 248,320 logits against CPU output on six input vectors. One warmup preceded five timed dispatches. The median reduces the influence of isolated GPU scheduling delays.
 
 In the first order the median moved from 7.31 to 7.25 ms. In reverse order the packed version took 7.39 ms and the control took 8.12 ms. All four processes recorded warning pressure, zero swap growth and under 445 MB of peak RSS. The first pair saved only 0.06 ms and the slower second control accounts for most of the apparent gain. Kept the existing Metal kernel.
+
+### Full decoder at 768 slots
+
+The [full profiles](results/split-768.json) used 764 resident slots plus four staging slots. Both builds already use six attention workers, a Metal vocabulary head and overlapped expert execution. For the candidate, the overlap worker in `ExpertCache::acquire` calls `reader_.read(reads[i], n <= 2)` on uncovered requests. The control uses the existing sequential projections. The two traces reverse the order to expose launch effects. An earlier lone code run lacked a control when its scheduling window closed. Both processes started afresh for the table.
+
+| Trace | First | Control steps/s | Candidate steps/s | Control routed ms | Candidate routed ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Code | Candidate | 7.9825 | 7.9818 | 90.97 | 90.60 |
+| Prose | Control | 8.3012 | 8.5140 | 86.43 | 83.06 |
+
+Each process matched all 64 CPU choices and 2,560 ordered routes. Both builds issued the same number of reads and used the same predictions at every position. All four recorded warning pressure, zero swap growth, peak RSS at most 3.16 GB and host use at most 13.71 GB. The isolated read test had a larger simulated cache and omitted competing prefetch and compute work. Here the candidate was flat on code and gained 2.56% on prose. With one pair per trace, there is insufficient evidence to change the default. The split option remains available to the storage replay.
