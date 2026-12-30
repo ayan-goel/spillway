@@ -1,0 +1,4 @@
+# Keep language statistics focused on the engine and its build files.
+bench/** linguist-detectable=false
+tests/** linguist-detectable=false
+docs/results/** linguist-documentation
