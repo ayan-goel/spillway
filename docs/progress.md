@@ -309,3 +309,7 @@ Fixed the attention reduction and checked it against a double-precision oracle a
 ## 2026-12-29 · First independent replication
 
 The first scheduled synthetic pair matched all predictions at 6.11 versus 3.95 tokens/s. System swap grew by 186.69 MiB at warning pressure during the reference run. Preserved this result and paused between pairs for a stable swapout counter. The replication test checks contiguous scheduled coverage, trace digests, launch arguments, host readings, pressure labels and recomputed ratios.
+
+## 2026-12-29 · Interrupted code replication
+
+The reference exited normally but the final two background CPU readings were 337% and 302% of one core. The guard excluded the attempt before Spillway launched. Peak reference RSS was 5.86 GB at warning pressure with zero swap growth. The retry begins both processes from scratch. The two-minute stability check tracks swapouts independently of transient CPU changes. The original CPU, power, memory, workload and swap checks still apply before and during each capture.
