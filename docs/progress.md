@@ -373,3 +373,7 @@ Started a capacity sweep against the current 384-slot overlap path. The private-
 ## 2026-12-30 · Direct and mapped slot parity
 
 Verified both backing modes against the original 35B GGUF for demand reads, resident hits, predictive hits, incorrect guesses, eviction and consumer failure. The raw-byte fixture used 96 MB peak RSS at warning pressure with zero swap growth. The cache and range fixtures passed, including the independent LRU and frequency replays. No decoding rate is inferred from the fixture.
+
+## 2026-12-30 · Expansion diagnostic
+
+Added a mapped backing option to the diagnostic decoder and a check against all 64 CPU predictions as well as all 2,560 ordered expert groups. The slot-count and profile tests passed. The new mode is confined to the diagnostic path until measured.

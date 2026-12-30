@@ -6,8 +6,8 @@
 namespace spillway {
 
 Qwen35::Qwen35(const std::filesystem::path& path, unsigned slots, bool prefetch, Head head,
-               Retention policy, Schedule schedule)
-    : model_(path), cache_(path, slots, prefetch, policy), output_(std::move(head)),
+               Retention policy, Schedule schedule, Backing backing)
+    : model_(path), cache_(path, slots, prefetch, policy, backing), output_(std::move(head)),
       prefetch_(prefetch), schedule_(schedule) {
     // These dimensions define both recurrent state and expert slot layout.
     // Reject unsupported variants before any layer can consume a tensor.

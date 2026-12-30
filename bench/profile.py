@@ -39,7 +39,7 @@ def check_retention(trace, rows, slots, backend):
         expected = simulate(trace, slots)
     else:
         keys = [layer*256+i for row in trace for layer, ids in enumerate(row["layers"]) for i in ids]
-        flags = iter(misses(keys, slots - (4 if backend in {"hybrid", "overlap"} else 0), "lru"))
+        flags = iter(misses(keys, slots - (4 if backend in {"hybrid", "overlap", "mapped"} else 0), "lru"))
         expected = [sum(next(flags) for group in row["layers"] for _ in group) for row in trace]
     if [row["misses"] for row in rows] != expected:
         raise ValueError("Observed misses differ from retention simulation")
@@ -55,11 +55,11 @@ def check_pair(control, candidate):
 
 
 def profile(label, backend="hybrid", ready=Host.read, *, slots=384,
-            root=Path(".local/runs"), baseline=None):
-    if backend not in {"hybrid", "overlap", "cpu", "frequency"}:
+            root=Path(".local/runs"), baseline=None, binary="build/context/spillway-moe"):
+    if backend not in {"hybrid", "overlap", "mapped", "cpu", "frequency"}:
         raise ValueError("Unknown profile backend")
     trace = json.loads(Path(f"docs/results/routes/{label}.json").read_text())
-    args = ["build/context/spillway-moe", ".local/models/"+MODELS["qwen"][0], str(slots),
+    args = [binary, ".local/models/"+MODELS["qwen"][0], str(slots),
             "--profile-"+backend, *[str(row["token"]) for row in trace]]
     h = ready()
     if reason := h.blocker() or h.blocker(baseline):
@@ -80,7 +80,7 @@ def profile(label, backend="hybrid", ready=Host.read, *, slots=384,
     # Report the same interval for both schedules. Overlap has no separable
     # read wait after the dependency moves into each individual worker.
     result["routed_ms"] = sum(summary[k]["mean_ms"] for k in ("reads", "experts", "overlap") if k in summary)
-    if backend == "overlap":
+    if backend in {"overlap", "mapped"}:
         del result["reads_ms"]
     print(result, flush=True)
     return result
@@ -89,7 +89,7 @@ def profile(label, backend="hybrid", ready=Host.read, *, slots=384,
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("label", choices=["code", "prose", "math", "synthetic"])
-    parser.add_argument("backend", choices=["hybrid", "overlap", "cpu", "frequency"], nargs="?", default="hybrid")
+    parser.add_argument("backend", choices=["hybrid", "overlap", "mapped", "cpu", "frequency"], nargs="?", default="hybrid")
     parser.add_argument("--slots", type=int, default=384)
     args = parser.parse_args()
     profile(args.label, args.backend, slots=args.slots)

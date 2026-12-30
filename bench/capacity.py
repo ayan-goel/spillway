@@ -32,6 +32,18 @@ def inventory(trace, slots):
             "miss_mib_per_step": sum(suffix)*SLOT_BYTES/2**20/(len(trace)-prefix)}
 
 
+def verify_path(label, rows):
+    root = Path("docs/results")
+    trace = json.loads((root/f"routes/{label}.json").read_text())
+    pair, = (root/"repeats").glob(f"0-{label}-*.pair.json")
+    reference = json.loads(pair.read_text())["samples"]["reference"]
+    # Stored routes omit some prompt predictions. The independent CPU
+    # replay supplies every argmax, including the final suffix position.
+    for i, (a, t, r) in enumerate(zip(rows, trace, reference, strict=True)):
+        if t["token"] != r["token"] or a["layers"] != t["layers"] or a["next"] != r["next"]:
+            raise ValueError(f"Different route, input or choice at position {i}")
+
+
 if __name__ == "__main__":
     results = {}
     for label in ("code", "prose", "math", "synthetic"):
