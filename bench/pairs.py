@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 from .host import Host
-from .reference import MODELS, capture
+from .reference import GPU_LAYERS, MODELS, capture
 
 
 def score(native, reference, ids, prefix):
@@ -27,7 +27,7 @@ def score(native, reference, ids, prefix):
 def commands(ids, slots, hybrid=False, *, layers=0):
     programs = ("hybrid", "reference8") if hybrid else ("native", "reference")
     common = [".local/models/"+MODELS["qwen"][0], str(slots), *map(str, ids)]
-    if layers not in (0, 1, 4, 12) or (layers and not hybrid):
+    if layers not in GPU_LAYERS or (layers and not hybrid):
         raise ValueError("Unsupported reference configuration")
     reference = f"build/context/pair-ref-{layers}" if layers else "build/pair-"+programs[1]
     return {"native": ["build/pair-"+programs[0], *common], "reference": [reference, *common]}

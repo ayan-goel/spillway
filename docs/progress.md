@@ -349,3 +349,7 @@ The release CLI with prefetch, Metal output and overlap reproduced all 384 expec
 ## 2026-12-30 · Broader Metal controls
 
 Extended serial shader preparation to the four- and twelve-layer reference builds without changing the upstream library. Checked all four short and long executables for the startup helper and verified that unknown build options fail. Queued the short code screen with the same frozen native binary and reference-first order as the output-only pilot.
+
+## 2026-12-30 · Completed four- and twelve-layer controls
+
+Spillway measured 2.47× and 2.36× the reference speed on the code trace with 4 and 12 GPU layers respectively. All 128 choices matched. Both pairs ran at warning pressure with zero swap growth. The larger setting used 812.11 MiB of mapped Metal weights. Added the 24- and 41-layer controls with the same expert override, input and runtime guards.

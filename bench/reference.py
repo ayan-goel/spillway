@@ -15,6 +15,10 @@ from .memory import Memory, verify
 from .cleanup import ExitUnverified, stop_owned
 
 
+# Count the output head plus repeating layers. Routed experts stay
+# CPU-mapped even at the largest dense offload setting.
+GPU_LAYERS = (0, 1, 4, 12, 24, 41)
+
 MODELS = {
     "small": ("Qwen3-1.7B-Q8_0.gguf", 1_834_426_016, 0),
     "gemma": ("gemma-4-12b-it-Q4_K_M.gguf", 7_121_861_440, 0),

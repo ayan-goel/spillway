@@ -4,8 +4,8 @@ set -eu
 # the CPU study and the standard builds retain upstream startup behavior.
 layers=${1:-1}
 case "$layers" in
-    1|4|12) ;;
-    *) echo "Expected 1, 4 or 12 GPU layers" >&2; exit 2 ;;
+    1|4|12|24|41) ;;
+    *) echo "Expected 1, 4, 12, 24 or 41 GPU layers" >&2; exit 2 ;;
 esac
 dir=build/context
 mkdir -p "$dir"

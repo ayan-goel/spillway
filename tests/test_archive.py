@@ -79,7 +79,7 @@ class ArchiveTests(unittest.TestCase):
         self.fixture(True)
         ref = self.root/"reference"
         log = ref/"stderr.log"
-        log.write_text("offloaded 4/41 layers to GPU\nMTL0_Mapped model buffer size = 185 MiB")
+        log.write_text("offloading output layer to GPU\noffloading 3 repeating layers to GPU\noffloaded 4/41 layers to GPU\nMTL0_Mapped model buffer size = 185 MiB")
         with self.assertRaises(ValueError):
             archive(self.root, "code", self.out, True, layers=4)
         path = ref/"host.jsonl"

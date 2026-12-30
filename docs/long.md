@@ -12,14 +12,14 @@ python3 -m bench.long queue 0 128 native
 python3 -m bench.long queue 4 128 reference
 ```
 
-The arguments are conversation label (`queue`, `orchard`, `library`), reference GPU layer count (0, 1, 4, 12), maximum tokens per answer, and which process starts first. Check each run's logs before increasing GPU placement. Use a quiet Mac on AC outside calls. Apply the [shared pressure and swap rules](benchmarks.md) and label any warning-level run.
+The arguments are conversation label (`queue`, `orchard`, `library`), reference GPU layer count (0, 1, 4, 12, 24, 41), maximum tokens per answer, and which process starts first. Check each run's logs before increasing GPU placement. Use a quiet Mac on AC outside calls. Apply the [shared pressure and swap rules](benchmarks.md) and label any warning-level run.
 
 ## Method
 
 - Both processes receive the same pre-tokenized turns including non-thinking chat markers. They use batch one, a 2,048-position context and a single untimed warmup token followed by a sequence reset. They retain recurrent and KV history across the two timed turns.
 - Each reply uses greedy argmax and stops at the same end markers or its output limit. If capped, the next turn consumes the last output token and a turn delimiter before the next message. Both engines must return the exact same IDs and lengths to claim a speed ratio.
 - The first-token timer starts before processing each new turn. Decode excludes that first token and runs through the last visible token, including all model steps, synchronization and argmax. Divide the sum of post-first output tokens by their combined elapsed time. Record model construction, warmup, first-token latency, context position and Darwin process peak RSS separately. RSS includes resident file-backed pages and is not the same as private memory or system pressure.
-- Spillway uses the Metal vocabulary head, top-four prefetch and 384 total slots. The eight-thread b13791 reference disables repacking and leaves the 18.125 GiB routed matrices CPU-mapped. The GPU layer count includes the vocabulary projection. Settings 1, 4 and 12 place zero, three and eleven repeating layers on Metal respectively. For the output-only build, run `sh bench/build_head.sh` after the long build. The captured log must confirm the requested offloaded count and a nonzero Metal weight buffer. This is a partial offload test. It is not a fully resident GPU benchmark.
+- Spillway uses the Metal vocabulary head, top-four prefetch and 384 total slots. The eight-thread b13791 reference disables repacking and leaves the 18.125 GiB routed matrices CPU-mapped. The GPU layer count includes the vocabulary projection. Each positive setting places the output and one fewer repeating layers on Metal. For example, 41 puts all 40 repeating layers on Metal while keeping routed expert weights on CPU. Use `sh bench/build_head.sh N` after the long build for the desired positive layer count. The captured log must confirm the requested offloaded count and a nonzero Metal weight buffer. This is a partial offload test. It is not a fully resident GPU benchmark.
 - If trajectories diverge, record the first disagreement and do not report a matched generation speedup. A fixed-ID replay can still diagnose which stage is expensive. A pressure stop is an incomplete trial, not a throughput value.
 
 ## First two-turn generation

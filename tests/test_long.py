@@ -22,9 +22,11 @@ class LongTests(TestCase):
             metrics(data, data, [[1, 2], [6]], 3)
 
     def test_metal_claim_needs_real_offload(self):
-        self.assertEqual(placement("offloaded 4/41 layers to GPU\n MTL0_Mapped model buffer size = 182.23 MiB\nCPU_Mapped model buffer size = 20803.41 MiB", 4), 182.23)
-        for log in ("offloaded 0/41 layers to GPU", "offloaded 4/41 layers to GPU",
-                    "offloaded 4/41 layers to GPU\n MTL0_Mapped model buffer size = 0.00 MiB"):
+        selected = ("offloading output layer to GPU\noffloading 3 repeating layers to GPU\n"
+                    "offloaded 4/41 layers to GPU\n")
+        mapping = "MTL0_Mapped model buffer size = 182.23 MiB\nCPU_Mapped model buffer size = 20803.41 MiB"
+        self.assertEqual(placement(selected + mapping, 4), 182.23)
+        for log in ("offloaded 0/41 layers to GPU", selected, selected + mapping.replace("182.23", "0.00")):
             with self.assertRaises(ValueError):
                 placement(log, 4)
 
@@ -67,7 +69,7 @@ class LongTests(TestCase):
                 "CPU_Mapped model buffer size = 20587.78 MiB\n")
         with self.assertRaises(ValueError):
             placement(base, 1)
-        self.assertEqual(placement(base + "offloading output layer to GPU", 1), 397.86)
+        self.assertEqual(placement(base + "offloading output layer to GPU\noffloading 0 repeating layers to GPU", 1), 397.86)
         with self.assertRaises(ValueError):
             placement(base + "offloading output layer to GPU\noffloading 1 repeating layers to GPU", 1)
 
@@ -102,3 +104,13 @@ class LongTests(TestCase):
             self.assertEqual(measured["steps"], 254)
             for key, value in {**measured, **summary(trial["memory"])}.items():
                 self.assertEqual(trial[key], value)
+
+    def test_all_dense_layers_still_require_cpu_expert_storage(self):
+        log = ("offloaded 41/41 layers to GPU\noffloading output layer to GPU\n"
+               "offloading 40 repeating layers to GPU\nMTL0_Mapped model buffer size = 1900 MiB\n"
+               "CPU_Mapped model buffer size = 18560 MiB")
+        self.assertEqual(placement(log, 41), 1900)
+        for bad in (log.replace("40 repeating", "39 repeating"), log.replace("18560", "18000"),
+                    log.replace("output layer", "unknown")):
+            with self.assertRaises(ValueError):
+                placement(bad, 41)

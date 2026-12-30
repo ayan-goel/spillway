@@ -68,7 +68,7 @@ class SeriesTests(TestCase):
         def capture(args, folder, h, **kwargs):
             if folder.name == "reference":
                 self.assertEqual(args[0], "build/context/pair-ref-4")
-                (folder/"stderr.log").write_text("offloaded 4/41 layers to GPU\n"
+                (folder/"stderr.log").write_text("offloading output layer to GPU\noffloading 3 repeating layers to GPU\noffloaded 4/41 layers to GPU\n"
                     "Metal_Mapped model buffer size = 179 MiB\nCPU_Mapped model buffer size = 20807 MiB")
             return self.capture(args, folder, h, **kwargs)
         with patch("bench.series.fingerprint", return_value={"native":"test"}), \

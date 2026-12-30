@@ -35,12 +35,12 @@ class PairTests(unittest.TestCase):
     def test_partial_offload_leaves_frozen_native_driver_unchanged(self):
         from bench.pairs import commands
         original = commands([3]*64, 384, True)
-        for layers in (4, 12):
+        for layers in (4, 12, 24, 41):
             pair = commands([3]*64, 384, True, layers=layers)
             self.assertEqual(pair["native"], original["native"])
             self.assertEqual(pair["reference"][0], f"build/context/pair-ref-{layers}")
             self.assertEqual(pair["reference"][1:], original["reference"][1:])
-        for hybrid, layers in [(False, 4), (True, 99)]:
+        for hybrid, layers in [(False, 4), (True, 42), (True, 99)]:
             with self.assertRaises(ValueError):
                 commands([3]*64, 384, hybrid, layers=layers)
 
@@ -56,6 +56,10 @@ class PairTests(unittest.TestCase):
     def test_monitored_output_head_replay(self):
         self.check_monitored("code-head-warning", 1)
 
+    def test_deeper_metal_replays(self):
+        self.check_monitored("code-metal-4", 4)
+        self.check_monitored("code-metal-12", 12)
+
     def check_monitored(self, name, layers):
         import json
         from bench.archive_pair import verify_readings
@@ -65,7 +69,7 @@ class PairTests(unittest.TestCase):
         trace = json.loads(Path("docs/results/routes/code.json").read_text())
         self.assertEqual(data.get("metal_layers", 0), layers)
         if layers:
-            self.assertEqual(data["metal_mib"], 397.86)
+            self.assertEqual(data["metal_mib"], {1:397.86, 4:509.63, 12:812.11}[layers])
         baseline = data["host"][data["first"]][0]["swap"]
         for engine in ("native", "reference"):
             verify(data["memory"][engine])

@@ -269,3 +269,14 @@ The first overlap pilot recorded 0.0025 MiB of growth. The launch check read the
 Run `sh bench/build_partial.sh --serial` to build the four- and twelve-layer drivers using the same serial shader preparation as the output-only driver. The unflagged script retains the upstream startup path. The selected builds occupy the same local binary paths, so finish any active series before switching. The frozen CPU study and native binary are unaffected.
 
 Use the fixed 64-position code input with llama.cpp first and 384 slots on the native side, as in the output-only pilot. Each reference keeps all routed expert matrices CPU-mapped. The GPU layer counts include the vocabulary head. First check four layers, then twelve only after a valid pair. A mismatched greedy prediction excludes a speed ratio. Require stable paging for two minutes before each process, preserve the 16 GB budget and pause the batch if cumulative growth reaches 128 MiB.
+
+#### Initial placement results
+
+Each pair below matched all 64 predictions at warning pressure with zero swap growth. The rates use the 49-step generated suffix. Peak RSS is in decimal GB. Mapped weights are reported separately in MiB.
+
+| GPU layers including head | Metal weight mapping | Spillway tokens/s | llama.cpp tokens/s | Ratio | Peak RSS, Spillway / reference |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [4](results/pairs/code-metal-4.json) | 509.63 | 6.67 | 2.70 | 2.47× | 2.44 / 5.24 |
+| [12](results/pairs/code-metal-12.json) | 812.11 | 6.68 | 2.84 | 2.36× | 2.44 / 5.22 |
+
+The reference rate rose from the earlier 2.55 tokens/s output-only pilot. Run-to-run variation and host cache state can also change rates. With one pair per setting these data are a screen for further testing. To extend the screen, build `sh bench/build_head.sh 24` and `sh bench/build_head.sh 41`. The latter places the dense work in all 40 repeating layers and the vocabulary projection on Metal. Both still use CPU-mapped expert weights. Require the matching repeating-layer count and output placement in the captured log before accepting results.
