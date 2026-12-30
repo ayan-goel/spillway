@@ -297,3 +297,7 @@ Excluded the reversed code pair after a 260 MiB increase in system swap. Shutdow
 ## 2026-12-29 · First paired conversation
 
 Both engines finished the two-turn queue prompt at warning pressure with zero swap growth. Greedy outputs diverged after 231 matching IDs, so no paired speed ratio was accepted. Added a diagnostic that checks the exact common input path and evaluates both native output projections on the same hidden vectors.
+
+## 2026-12-29 · Prefix diagnosis
+
+The two native output implementations agreed at every scored position. The first different vocabulary checksum against llama.cpp was at input step 260 and the first different top token at step 316. Both diagnostic processes ran under warning pressure with zero swap growth. Investigating the CPU reference's change in attention reduction order after 256 positions.

@@ -81,3 +81,14 @@ The first 231 generated IDs agreed. For the 104th token of the second answer, Sp
 | llama.cpp CPU | 14.02 / 14.71 | 3.13 / 2.50 | 2.78 | 6.13 |
 
 To diagnose the split, build the long drivers, run `sh bench/build_prefix.sh` and then `python3 -m bench.prefix RUN_DIRECTORY 128` with the two raw captures. This diagnostic reconstructs the shared path through the prediction at input step 316. It checks the native Metal and CPU projections on each identical hidden vector. Each process records its two strongest scores and a checksum of the vocabulary scores. A checksum change can locate numerical drift before a change in the winning token. This extra work is excluded from timings.
+
+### Locating the first score difference
+
+The [shared-prefix replay](results/queue-prefix-before.json) scored 232 positions in 316 input steps at warning pressure with zero swap growth in both processes. Spillway's CPU and Metal projections agreed on every vocabulary score at the checked positions. Compared with llama.cpp, the first differing checksum appeared at input step 260. All 57 checked positions from 260 to 316 had different checksums. The best token remained the same through step 315.
+
+| Engine at step 316 | Score for ID 1501 | Score for ID 94197 | Winner |
+| --- | ---: | ---: | ---: |
+| Spillway | 23.9670811 | 23.9272747 | 1501 |
+| llama.cpp CPU | 23.8519764 | 24.0578518 | 94197 |
+
+In b13791 the [KV cache](https://github.com/ggml-org/llama.cpp/blob/fb89eb95f8936e56d5ca22241a37f5cb1075dadb/src/llama-kv-cache.cpp#L1451-L1465) rounds the visible range up to the next multiple of 256. At 257 live positions the padded count reaches 512. The [CPU attention implementation](https://github.com/ggml-org/llama.cpp/blob/fb89eb95f8936e56d5ca22241a37f5cb1075dadb/ggml/src/ggml-cpu/ops.cpp#L9532-L9688) can then distribute keys across eight threads and merge their partial softmax sums. The original Spillway implementation accumulated all visible rows in one pass. Different rounding can change later quantization and router choices.
