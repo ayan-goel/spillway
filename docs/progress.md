@@ -317,3 +317,7 @@ The reference exited normally but the final two background CPU readings were 337
 ## 2026-12-29 · Three verified replications
 
 Verified the scheduled code and prose pairs at warning pressure with zero swap growth. All 192 predictions across the first three completed pairs matched. The math reference stopped on swap growth. Kept the previous results and scheduled the whole math pair again after a longer period of stable paging. This series is incomplete.
+
+## 2026-12-30 · Completed the balanced CPU study
+
+Verified all 16 pairs from the frozen schedule, including both launch orders twice per workload. All 1,024 predictions matched and all 16 ratios exceeded one. The median gain was 2.49×, with a lower median when Spillway ran first. All pairs encountered warning pressure. Fifteen recorded zero swap growth and one recorded 186.69 MiB. The two interrupted attempts were excluded and repeated. The next tests use the two held-out conversations.

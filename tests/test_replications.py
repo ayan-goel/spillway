@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import unittest
+from statistics import median
 
 from bench.archive_pair import verify_readings
 from bench.conditions import summary
@@ -17,12 +18,13 @@ class Replications(unittest.TestCase):
         root = Path("docs/results/repeats")
         stamp = json.loads((root/"inputs.json").read_text())
         self.assertEqual(stamp["memory_budget_bytes"], BUDGET)
-        # Only a contiguous prefix can be published. Omitting an inconvenient
-        # pair or adding pilots would change the order distribution.
+        # Require the whole schedule so neither omitted runs nor extra pilots
+        # can change the balance between launch orders.
         files = list(root.glob("*.pair.json"))
         plan = list(schedule())
-        self.assertTrue(0 < len(files) <= len(plan))
-        for turn, label, first in plan[:len(files)]:
+        self.assertEqual(len(files), len(plan))
+        self.assertEqual(len(files), 16)
+        for turn, label, first in plan:
             with self.subTest(turn=turn, label=label, first=first):
                 path = root/f"{turn}-{label}-{first}.pair.json"
                 data = json.loads(path.read_text())
@@ -44,3 +46,19 @@ class Replications(unittest.TestCase):
                 samples = data["samples"]
                 measured = score(samples["native"], samples["reference"], ids, prefix)
                 self.assertEqual(list(measured), data["rates_and_ratio"])
+
+    def test_published_summary_is_paired_and_balanced(self):
+        root = Path("docs/results/repeats")
+        runs = [json.loads(path.read_text()) for path in root.glob("*.pair.json")]
+        self.assertEqual(sum(64-r["prefix"] for r in runs), 808)
+        self.assertEqual(sum(r["swap_growth_mib"] > 0 for r in runs), 1)
+        self.assertTrue(all(r["pressure"] == "warning" for r in runs))
+        self.assertTrue(all(r["rates_and_ratio"][2] > 1 for r in runs))
+        # Ratios are calculated within each pair before taking the median.
+        # The published table rounds to two decimal places.
+        for label, expected in [("synthetic", 1.72), ("code", 2.39), ("prose", 2.57), ("math", 2.61)]:
+            rows = [r for r in runs if r["label"] == label]
+            self.assertEqual(len(rows), 4)
+            self.assertEqual(sum(r["first"] == "native" for r in rows), 2)
+            self.assertEqual(round(median(r["rates_and_ratio"][2] for r in rows), 2), expected)
+        self.assertEqual(round(median(r["rates_and_ratio"][2] for r in runs), 2), 2.49)

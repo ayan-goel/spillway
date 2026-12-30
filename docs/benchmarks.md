@@ -232,17 +232,30 @@ In the [Spillway-first attempt](results/pairs-head-swap-stop.json), both process
 
 ### Monitored replication series
 
-The [input manifest](results/repeats/inputs.json) pins both driver binaries, all four input traces, the memory budget and permitted pressure levels. The [first synthetic pair](results/repeats/0-synthetic-native.pair.json) ran Spillway first at 6.11 tokens/s (2.43 GB peak RSS), followed by eight-thread llama.cpp CPU at 3.95 tokens/s (6.36 GB peak RSS). All 64 predictions matched. Both processes encountered warning pressure. Swap growth was 0 MiB in Spillway and 186.69 MiB during the reference. The single 1.54× ratio has no reverse-order counterpart yet.
+On December 29–30, 2026, Spillway decoded faster in all 16 completed pairs on the same M3 Pro and Qwen3.5-35B-A3B Q4_K_M file. The median paired speedup was **2.49×** across the four equally represented traces. All 1,024 greedy predictions matched across the two engines. The rates below use 808 timed suffix steps per engine. Each engine received the same recorded IDs. The [two-turn test](long.md#matched-two-turn-generation) separately measures independent generation.
 
-The 256 MiB in-run stop remained active. A separate precaution paused the batch between pairs after 128 MiB of cumulative growth. Before continuing, require two minutes without an increase in the system swapout counter, with background CPU below 150% and the host estimate below 13.3 GB. A run can remain at warning pressure during that interval. Use `python3 -m unittest tests.test_replications` to verify the published prefix of the schedule.
+| Input | Timed steps per pair | Spillway median tokens/s | llama.cpp median tokens/s | Median ratio | Ratio range | Spillway first | Reference first |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Synthetic | 64 | 6.44 | 3.74 | 1.72× | 1.54–1.95× | 1.65× | 1.82× |
+| Code | 49 | 6.62 | 2.92 | 2.39× | 2.09–2.57× | 2.16× | 2.57× |
+| Prose | 48 | 7.13 | 2.99 | 2.57× | 2.25–2.81× | 2.48× | 2.62× |
+| Math | 41 | 6.31 | 2.42 | 2.61× | 2.56–3.07× | 2.58× | 2.84× |
 
-#### First-round code and prose observations
+Each row covers four pairs, twice in each order. Each pair divides the two unrounded decode rates before aggregation. The last two columns show the median ratios for each launch order. The median was 2.24× with Spillway first and 2.57× with the reference first. This consistent order effect matters when evaluating one-off comparisons.
 
-The next two completed pairs had warning pressure and zero swap growth. Each matched all 64 choices on the frozen trace. Rates use only the generated suffix. The two rows have different workloads and launch orders, so neither isolates the effect of order.
+**Warning pressure (level 2) in all 16 pairs.** Fifteen recorded zero swap growth. The first synthetic reference recorded 186.69 MiB. Maximum peak RSS was 2.44 GB for Spillway and 6.50 GB for llama.cpp. The highest system estimate was 14.61 GB. Both engines used a 16 GB budget and a 15.5 GB stop. These observations describe a memory-constrained Mac. Repeating four short traces cannot establish performance across arbitrary prompts, other memory conditions or every llama.cpp configuration.
 
-| Trace | First process | Timed steps | Spillway tokens/s | llama.cpp CPU tokens/s | Ratio | Peak RSS in GB, Spillway / reference |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| [Code](results/repeats/0-code-reference.pair.json) | llama.cpp | 49 | 6.56 | 2.56 | 2.57× | 2.44 / 5.77 |
-| [Prose](results/repeats/0-prose-native.pair.json) | Spillway | 48 | 6.60 | 2.43 | 2.72× | 2.43 / 5.54 |
+The [manifest](results/repeats/inputs.json) pins the two short drivers and four traces. This study used the frozen hybrid decoder with 384 slots, prefetch and Metal output against b13791 CPU with eight threads. It excludes subsequent engine changes, including the attention grouping correction for contexts beyond 256 steps. Each process ran an untimed warmup, cleared its sequence state, then processed 64 input IDs at batch one. We retained filesystem caches, timed model steps and greedy selection, and excluded startup and the prompt prefix.
 
-The next math reference started at warning pressure and reached 5.95 GB peak RSS. The runner stopped it at the first observed swap increase above 256 MiB (289.19 MiB relative to the pair start). Its exit was confirmed in 42 ms. No math score was accepted. The next batch requires ten minutes without new system swapouts before the first attempt.
+#### Raw evidence by round
+
+| Round | Synthetic | Code | Prose | Math |
+| --- | --- | --- | --- | --- |
+| 1 | [1.54×](results/repeats/0-synthetic-native.pair.json) | [2.57×](results/repeats/0-code-reference.pair.json) | [2.72×](results/repeats/0-prose-native.pair.json) | [3.07×](results/repeats/0-math-reference.pair.json) |
+| 2 | [1.69×](results/repeats/1-synthetic-reference.pair.json) | [2.22×](results/repeats/1-code-native.pair.json) | [2.43×](results/repeats/1-prose-reference.pair.json) | [2.56×](results/repeats/1-math-native.pair.json) |
+| 3 | [1.76×](results/repeats/2-synthetic-native.pair.json) | [2.57×](results/repeats/2-code-reference.pair.json) | [2.25×](results/repeats/2-prose-native.pair.json) | [2.61×](results/repeats/2-math-reference.pair.json) |
+| 4 | [1.95×](results/repeats/3-synthetic-reference.pair.json) | [2.09×](results/repeats/3-code-native.pair.json) | [2.81×](results/repeats/3-prose-reference.pair.json) | [2.60×](results/repeats/3-math-native.pair.json) |
+
+Two additional attempts stopped before producing a valid pair. The first code reference hit the background CPU stop, and the first math reference triggered the 256 MiB swap stop at 289.19 MiB of observed growth. We repeated both pairs from scratch in the same order. After the first synthetic pair, the runner paused between batches after 128 MiB of cumulative swap growth and required two minutes without new swapouts before each pair. After the interrupted math attempt, it required ten minutes without new swapouts before resuming.
+
+Run `python3 -m unittest tests.test_replications` to recheck every scheduled pair, trace hash, launch contract, host and memory record, prediction and reported ratio from the committed evidence without loading the model.
