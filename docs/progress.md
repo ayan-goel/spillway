@@ -293,3 +293,7 @@ With only the vocabulary head on Metal for each engine, the reference-first code
 ## 2026-12-29 · Swap stop on reversed Metal comparison
 
 Excluded the reversed code pair after a 260 MiB increase in system swap. Shutdown completed without escalation and both process peaks were recorded. The two-turn test did not start in that job. For the next conversation comparison, use the faster measured CPU reference and require two minutes of non-increasing swap and low CPU activity before each launch.
+
+## 2026-12-29 · First paired conversation
+
+Both engines finished the two-turn queue prompt at warning pressure with zero swap growth. Greedy outputs diverged after 231 matching IDs, so no paired speed ratio was accepted. Added a diagnostic that checks the exact common input path and evaluates both native output projections on the same hidden vectors.

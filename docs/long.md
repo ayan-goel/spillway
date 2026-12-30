@@ -68,3 +68,16 @@ Before the 16 GB protocol began, one [complete pair](results/retention-code-96.j
 | 2 | LRU | 15,680 | 172.92 | 4.30 |
 
 Throughput rose 11.5% in this pair. Peak background CPU was higher during LRU (358% vs 99% of one core), which could account for part of the difference. Both processes recorded normal pressure and unchanged swap. Neither recorded process memory peaks. Keep this result separate from new budgeted trials and from the larger-cache llama.cpp comparison.
+
+## First paired conversation
+
+**Warning pressure (level 2), 0 MiB swap growth.** The [queue run](results/queue-cpu-split.json) completed both 128-token replies for both engines. The eight-thread llama.cpp CPU reference ran first. Each engine retained its own state through 340 input positions. Spillway repeated its earlier 256-token output exactly.
+
+The first 231 generated IDs agreed. For the 104th token of the second answer, Spillway chose ID 1501 and llama.cpp chose 94197. The later inputs differ, so the matched scorer rejected the comparison. The table reports each independent generation with no paired ratio.
+
+| Engine | First token, turns 1 / 2 (s) | Decode, turns 1 / 2 (tokens/s) | Combined tokens/s | Peak RSS (GB) |
+| --- | ---: | ---: | ---: | ---: |
+| Spillway hybrid | 6.23 / 6.75 | 6.41 / 6.21 | 6.31 | 2.45 |
+| llama.cpp CPU | 14.02 / 14.71 | 3.13 / 2.50 | 2.78 | 6.13 |
+
+To diagnose the split, build the long drivers, run `sh bench/build_prefix.sh` and then `python3 -m bench.prefix RUN_DIRECTORY 128` with the two raw captures. This diagnostic reconstructs the shared path through the prediction at input step 316. It checks the native Metal and CPU projections on each identical hidden vector. Each process records its two strongest scores and a checksum of the vocabulary scores. A checksum change can locate numerical drift before a change in the winning token. This extra work is excluded from timings.

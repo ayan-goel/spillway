@@ -45,7 +45,7 @@ The CPU handles the hybrid recurrent and attention layers and the routed experts
 | --- | --- |
 | [35B with both output layers on Metal](docs/benchmarks.md#matched-metal-output-on-code) | 7.21 vs 2.55 tokens/s on code. One reference-first pair at warning pressure, zero swap growth. |
 | [35B code replay under a 16 GB budget](docs/benchmarks.md#first-completed-comparison-under-the-16-gb-budget) | 6.73 vs 2.94 tokens/s for eight-thread llama.cpp CPU. Peak RSS 2.44 vs 5.94 GB. One pair at warning pressure, zero swap growth. |
-| [35B two-turn generation](docs/long.md#first-two-turn-generation) | Spillway generated 128 tokens per reply at 6.34 tokens/s across both turns. No paired reference completed. |
+| [35B two-turn generation](docs/long.md#first-two-turn-generation) | Spillway generated two 128-token replies at 6.34 tokens/s in a standalone test. The [paired run](docs/long.md#first-paired-conversation) diverged after 231 matching tokens, so no speed ratio is reported. |
 | [35B hybrid vs eight-thread llama.cpp CPU](docs/moe.md#first-combined-results) | 1.51× synthetic, 2.16× prose, 1.56× math and 1.88× code. 384 total expert slots. |
 | [35B demand reads vs six-thread llama.cpp CPU](docs/moe.md#matched-short-replays) | 5.94–6.50 vs 3.85–4.60 tokens/s on synthetic inputs. Single short code, prose and math pairs measured 2.16×, 1.96× and 1.96×, all with Spillway first. |
 | [35B prefetch vs demand](docs/routing.md#first-completed-prefetch-pairs) | +10.4% on code and +11.6% on prose with 384 slots. One pair each, with different background loads. |
