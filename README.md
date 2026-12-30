@@ -2,6 +2,8 @@
 
 Spillway runs [Qwen3.5-35B-A3B](https://huggingface.co/Qwen/Qwen3.5-35B-A3B) from a 22 GB GGUF on an 18 GiB Mac. It is an experimental C++20 inference engine for Apple silicon with a bounded expert cache, predictive SSD reads and an optional Metal output layer. It runs offline after the model download. The engine has no llama.cpp dependency.
 
+A [fresh 35B code replay](docs/tuning.md#reference-placement-under-normal-pressure) measured **9.26 tokens/s for Spillway and 6.35 for llama.cpp**. The eight-thread CPU reference was fastest among four placements tested. Both engines matched all 64 greedy choices under the same 16 GB physical budget. Memory pressure stayed normal and swap stayed at zero. This is one fixed-input comparison.
+
 A [5.93 GB expert cache](docs/tuning.md#private-capacity-under-normal-pressure) reached **11.07 model steps/s** on a fixed code-completion trace on a 12-core M3 Pro. A smaller 2.43 GB pool reached 8.96. Both runs matched all reference choices with normal memory pressure and zero swap. These diagnostic timings exclude token selection.
 
 Earlier [paired replays](docs/benchmarks.md#monitored-replication-series) matched all 1,024 next-token predictions from eight-thread llama.cpp CPU. In two [held-out conversations](docs/long.md#held-out-conversations), both engines independently generated the same 512 tokens. Those tests used a smaller cache at warning pressure. [Progress](docs/progress.md)
@@ -46,7 +48,7 @@ The CPU handles the hybrid recurrent and attention layers and the routed experts
 
 | Experiment | Observed result |
 | --- | --- |
-| [35B llama.cpp Metal placement screen](docs/benchmarks.md#what-the-placement-screen-establishes) | 6.68 vs 2.84 tokens/s for the 12-layer pair at warning pressure with zero swap growth. At 24 layers, llama.cpp reached 3.30 but changed two predictions. The 41-layer attempt hit the swap stop. |
+| [35B llama.cpp Metal placement screen](docs/benchmarks.md#what-the-placement-screen-establishes) | 6.68 vs 2.84 tokens/s for the 12-layer pair at warning pressure with zero swap growth. At 24 layers, llama.cpp reached 3.30 but changed two predictions. The 41-layer run stopped on swap growth, then [completed under normal pressure](docs/tuning.md#reference-placement-under-normal-pressure). |
 | [35B with both output layers on Metal](docs/benchmarks.md#matched-metal-output-on-code) | 7.21 vs 2.55 tokens/s on code. One reference-first pair at warning pressure, zero swap growth. |
 | [35B code replay under a 16 GB budget](docs/benchmarks.md#first-completed-comparison-under-the-16-gb-budget) | 6.73 vs 2.94 tokens/s for eight-thread llama.cpp CPU. Peak RSS 2.44 vs 5.94 GB. One pair at warning pressure, zero swap growth. |
 | [35B two-turn generation](docs/long.md#matched-two-turn-generation) | 2.18× vs eight-thread llama.cpp CPU after correcting attention rounding. All 256 tokens matched. Warning pressure, zero swap growth. |

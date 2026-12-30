@@ -421,3 +421,7 @@ Excluded the 768-slot attempt after the swap stop and confirmed process exit. Re
 ## 2026-12-30 · Larger private pool under normal pressure
 
 The [3,121-slot profile](tuning.md#private-capacity-under-normal-pressure) reached 11.07 model steps/s on the code suffix with 5.93 GB of expert payload and zero swap. The 1,280-slot control reached 8.96. A separate retry at 768 slots completed both reader comparisons with identical routing and predictions. Page alignment improved code by 3.1% and prose by 5.1% at the cost of 36 MiB of padding.
+
+## 2026-12-30 · Dense Metal retry and 6 GB controls
+
+The 41-layer llama.cpp configuration completed with normal pressure and zero swap. The eight-thread CPU configuration was fastest on the code placement screen. A fresh pair matched all 64 choices, measuring 9.26 and 6.35 tokens/s respectively for Spillway and llama.cpp. With an equal 6 GB pool budget, page alignment lost on prose and the direct reader retained more experts on both traces. [Placement and pool measurements](tuning.md#fixed-6-gb-private-pools)

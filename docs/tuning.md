@@ -106,3 +106,29 @@ After a restart, both runs of the [code profile](results/private-normal.json) us
 | 3,121 | 5.93 | 2,725 | 52.90 | 11.07 | 7.60 | 13.10 |
 
 Each run reproduced all 64 CPU choices and 2,560 ordered expert groups. The 49-step suffix was 23.5% faster with the larger pool. Both processes ran at normal pressure with zero swap. The routed stage still accounted for 58.5% of the larger run, followed by attention at 22.3% and output at 10.8%. This is one fixed-input pair. Timing excludes argmax. It does not establish a free-running chat rate or a comparison with another engine.
+
+## Fixed 6 GB private pools
+
+The [byte-budget comparison](results/pages-6gb.json) uses the largest whole number of slots that fit in 6,000,000,000 bytes. Direct reads fit 3,156 slots (5,998,116,864 bytes). Whole-page reads fit 3,077 (5,999,214,592 bytes including padding). Four slots in either pool stage predictions. Both builds use the same diagnostic executable, inputs, exact router and Metal vocabulary head.
+
+| Trace | First | Direct steps/s | Whole pages steps/s | Direct / whole-page misses | Direct / whole-page routed ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Code | Direct | 10.74 | 11.13 | 2,700 / 2,736 | 54.79 / 55.78 |
+| Prose | Whole pages | 13.55 | 10.82 | 2,131 / 2,159 | 41.03 / 57.32 |
+
+Each run matched all 64 CPU predictions and 2,560 ordered expert groups. The four processes ran at normal pressure with zero swap, peak RSS under 7.70 GB and peak host use under 12.38 GB. The code gain came from outside the routed interval. Both traces had more misses with aligned buffers. The prose regression was 20.1% in this pair. Keep direct reads for the large pool. These single-pair profiles do not measure conversational throughput.
+
+## Reference placement under normal pressure
+
+The [placement screen](results/placement-normal.json) ran b13791 in separate processes in descending Metal layer count. Each used eight CPU threads and kept routed experts on the CPU. Layer counts include the output head. The 41-layer setting put the head and all 40 repeating layers' dense weights on Metal. Every configuration finished under the same physical budget. The 15-token prompt warmed each context, then the 49-token suffix included greedy selection.
+
+| Metal layers | Weight buffer MiB | Tokens/s | Choices differing from CPU, one-based | Peak RSS GB |
+| ---: | ---: | ---: | --- | ---: |
+| 41 | 1,910.26 | 5.17 | 31 | 8.15 |
+| 24 | 1,265.83 | 5.49 | 4, 31 | 9.12 |
+| 12 | 812.11 | 5.21 | None | 9.69 |
+| 0 | 0 | 5.92 | None | 10.50 |
+
+CPU was fastest among the four configurations tested. A [fresh native-first pair](results/pairs/code-3156-native.json) used that CPU setting and Spillway's 3,156-slot direct pool with overlap. Spillway measured 9.26 tokens/s and llama.cpp 6.35 tokens/s (1.46×). Peak RSS was 6.98 GB and 10.91 GB respectively. Peak host estimates were 12.20 GB and 6.29 GB. RSS includes resident file pages while the host measure excludes reclaimable file pages. The two measures overlap and must not be added.
+
+All 64 choices agreed. The screen and the fresh pair recorded normal pressure and zero swap growth. The ratio is for a single fixed code path with argmax included. File caches were left intact. The placement results do not establish a global optimum over all thread counts or prompts.
