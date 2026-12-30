@@ -4,6 +4,7 @@ import argparse
 from dataclasses import asdict
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 from statistics import median
 import subprocess
@@ -74,9 +75,15 @@ def capture(args, directory, initial, timeout=900, *, swap_baseline=None, plain_
         config = {"args": args, **asdict(initial)}
         if memory:
             config["memory_budget_bytes"] = memory.limit_bytes
+        env = None
+        if Path(args[0]).name in {"pair-reference", "pair-reference8", "turn-ref-0"}:
+            # b13791 registers Metal before reading CPU placement flags.
+            # Avoid compiling unused shaders only for CPU-only reference drivers.
+            env = dict(os.environ, GGML_METAL_DEVICES="0")
+            config["ggml_metal_devices"] = 0
         print(json.dumps(config), file=log, flush=True)
         # Direct execution keeps the child PID unambiguous for CPU accounting and cleanup.
-        child = subprocess.Popen(args, stdout=out, stderr=err)
+        child = subprocess.Popen(args, stdout=out, stderr=err, env=env)
         previous_high = False
         try:
             while True:

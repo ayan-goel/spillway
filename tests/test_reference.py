@@ -103,3 +103,21 @@ class ReferenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp, patch.object(Host, "read", return_value=host):
             with self.assertRaises(subprocess.CalledProcessError):
                 measure([sys.executable, "-c", "raise SystemExit(1)"], Path(temp), host)
+
+    def test_cpu_driver_skips_unused_metal_registration_only_in_its_child(self):
+        import os
+        from bench.reference import capture
+        host = Host(True, 1, False, False, 60, 1)
+        with tempfile.TemporaryDirectory() as folder, patch.object(Host, "read", return_value=host), \
+             patch.dict(os.environ, {"GGML_METAL_DEVICES": "1"}):
+            for name, expected in (("pair-reference8", "0"), ("turn-ref-0", "0"),
+                                   ("pair-ref-1", "1"), ("pair-hybrid", "1")):
+                root = Path(folder)/name
+                root.mkdir()
+                program = root/name
+                program.write_text('#!/bin/sh\nprintf "%s" "$GGML_METAL_DEVICES"\n')
+                program.chmod(0o700)
+                self.assertEqual(capture([str(program)], root, host, plain_text=True), expected)
+                self.assertEqual(os.environ["GGML_METAL_DEVICES"], "1")
+                first = json.loads((root/"host.jsonl").read_text().splitlines()[0])
+                self.assertEqual(first.get("ggml_metal_devices"), 0 if expected == "0" else None)

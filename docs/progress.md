@@ -273,3 +273,7 @@ Recovered and validated the completed code pair from the earlier queue. Aging fr
 ## 2026-12-29 · First monitored reference attempt
 
 Spillway completed the code replay at 6.47 tokens/s with 2.44 GB peak RSS. The output-only llama.cpp reference reached at least 3.59 GB before macOS reported warning pressure. The earlier shutdown path reaped the child without retaining the kernel RSS peak. Updated cleanup to use Darwin wait4 for both normal termination and escalation. Both paths passed with live test children. Stopped attempts remain ineligible for scoring.
+
+## 2026-12-29 · CPU reference startup
+
+Removed unused Metal registration from the CPU-only reference process through the upstream device-count setting. A fixture verified isolation from the parent, Spillway and the GPU reference. The next CPU comparison uses reference-first order and waits for four normal readings 15 seconds apart under 150% background CPU and 12 GB estimated host use. Runtime guard thresholds remain unchanged.

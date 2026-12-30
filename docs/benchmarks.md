@@ -197,3 +197,7 @@ The [December 29 capture](results/budget-code-first.json) used the same 16 GB bu
 | llama.cpp b13791, 8 threads, output on Metal | ≥3.593 GB | ≥0.311 GB | 12.267 GB | Warning pressure after 4.11 s |
 
 All 64 Spillway predictions matched the earlier code reference. The new reference mapped 397.86 MiB on Metal and stopped before returning a sequence. Its RSS is the largest live observation, rounded down, because the earlier interruption path did not collect the kernel peak. No speed ratio or minimum RAM requirement follows from this attempt. Swap stayed at 1,030.19 MiB and the reference exited on SIGTERM within 47 ms. The independent macOS warning occurred below both byte thresholds.
+
+### CPU-only registration in monitored trials
+
+The pinned release can compile Metal libraries at backend registration even with zero layers on the GPU. For the CPU-only pair and conversation references, the runner now passes [`GGML_METAL_DEVICES=0`](https://github.com/ggml-org/llama.cpp/blob/fb89eb95f8936e56d5ca22241a37f5cb1075dadb/ggml/src/ggml-metal/ggml-metal.cpp#L1079-L1098) in the child's environment and records it in the launch log. Existing CPU placement flags remain in force. The native and GPU reference processes keep their ordinary environment. Older CPU evidence predates this startup change.
