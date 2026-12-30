@@ -229,3 +229,9 @@ This was one reference-first code replay of 15 prompt and 49 timed IDs with a ra
 #### Reverse order interrupted
 
 In the [Spillway-first attempt](results/pairs-head-swap-stop.json), both processes reached warning pressure. Spillway peaked at 2.41 GB RSS with 0 MiB swap growth. During the reference process, system swap grew from 2,056.69 to 2,316.69 MiB. The first sample over the 256 MiB threshold showed about 260 MiB of growth. The runner sent SIGTERM and collected the reference exit status and 4.34 GB peak RSS within 46 ms. Neither half contributes to a speed ratio. System swap includes activity from other applications, so the increase cannot be attributed to llama.cpp alone.
+
+### Monitored replication series
+
+The [input manifest](results/repeats/inputs.json) pins both driver binaries, all four input traces, the memory budget and permitted pressure levels. The [first synthetic pair](results/repeats/0-synthetic-native.pair.json) ran Spillway first at 6.11 tokens/s (2.43 GB peak RSS), followed by eight-thread llama.cpp CPU at 3.95 tokens/s (6.36 GB peak RSS). All 64 predictions matched. Both processes encountered warning pressure. Swap growth was 0 MiB in Spillway and 186.69 MiB during the reference. The single 1.54× ratio has no reverse-order counterpart yet.
+
+The 256 MiB in-run stop remained active. A separate precaution paused the batch between pairs after 128 MiB of cumulative growth. Before continuing, require two minutes without an increase in the system swapout counter, with background CPU below 150% and the host estimate below 13.3 GB. A run can remain at warning pressure during that interval. Use `python3 -m unittest tests.test_replications` to verify the published prefix of the schedule.

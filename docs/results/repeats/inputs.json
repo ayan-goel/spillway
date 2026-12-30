@@ -1,0 +1,13 @@
+{
+  "allowed_pressure": [
+    1,
+    2
+  ],
+  "build/pair-hybrid": "e7772e48288d9a47365c0a0ab960ffc8f4a892c66c00fd7bca7fda6672962a69",
+  "build/pair-reference8": "bedda66e7e54b79907f2653a0145b9e98013198519b516c83d5175b9b8b9e986",
+  "docs/results/routes/code.json": "e68c8cc4a268913ee7eb716e30c3100a847b1c0420197917bfb9f2014d19ac9a",
+  "docs/results/routes/math.json": "857b44cae83de5fa2c445401d00b26209b69669588004b1f3ca4ef962371f4ac",
+  "docs/results/routes/prose.json": "63146bbbdee11ac25b81f0ca1cd23c39c755e95f7b11562ca2745ca62892c108",
+  "docs/results/routes/synthetic.json": "ffdc6213b89f05154952656698dfb7fdc2fc116e0048efa11ee48269f1e3f071",
+  "memory_budget_bytes": 16000000000
+}

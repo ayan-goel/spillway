@@ -305,3 +305,7 @@ The two native output implementations agreed at every scored position. The first
 ## 2026-12-29 · Two-turn parity restored
 
 Fixed the attention reduction and checked it against a double-precision oracle across the 256- and 512-row boundaries and at 2,048 rows. The independent reference and native decoders generated identical 256-token outputs at 2.72 and 5.94 tokens/s respectively. Warning pressure, zero swap growth. Rebuilt the standalone decoder and verified unchanged checksums for the frozen short comparison drivers.
+
+## 2026-12-29 · First independent replication
+
+The first scheduled synthetic pair matched all predictions at 6.11 versus 3.95 tokens/s. System swap grew by 186.69 MiB at warning pressure during the reference run. Preserved this result and paused between pairs for a stable swapout counter. The replication test checks contiguous scheduled coverage, trace digests, launch arguments, host readings, pressure labels and recomputed ratios.
