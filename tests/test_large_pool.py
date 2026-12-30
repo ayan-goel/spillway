@@ -130,28 +130,36 @@ class LargePoolTests(unittest.TestCase):
         data = load(f"{candidate}-{slots}.json")
         self.assertEqual([(p["label"], p["first"]) for p in data],
                          [("code","control"), ("prose",candidate), ("code",candidate), ("prose","control")])
-        for pair in data:
-            label = pair["label"]
-            trace = load(f"routes/{label}.json")
-            prefix = sum(t["prompt"] for t in trace)
-            path, = (ROOT/"repeats").glob(f"0-{label}-*.pair.json")
-            cpu = json.loads(path.read_text())["samples"]["reference"]
-            runs = pair["runs"]
-            for run in runs.values():
-                self.check_conditions(run["memory"], run["host"])
-                self.assertEqual(run["slots"], slots)
-                rows = run["steps"]
-                self.assertEqual([r["next"] for r in rows], [r["next"] for r in cpu])
-                check_retention(trace, rows, slots, "overlap")
-                self.assertEqual(report(rows, prefix), run["stages"])
-                self.assertEqual(run["metrics"]["steps_per_sec"],
-                                 (64-prefix)*1e9 / sum(r["ns"] for r in rows[prefix:]))
+        return [self.check_profile_pair(pair, candidate, slots) for pair in data]
+
+    def check_profile_pair(self, pair, candidate, slots, *, normal=True, same_reads=True):
+        label = pair["label"]
+        trace = load(f"routes/{label}.json")
+        prefix = sum(t["prompt"] for t in trace)
+        path, = (ROOT/"repeats").glob(f"0-{label}-*.pair.json")
+        cpu = json.loads(path.read_text())["samples"]["reference"]
+        runs = pair["runs"]
+        for run in runs.values():
+            memory = run["memory"]
+            verify(memory)
+            verify_readings(run["host"], memory["conditions"]["pair_swap_mib"])
+            if normal:
+                self.assertEqual(memory["conditions"]["label"], "normal")
+                self.assertEqual(memory["conditions"]["swap_growth_mib"], 0)
+            self.assertEqual(run["slots"], slots)
+            rows = run["steps"]
+            self.assertEqual([r["next"] for r in rows], [r["next"] for r in cpu])
+            check_retention(trace, rows, slots, "overlap")
+            self.assertEqual(report(rows, prefix), run["stages"])
+            self.assertEqual(run["metrics"]["steps_per_sec"],
+                             (64-prefix)*1e9 / sum(r["ns"] for r in rows[prefix:]))
+        if same_reads:
             for field in ("issued", "useful", "misses"):
                 self.assertEqual([s[field] for s in runs[candidate]["steps"]],
                                  [s[field] for s in runs["control"]["steps"]])
-            self.assertEqual(pair["ratio"], runs[candidate]["metrics"]["steps_per_sec"] /
-                             runs["control"]["metrics"]["steps_per_sec"])
-        return [pair["runs"] for pair in data]
+        self.assertEqual(pair["ratio"], runs[candidate]["metrics"]["steps_per_sec"] /
+                         runs["control"]["metrics"]["steps_per_sec"])
+        return runs
 
     def test_interleaved_integer_reductions_have_both_orders_and_exact_rows(self):
         from statistics import median
@@ -175,23 +183,20 @@ class LargePoolTests(unittest.TestCase):
         pairs = load("idle-2048.json")
         self.assertEqual([(p["label"], p["first"]) for p in pairs], [("code","control"), ("prose","idle")])
         for pair in pairs:
-            label = pair["label"]
-            trace = load(f"routes/{label}.json")
-            path, = (ROOT/"repeats").glob(f"0-{label}-*.pair.json")
-            cpu = json.loads(path.read_text())["samples"]["reference"]
-            runs = pair["runs"]
-            for run in runs.values():
-                self.check_conditions(run["memory"], run["host"])
-                self.assertEqual(run["slots"], 2048)
-                rows = run["steps"]
-                self.assertEqual([r["next"] for r in rows], [r["next"] for r in cpu])
-                check_retention(trace, rows, 2048, "overlap")
-                prefix = sum(t["prompt"] for t in trace)
-                self.assertEqual(report(rows, prefix), run["stages"])
-                self.assertEqual(run["metrics"]["steps_per_sec"],
-                                 (64-prefix)*1e9 / sum(r["ns"] for r in rows[prefix:]))
+            runs = self.check_profile_pair(pair, "idle", 2048, same_reads=False)
             for a,b in zip(runs["idle"]["steps"], runs["control"]["steps"], strict=True):
                 self.assertGreaterEqual(a["issued"]-b["issued"], a["useful"]-b["useful"])
                 self.assertGreaterEqual(a["useful"], b["useful"])
-            self.assertEqual(pair["ratio"], runs["idle"]["metrics"]["steps_per_sec"] /
-                             runs["control"]["metrics"]["steps_per_sec"])
+
+    def test_q8_pairs_keep_attention_inputs_and_predictions(self):
+        data = load("q8-pairs.json")
+        probe = data["isolated"]
+        self.check_conditions(probe["memory"], probe["host"])
+        tensors = ["blk.0.attn_qkv.weight", "blk.0.ssm_out.weight", "blk.3.attn_q.weight"]
+        self.assertEqual([(t,i) for t,i,a,b in probe["samples"]], [(t,i) for t in tensors for i in range(32)])
+        self.assertTrue(all(a>0 and b>0 for _,_,a,b in probe["samples"]))
+        self.assertEqual({p["label"] for p in data["pairs"]}, {"code", "prose"})
+        for pair in data["pairs"]:
+            self.check_profile_pair(pair, "candidate", 1280, normal=False)
+            for key, value in summary({k:r["memory"] for k,r in pair["runs"].items()}).items():
+                self.assertEqual(pair[key], value)

@@ -194,3 +194,17 @@ A [separate 2,048-slot experiment](results/idle-2048.json) tried the first missi
 | Prose | Candidate | 11.28 | 11.37 | 253 | 109 |
 
 All choices, routes and demand misses agreed. All four processes recorded normal pressure and zero swap growth. Gains of 1.4% and 0.8% came with about 200 MiB of extra reads per trace. The reverse comparisons did not complete within the quiet window. Keep the four-candidate cutoff.
+
+## Keep Q8 accumulators in registers
+
+Apple Clang emitted a stack load and store on each iteration of the indexed two-accumulator loop. The candidate handles adjacent blocks in pairs, keeping the even and odd accumulators separate. Each lane receives the same products in the same order. The final reduction and unpaired scalar tail remain unchanged.
+
+In the [isolated six-worker check](results/q8-pairs.json), each matrix had two warmups followed by 32 alternating pairs. Each timed sample sums six products with the same input and weights. The candidate matched every output. The table reports the median of within-pass time ratios so that a few long dispatches do not dominate the result.
+
+| Tensor | Median control / candidate time | Candidate faster |
+| --- | ---: | ---: |
+| Layer 0 QKV | 1.069× | 25 of 32 |
+| Layer 0 recurrent output | 1.151× | 31 of 32 |
+| Layer 3 query | 1.052× | 25 of 32 |
+
+The first full pairs used 1,280 slots, normal pressure and zero swap. Code ran the control first. Attention fell from 19.76 to 19.01 ms, while the combined expert and read interval rose from 67.91 to 69.23 ms. Overall throughput moved from 9.95 to 9.86 model steps/s. Prose ran the candidate first and moved from 9.04 to 10.33 steps/s. Background CPU reached 305% in the prose control, and 7.62 ms of the difference came from the combined expert and read interval. The experiment does not isolate SSD wait from compute within that interval.

@@ -449,3 +449,7 @@ Adopted the integer reduction after all 64 paired kernel timings improved and al
 ## 2026-12-30 · Generation after the integer reduction change
 
 Rebuilt the overlap driver and verified every token of the two previous conversations with engine order reversed. Both 2,560-slot pairs completed with zero swap growth. Decode reached 10.92 tokens/s on arithmetic and 14.21 on the story. [Rates, first-token latency and memory](long.md#rebuilt-decoder-with-2560-slots)
+
+## 2026-12-30 · Paired Q8 block experiment
+
+The candidate kept both accumulators in registers and preserved every output in 96 alternating matrix trials. The first full code and prose pairs moved in opposite directions. All predictions, ordered routes, misses and prefetch counts agreed. [Q8 profile evidence](tuning.md#keep-q8-accumulators-in-registers)
