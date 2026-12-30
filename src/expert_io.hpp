@@ -36,9 +36,19 @@ private:
     std::size_t size_;
 };
 
+struct ExpertWeights {
+    std::span<const std::byte> gate, up, down;
+};
+
+struct MappedExpert {
+    WeightWindow gate, up, down;
+};
+
 struct ExpertRead {
     unsigned layer, expert;
     std::span<std::byte> slot;
+    MappedExpert* mapped = nullptr;
+    ExpertWeights weights() const;
 };
 
 class ExpertReader {
@@ -47,7 +57,7 @@ public:
     static constexpr std::size_t down_bytes = 704 * 1024;
     static constexpr std::size_t slot_bytes = 2 * gate_bytes + down_bytes;
 
-    explicit ExpertReader(const std::filesystem::path& path);
+    explicit ExpertReader(const std::filesystem::path& path, Backing backing = Backing::direct);
     void read(const ExpertRead& request) const;
 
 private:

@@ -35,7 +35,7 @@ private:
 class ExpertCache {
 public:
     ExpertCache(const std::filesystem::path& path, unsigned slots, bool prefetch = false,
-                Retention policy = Retention::lru);
+                Retention policy = Retention::lru, Backing backing = Backing::direct);
     void predict(unsigned layer, const Choices& guesses);
     std::size_t issued() const { return issued_; }
     std::size_t useful() const { return useful_; }
@@ -43,15 +43,16 @@ public:
     // consumers of a layer before requesting the next layer.
     // Consumers run concurrently. They may write only their own result and
     // must leave publication to the caller after the whole group succeeds.
-    using Consumer = std::function<void(unsigned, Bytes)>;
-    std::array<Bytes, 8> acquire(unsigned layer, const Choices& ids, const Consumer& consume = {});
+    using Consumer = std::function<void(unsigned, ExpertWeights)>;
+    std::array<ExpertWeights, 8> acquire(unsigned layer, const Choices& ids, const Consumer& consume = {});
     std::size_t misses() const { return misses_; }
 
 private:
     ExpertReader reader_;
     SlotTable table_;
     std::unique_ptr<std::byte[]> storage_;
-    std::vector<std::span<std::byte>> buffers_;
+    std::unique_ptr<MappedExpert[]> mappings_;
+    std::vector<ExpertRead> buffers_;
     unsigned capacity_;
     // Destroy pending I/O before releasing its storage or file descriptor.
     Prefetch pending_;

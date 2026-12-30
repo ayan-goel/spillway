@@ -369,3 +369,7 @@ The 41-layer attempt stopped at 256.875 MiB of new swap during warning pressure,
 ## 2026-12-30 · Expert cache expansion
 
 Started a capacity sweep against the current 384-slot overlap path. The private-cache launcher reserves 400 MB beyond the slot payload for other allocations and keeps all live guards. Added read-only projection windows for the larger file-backed experiment. A temporary-file fixture verified unaligned starts, replacement, exact end-of-file reads and out-of-range rejection.
+
+## 2026-12-30 · Direct and mapped slot parity
+
+Verified both backing modes against the original 35B GGUF for demand reads, resident hits, predictive hits, incorrect guesses, eviction and consumer failure. The raw-byte fixture used 96 MB peak RSS at warning pressure with zero swap growth. The cache and range fixtures passed, including the independent LRU and frequency replays. No decoding rate is inferred from the fixture.

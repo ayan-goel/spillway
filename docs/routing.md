@@ -117,3 +117,9 @@ All four [paired 384-slot replays](results/overlap-384.json) used the same check
 | Code | Overlap | 6.60 | 6.83 | +3.37% | 101.01 / 95.57 | Warning | 0 |
 
 The median paired increase in model-step throughput was 3.07%. The first 0.0025 MiB observation is explained by [swap counter rounding](benchmarks.md#swap-precision). One earlier prose attempt stopped on background CPU load and is excluded. Each successive pair waited for two minutes without new swapouts. Higher background CPU on some baseline runs may account for part of the change. This measures the full instrumented model step before argmax. It is a scheduling comparison within Spillway, separate from the uninstrumented llama.cpp timings. Keep the new mode opt-in while checking more workloads.
+
+## Scaling the expert working set
+
+Run `python3 -m bench.capacity` to reproduce the [slot-count simulation](results/slot-capacity.json). Each 1,856 KiB slot holds exactly one expert's three projections. Four slots stage predictive reads. The simulation warms each LRU on its prompt and counts only suffix demands. At 3,157 total slots (6.00 GB of payload), the mean logical miss volumes are 99.8 MiB per code step, 80.5 for prose, 104.5 for math and 106.5 for synthetic input. This excludes speculative traffic. Neither residency nor elapsed time is implied.
+
+Private mode stores each slot in anonymous memory. For a second experiment, map the original gate, up and down projections as three read-only file windows. Their addresses can differ but the arithmetic sees identical spans. A speculative job owns its windows until the consumer has waited for it. Eviction unmaps old ranges before mapping replacements. Page alignment can increase the virtual span by up to three pages per slot. A logical hit can still fault after the OS reclaims file pages.

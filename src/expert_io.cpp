@@ -46,7 +46,7 @@ void DirectFile::read(std::size_t offset, std::span<std::byte> destination) cons
     }
 }
 
-ExpertReader::ExpertReader(const std::filesystem::path& path) : file_(path) {
+ExpertReader::ExpertReader(const std::filesystem::path& path, Backing backing) : file_(path, backing) {
     ModelFile model(path);
     if (model.architecture() != "qwen35moe" || model.integer("qwen35moe.block_count") != 40)
         throw std::invalid_argument("Expected Qwen3.5-35B-A3B");
@@ -66,14 +66,30 @@ ExpertReader::ExpertReader(const std::filesystem::path& path) : file_(path) {
     }
 }
 
+ExpertWeights ExpertRead::weights() const {
+    if (mapped) return {mapped->gate.bytes(), mapped->up.bytes(), mapped->down.bytes()};
+    if (slot.size() != ExpertReader::slot_bytes) throw std::logic_error("Unfilled expert slot");
+    constexpr auto stride = ExpertReader::gate_bytes;
+    return {slot.first(stride), slot.subspan(stride, stride), slot.last(ExpertReader::down_bytes)};
+}
+
 void ExpertReader::read(const ExpertRead& request) const {
-    auto [layer, id, slot] = request;
-    if (layer >= offsets_.size() || id >= 256 || slot.size() != slot_bytes)
+    auto [layer, id, slot, mapped] = request;
+    if (layer >= offsets_.size() || id >= 256 || (mapped ? !slot.empty() : slot.size() != slot_bytes))
         throw std::invalid_argument("Invalid expert read");
     const auto& base = offsets_[layer];
-    file_.read(base.gate + id*gate_bytes, slot.first(gate_bytes));
-    file_.read(base.up + id*gate_bytes, slot.subspan(gate_bytes, gate_bytes));
-    file_.read(base.down + id*down_bytes, slot.last(down_bytes));
+    auto gate = base.gate + id*gate_bytes;
+    auto up = base.up + id*gate_bytes;
+    auto down = base.down + id*down_bytes;
+    if (mapped) {
+        file_.map(gate, gate_bytes, mapped->gate);
+        file_.map(up, gate_bytes, mapped->up);
+        file_.map(down, down_bytes, mapped->down);
+    } else {
+        file_.read(gate, slot.first(gate_bytes));
+        file_.read(up, slot.subspan(gate_bytes, gate_bytes));
+        file_.read(down, slot.last(down_bytes));
+    }
 }
 
 } // namespace spillway

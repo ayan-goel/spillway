@@ -50,12 +50,11 @@ Vec Qwen35::experts(unsigned layer, const std::string& p, const Vec& x, StageClo
     vDSP_sve(picked.data(), 1, &selected, picked.size());
     clock.mark(Stage::route);
     std::array<Vec, 8> results;
-    auto compute = [&](unsigned i, Bytes slot) {
-        constexpr auto stride = ExpertReader::gate_bytes;
-        auto gate = matvec_k(12, slot.first(stride), x);
-        auto up = matvec_k(12, slot.subspan(stride, stride), x);
+    auto compute = [&](unsigned i, ExpertWeights slot) {
+        auto gate = matvec_k(12, slot.gate, x);
+        auto up = matvec_k(12, slot.up, x);
         for (unsigned j = 0; j < 512; ++j) gate[j] = silu(gate[j]) * up[j];
-        auto out = matvec_k(13, slot.subspan(2*stride), gate);
+        auto out = matvec_k(13, slot.down, gate);
         float scale = scores[ids[i]] / selected;
         for (auto& v : out) v *= scale;
         results[i] = std::move(out);

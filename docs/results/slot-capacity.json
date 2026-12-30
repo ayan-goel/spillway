@@ -1,0 +1,226 @@
+{
+  "code": {
+    "384": {
+      "payload_bytes": 729808896,
+      "requests": 15680,
+      "misses": 9330,
+      "miss_mib_per_step": 345.11479591836735
+    },
+    "768": {
+      "payload_bytes": 1459617792,
+      "requests": 15680,
+      "misses": 7598,
+      "miss_mib_per_step": 281.0484693877551
+    },
+    "896": {
+      "payload_bytes": 1702887424,
+      "requests": 15680,
+      "misses": 7203,
+      "miss_mib_per_step": 266.4375
+    },
+    "1024": {
+      "payload_bytes": 1946157056,
+      "requests": 15680,
+      "misses": 6738,
+      "miss_mib_per_step": 249.2372448979592
+    },
+    "1280": {
+      "payload_bytes": 2432696320,
+      "requests": 15680,
+      "misses": 5756,
+      "miss_mib_per_step": 212.91326530612244
+    },
+    "1536": {
+      "payload_bytes": 2919235584,
+      "requests": 15680,
+      "misses": 4894,
+      "miss_mib_per_step": 181.0280612244898
+    },
+    "2048": {
+      "payload_bytes": 3892314112,
+      "requests": 15680,
+      "misses": 3748,
+      "miss_mib_per_step": 138.6377551020408
+    },
+    "2560": {
+      "payload_bytes": 4865392640,
+      "requests": 15680,
+      "misses": 3225,
+      "miss_mib_per_step": 119.2920918367347
+    },
+    "3157": {
+      "payload_bytes": 6000017408,
+      "requests": 15680,
+      "misses": 2699,
+      "miss_mib_per_step": 99.83545918367346
+    }
+  },
+  "prose": {
+    "384": {
+      "payload_bytes": 729808896,
+      "requests": 15360,
+      "misses": 8916,
+      "miss_mib_per_step": 336.671875
+    },
+    "768": {
+      "payload_bytes": 1459617792,
+      "requests": 15360,
+      "misses": 6656,
+      "miss_mib_per_step": 251.33333333333334
+    },
+    "896": {
+      "payload_bytes": 1702887424,
+      "requests": 15360,
+      "misses": 6151,
+      "miss_mib_per_step": 232.26432291666666
+    },
+    "1024": {
+      "payload_bytes": 1946157056,
+      "requests": 15360,
+      "misses": 5834,
+      "miss_mib_per_step": 220.29427083333334
+    },
+    "1280": {
+      "payload_bytes": 2432696320,
+      "requests": 15360,
+      "misses": 5233,
+      "miss_mib_per_step": 197.60026041666666
+    },
+    "1536": {
+      "payload_bytes": 2919235584,
+      "requests": 15360,
+      "misses": 4780,
+      "miss_mib_per_step": 180.49479166666666
+    },
+    "2048": {
+      "payload_bytes": 3892314112,
+      "requests": 15360,
+      "misses": 3713,
+      "miss_mib_per_step": 140.20442708333334
+    },
+    "2560": {
+      "payload_bytes": 4865392640,
+      "requests": 15360,
+      "misses": 2577,
+      "miss_mib_per_step": 97.30859375
+    },
+    "3157": {
+      "payload_bytes": 6000017408,
+      "requests": 15360,
+      "misses": 2131,
+      "miss_mib_per_step": 80.46744791666667
+    }
+  },
+  "math": {
+    "384": {
+      "payload_bytes": 729808896,
+      "requests": 13120,
+      "misses": 8898,
+      "miss_mib_per_step": 393.3567073170732
+    },
+    "768": {
+      "payload_bytes": 1459617792,
+      "requests": 13120,
+      "misses": 7574,
+      "miss_mib_per_step": 334.8262195121951
+    },
+    "896": {
+      "payload_bytes": 1702887424,
+      "requests": 13120,
+      "misses": 7078,
+      "miss_mib_per_step": 312.8993902439024
+    },
+    "1024": {
+      "payload_bytes": 1946157056,
+      "requests": 13120,
+      "misses": 6623,
+      "miss_mib_per_step": 292.7850609756098
+    },
+    "1280": {
+      "payload_bytes": 2432696320,
+      "requests": 13120,
+      "misses": 5729,
+      "miss_mib_per_step": 253.2637195121951
+    },
+    "1536": {
+      "payload_bytes": 2919235584,
+      "requests": 13120,
+      "misses": 5155,
+      "miss_mib_per_step": 227.8887195121951
+    },
+    "2048": {
+      "payload_bytes": 3892314112,
+      "requests": 13120,
+      "misses": 4146,
+      "miss_mib_per_step": 183.28353658536585
+    },
+    "2560": {
+      "payload_bytes": 4865392640,
+      "requests": 13120,
+      "misses": 2761,
+      "miss_mib_per_step": 122.0564024390244
+    },
+    "3157": {
+      "payload_bytes": 6000017408,
+      "requests": 13120,
+      "misses": 2364,
+      "miss_mib_per_step": 104.5060975609756
+    }
+  },
+  "synthetic": {
+    "384": {
+      "payload_bytes": 729808896,
+      "requests": 20480,
+      "misses": 12151,
+      "miss_mib_per_step": 344.1201171875
+    },
+    "768": {
+      "payload_bytes": 1459617792,
+      "requests": 20480,
+      "misses": 8572,
+      "miss_mib_per_step": 242.76171875
+    },
+    "896": {
+      "payload_bytes": 1702887424,
+      "requests": 20480,
+      "misses": 7724,
+      "miss_mib_per_step": 218.74609375
+    },
+    "1024": {
+      "payload_bytes": 1946157056,
+      "requests": 20480,
+      "misses": 7043,
+      "miss_mib_per_step": 199.4599609375
+    },
+    "1280": {
+      "payload_bytes": 2432696320,
+      "requests": 20480,
+      "misses": 6073,
+      "miss_mib_per_step": 171.9892578125
+    },
+    "1536": {
+      "payload_bytes": 2919235584,
+      "requests": 20480,
+      "misses": 5376,
+      "miss_mib_per_step": 152.25
+    },
+    "2048": {
+      "payload_bytes": 3892314112,
+      "requests": 20480,
+      "misses": 4517,
+      "miss_mib_per_step": 127.9228515625
+    },
+    "2560": {
+      "payload_bytes": 4865392640,
+      "requests": 20480,
+      "misses": 3999,
+      "miss_mib_per_step": 113.2529296875
+    },
+    "3157": {
+      "payload_bytes": 6000017408,
+      "requests": 20480,
+      "misses": 3759,
+      "miss_mib_per_step": 106.4560546875
+    }
+  }
+}
