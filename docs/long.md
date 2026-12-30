@@ -123,3 +123,28 @@ Neither of these prompts was used to diagnose or tune the attention correction. 
 | Library | 7.82 / 7.02 | 17.91 / 17.27 |
 
 Each prompt ran once in one order. Prompt and launch order therefore vary together. The reference ran faster on the story than on the arithmetic task. The two speed ratios describe those particular runs. They do not establish the fastest possible llama.cpp configuration or behavior near the 2,048-step context limit.
+
+## Two turns with 3,156 slots
+
+Both engines generated their own replies from the same two prompts per conversation. The harness supplied only the prompt IDs and conversation boundaries. All four 128-token replies matched each other and the earlier CPU reference, including the follow-up turns. The [placement screen](tuning.md#reference-placement-under-normal-pressure) selected the eight-thread b13791 CPU reference on code. The same configuration was used here without a separate placement search on either conversation.
+
+Spillway used six-worker attention projections, a Metal vocabulary head, predictive reads and overlapped expert computation. The direct pool used 5,998,116,864 bytes including four speculative slots. Both engines used one sequence, a 2,048-step context, the same Q4_K_M file and the same memory guards. The rate for each pair divides 254 tokens by total decode time after each reply's first token. Turn setup, prompt processing and the first token are timed separately.
+
+| Prompt | First engine | Spillway tokens/s | llama.cpp tokens/s | Ratio | Peak RSS GB, Spillway / llama.cpp | Pressure, Spillway / llama.cpp |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| [Orchard arithmetic](results/orchard-3156.json) | llama.cpp | 10.89 | 6.23 | 1.75× | 7.69 / 11.04 | Warning / normal |
+| [Library story](results/library-3156.json) | Spillway | 15.04 | 13.40 | 1.12× | 7.70 / 11.77 | Normal / normal |
+
+| Prompt | Spillway first token, turns 1 / 2 (s) | llama.cpp first token, turns 1 / 2 (s) | Spillway decode, turns 1 / 2 (tokens/s) | llama.cpp decode, turns 1 / 2 (tokens/s) |
+| --- | ---: | ---: | ---: | ---: |
+| Orchard | 7.44 / 3.73 | 13.68 / 7.37 | 11.82 / 10.09 | 5.91 / 6.59 |
+| Library | 4.90 / 3.48 | 11.58 / 5.95 | 15.14 / 14.94 | 12.86 / 13.99 |
+
+System swap stayed at zero throughout. Host use peaked at 14.13 GB during the arithmetic run. There was one pair per prompt, with launch order reversed between prompts. Both engines ran faster on the story. A different prompt, launch order or memory load can change these rates. The story result does not establish a sustained 15 tokens/s across workloads.
+
+After [building the overlap drivers](tuning.md#compare-an-overlap-build-with-llamacpp), use these commands only when the large pool fits with ample headroom.
+
+```sh
+python3 -m bench.long orchard 0 128 reference --overlap --slots 3156
+python3 -m bench.long library 0 128 native --overlap --slots 3156
+```

@@ -132,3 +132,7 @@ The [placement screen](results/placement-normal.json) ran b13791 in separate pro
 CPU was fastest among the four configurations tested. A [fresh native-first pair](results/pairs/code-3156-native.json) used that CPU setting and Spillway's 3,156-slot direct pool with overlap. Spillway measured 9.26 tokens/s and llama.cpp 6.35 tokens/s (1.46×). Peak RSS was 6.98 GB and 10.91 GB respectively. Peak host estimates were 12.20 GB and 6.29 GB. RSS includes resident file pages while the host measure excludes reclaimable file pages. The two measures overlap and must not be added.
 
 All 64 choices agreed. The screen and the fresh pair recorded normal pressure and zero swap growth. The ratio is for a single fixed code path with argmax included. File caches were left intact. The placement results do not establish a global optimum over all thread counts or prompts.
+
+### Reverse launch order
+
+The [reference-first code pair](results/pairs/code-3156-reference.json) reached 10.87 tokens/s in Spillway and 6.78 in llama.cpp (1.60×). Both matched all 64 choices again. Peak RSS was 7.63 and 11.56 GB, respectively. Both processes ran at normal pressure with zero swap. The two launch orders each ran once. See the [separate conversation pairs](long.md#two-turns-with-3156-slots) for independent generation.

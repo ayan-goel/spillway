@@ -2,11 +2,9 @@
 
 Spillway runs [Qwen3.5-35B-A3B](https://huggingface.co/Qwen/Qwen3.5-35B-A3B) from a 22 GB GGUF on an 18 GiB Mac. It is an experimental C++20 inference engine for Apple silicon with a bounded expert cache, predictive SSD reads and an optional Metal output layer. It runs offline after the model download. The engine has no llama.cpp dependency.
 
-A [fresh 35B code replay](docs/tuning.md#reference-placement-under-normal-pressure) measured **9.26 tokens/s for Spillway and 6.35 for llama.cpp**. The eight-thread CPU reference was fastest among four placements tested. Both engines matched all 64 greedy choices under the same 16 GB physical budget. Memory pressure stayed normal and swap stayed at zero. This is one fixed-input comparison.
+On a 12-core M3 Pro with a 6 GB expert pool, Spillway decoded **10.89 tokens/s on arithmetic and 15.04 on a story**. Eight-thread llama.cpp CPU reached 6.23 and 13.40 respectively. Both engines independently generated the same 512 tokens. Each [two-turn conversation](docs/long.md#two-turns-with-3156-slots) ran once. Only Spillway's arithmetic run saw warning pressure. Swap stayed at zero.
 
-A [5.93 GB expert cache](docs/tuning.md#private-capacity-under-normal-pressure) reached **11.07 model steps/s** on a fixed code-completion trace on a 12-core M3 Pro. A smaller 2.43 GB pool reached 8.96. Both runs matched all reference choices with normal memory pressure and zero swap. These diagnostic timings exclude token selection.
-
-Earlier [paired replays](docs/benchmarks.md#monitored-replication-series) matched all 1,024 next-token predictions from eight-thread llama.cpp CPU. In two [held-out conversations](docs/long.md#held-out-conversations), both engines independently generated the same 512 tokens. Those tests used a smaller cache at warning pressure. [Progress](docs/progress.md)
+On a [fixed code replay](docs/tuning.md#reference-placement-under-normal-pressure), Spillway reached 9.26 and 10.87 tokens/s in opposite launch orders. The reference reached 6.35 and 6.78. CPU was the fastest of four llama.cpp placements screened on code. Both engines used the same Q4_K_M checkpoint and 16 GB physical budget. [Earlier trials under memory pressure](docs/benchmarks.md#monitored-replication-series) · [Progress](docs/progress.md)
 
 ## Build and run
 

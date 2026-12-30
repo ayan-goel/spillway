@@ -425,3 +425,7 @@ The [3,121-slot profile](tuning.md#private-capacity-under-normal-pressure) reach
 ## 2026-12-30 · Dense Metal retry and 6 GB controls
 
 The 41-layer llama.cpp configuration completed with normal pressure and zero swap. The eight-thread CPU configuration was fastest on the code placement screen. A fresh pair matched all 64 choices, measuring 9.26 and 6.35 tokens/s respectively for Spillway and llama.cpp. With an equal 6 GB pool budget, page alignment lost on prose and the direct reader retained more experts on both traces. [Placement and pool measurements](tuning.md#fixed-6-gb-private-pools)
+
+## 2026-12-30 · Independent generation with 3,156 slots
+
+Reproduced all 512 CPU tokens on the original two-turn prompts. Spillway reached 10.89 tokens/s on arithmetic and 15.04 on the story. The arithmetic pair saw warning pressure in Spillway, and all other processes were normal. No process grew swap. The reverse code replay reached 10.87 versus 6.78 tokens/s with identical predictions. [Conversation measurements](long.md#two-turns-with-3156-slots)

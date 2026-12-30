@@ -4,7 +4,8 @@ import unittest
 
 from bench.archive_pair import verify_readings
 from bench.capacity import inventory, slot_stride
-from bench.long import placement
+from bench.long import metrics, placement, turn_commands
+from bench.conditions import summary
 from bench.memory import verify
 from bench.pairs import commands, score
 from bench.profile import check_retention, report
@@ -73,13 +74,38 @@ class LargePoolTests(unittest.TestCase):
                 exact[layers] = rate
 
         best = max(exact, key=exact.get)
-        pair = load("pairs/code-3156-native.json")
-        self.assertEqual(pair.get("metal_layers",0), best)
-        programs = commands(ids,3156,True,layers=best,overlap=True)
-        for engine in programs:
-            self.check_conditions(pair["memory"][engine], pair["host"][engine])
-            self.assertEqual(pair["host"][engine][0]["args"], programs[engine])
-        rows = pair["samples"]
-        self.assertNotEqual(rows["reference"], next(r["samples"] for r in trials if r["layers"]==best))
-        self.assertEqual(list(score(rows["native"], rows["reference"], ids, prefix)), pair["rates_and_ratio"])
-        self.assertEqual([s["next"] for s in rows["native"]], [s["next"] for s in cpu])
+        programs = commands(ids, 3156, True, layers=best, overlap=True)
+        for first in ("native", "reference"):
+            pair = load(f"pairs/code-3156-{first}.json")
+            self.assertEqual(pair["first"], first)
+            self.assertEqual(pair.get("metal_layers", 0), best)
+            for engine in programs:
+                self.check_conditions(pair["memory"][engine], pair["host"][engine])
+                self.assertEqual(pair["host"][engine][0]["args"], programs[engine])
+            rows = pair["samples"]
+            self.assertNotEqual(rows["reference"], next(r["samples"] for r in trials if r["layers"]==best))
+            self.assertEqual(list(score(rows["native"], rows["reference"], ids, prefix)), pair["rates_and_ratio"])
+            self.assertEqual([s["next"] for s in rows["native"]], [s["next"] for s in cpu])
+
+    def test_large_pool_reproduces_all_four_replies(self):
+        for label, first in (("orchard", "reference"), ("library", "native")):
+            data = load(f"{label}-3156.json")
+            self.assertEqual(data["first"], first)
+            self.assertEqual(data["slots"], 3156)
+            self.assertEqual(data["schedule"], "overlap")
+            self.assertEqual(data["metal_layers"], 0)
+            self.assertEqual(data["limit"], 128)
+            prior = load(f"{label}-cpu-matched.json")["samples"]["reference"]["turns"]
+            prompts = [t["input"] for t in prior]
+            programs = turn_commands(prompts, 0, 128, 3156, True)
+            for engine, args in programs.items():
+                verify(data["memory"][engine])
+                verify_readings(data["host"][engine], 0)
+                self.assertEqual(data["host"][engine][0]["args"], args)
+                turns = data["samples"][engine]["turns"]
+                self.assertEqual([t["output"] for t in turns], [t["output"] for t in prior])
+            rates = metrics(data["samples"]["native"], data["samples"]["reference"], prompts, 128)
+            self.assertEqual(rates["steps"], 254)
+            for key, value in {**rates, **summary(data["memory"])}.items():
+                self.assertEqual(data[key], value)
+            self.assertEqual(data["swap_growth_mib"], 0)
