@@ -393,3 +393,7 @@ Six workers reduced attention to 17.64 ms per step on both code and prose at 1,2
 ## 2026-12-30 · Private capacity boundary
 
 The 1,664-slot attempt hit the swap guard and produced no eligible result. The next comparison holds the cache at 1,280 slots and tests parallel reads of the three expert projections only for groups with at most two unpredicted misses. The concurrent reader produced byte-identical projections in a small fixture at normal pressure with zero swap growth.
+
+## 2026-12-30 · Projection read test under pressure
+
+Excluded the 1,280-slot parallel read attempt after the swap stop and confirmed process exit. Moved the scheduling comparison to a 14.5 MiB scratch buffer. Replaying the previous forecasts with 1,276 resident slots reproduced the miss, issued and useful counts at all 64 positions on each trace.
