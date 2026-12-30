@@ -151,3 +151,9 @@ The [four pairs](results/shared-3156.json) compare the previous overlap implemen
 | Prose | Control | 11.58 | 13.21 | 50.29 / 46.01 | 22.98 / 17.31 |
 
 All runs recorded normal pressure, zero swap growth, peak RSS below 7.70 GB and peak host use below 14.32 GB. Expert time fell in every pair, by 2.17–4.28 ms in the last three. In the first pair even the unchanged attention code took 15 ms longer in the control. That run is included, but attributing its entire speed difference to scheduling would overstate the effect. These are fixed-input model steps before greedy selection. The earlier chat measurements predate this change.
+
+### Interactive verification and read scheduling retry
+
+The [standalone run](results/interactive-shared.json) used the concurrent shared expert with 3,156 slots. The initial queue reply, follow-up and first question repeated after `/reset` matched all 384 expected CPU tokens. Peak RSS was 7.71 GB and peak host use was 13.38 GB. Pressure stayed normal and swap stayed at zero.
+
+A [new 1,280-slot comparison](results/split-1280.json) repeated the earlier interrupted test with the same two binaries from before the shared expert change. Splitting the three projection reads for one or two cold experts raised code throughput from 8.85 to 8.94 model steps/s and prose from 9.565 to 9.566. Code ran the candidate first and prose ran it second. Both modes produced identical predictions, routes and read counts under normal pressure with zero swap growth. The small differences support keeping sequential reads within each expert. A separate 3,156-slot comparison with the shared expert did not start within the available memory window.

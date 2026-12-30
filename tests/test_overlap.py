@@ -101,3 +101,19 @@ class OverlapTests(TestCase):
         verify_readings(actual["host"], actual["host"][0]["swap"])
         for flag in ("--interactive", "--prefetch", "--metal-head", "--overlap"):
             self.assertIn(flag, actual["host"][0]["args"])
+
+    def test_large_cache_cli_repeats_first_reply_after_reset(self):
+        from bench.memory import verify
+        from bench.archive_pair import verify_readings
+        root = Path("docs/results")
+        data = json.loads((root/"interactive-shared.json").read_text())
+        prior = json.loads((root/"queue-cpu-matched.json").read_text())
+        first, second = prior["samples"]["reference"]["turns"]
+        self.assertEqual(data["replies"], [first["output"], second["output"], first["output"]])
+        verify(data["memory"])
+        verify_readings(data["host"], 0)
+        self.assertEqual(data["memory"]["conditions"]["label"], "normal")
+        self.assertEqual(data["memory"]["conditions"]["swap_growth_mib"], 0)
+        self.assertEqual(data["host"][0]["args"][2:],
+                         ["--slots","3156","--overlap","--prefetch","--metal-head",
+                          "--tokens","128","--ids","--interactive"])

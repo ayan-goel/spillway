@@ -433,3 +433,7 @@ Reproduced all 512 CPU tokens on the original two-turn prompts. Spillway reached
 ## 2026-12-30 · Shared expert scheduling
 
 Moved the shared expert into the read and compute interval for overlap mode. The combined expert stage was shorter in all four comparisons. The unchanged attention stage varied enough to confound the largest overall difference. Rebuilt the standalone chat and diagnostic executables. [Results and measurement boundary](tuning.md#overlap-the-shared-expert-with-demand-reads)
+
+## 2026-12-30 · Interactive verification after shared scheduling
+
+Verified all 384 generated IDs through a follow-up and reset in the standalone program at 3,156 slots. Rechecked the earlier interrupted parallel read comparison at 1,280 slots. Changes of +1.02% on code and +0.02% on prose did not justify changing the default. [Checks and conditions](tuning.md#interactive-verification-and-read-scheduling-retry)

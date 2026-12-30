@@ -154,3 +154,6 @@ class CapacityTests(unittest.TestCase):
             self.assertEqual(row["metrics"]["steps_per_sec"], 49e9 / sum(r["ns"] for r in steps[15:]))
             self.assertLessEqual(row["metrics"]["payload_bytes"],
                                  min(6_000_000_000, STOP-row["preflight_max_bytes"]-400_000_000))
+
+    def test_1280_slot_retry_keeps_identical_expert_work(self):
+        self.check_profiles("split-1280.json", 1280, "rows", "split")
