@@ -140,3 +140,9 @@ The [first matched settings](results/private-expansion.json) used the same instr
 | 384 | 0.73 | 9,330 | 97.29 | 35.23 | 6.73 | 2.41 | Normal | 0 |
 
 The first preflight recorded 12.19 GB of host use. After reserving another 400 MB, 1,280 was the largest candidate that fit under the 15.5 GB stop. Throughput increased by 18.1% in this single pair. Pressure and background load differed. Recheck in the opposite order before choosing a default.
+
+### File-backed capacity stop
+
+The [3,157-slot run](results/expansion-mapped-stop.json) stopped during warning pressure when system swap grew by 269.25 MiB. macOS reported 5.76 GB peak process RSS, 0.159 GB peak observed footprint and 13.52 GB peak host use under the existing accounting rules. The guard collected exit status in 46 ms. The trace was incomplete. There is no rate or measured hit rate for this attempt.
+
+Clean pages are reclaimable but still occupy RAM while in use. The smaller footprint did not prevent system paging. On this shared host, keep the file-backed approach out of the standalone decoder and tune the smaller, measured private pool first.
