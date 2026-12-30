@@ -29,3 +29,7 @@ build/spillway-run .local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf --tokens 128 --pref
 ```
 
 Enter one message per line. The process retains recurrent state, key/value history and cached expert weights between lines. Use `/reset` to clear the conversation while keeping immutable weights hot. Use `/quit` or end input to exit. In `--ids` mode each reply is a JSON array. Raw completions are single-turn only. A reply stopped at the length cap contributes its final token to the next turn's history, then a turn delimiter. The engine refuses an oversized turn before modifying sequence state. It does not truncate older messages.
+
+### Independent expert scheduling
+
+Add `--overlap` to process each selected expert as its weights become available. The tested configuration pairs it with `--prefetch --metal-head` and the default 384 slots. The original scheduling mode remains the default. Run `python3 -m bench.check_chat` on the M3 Pro after a release build to compare both turns and the first answer after `/reset` against saved llama.cpp CPU tokens. This check includes the tokenizer, chat template and interactive input handling.

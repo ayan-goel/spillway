@@ -122,3 +122,14 @@ class ReferenceTests(unittest.TestCase):
                 self.assertEqual(os.environ["GGML_METAL_DEVICES"], "1")
                 first = json.loads((root/"host.jsonl").read_text().splitlines()[0])
                 self.assertEqual(first.get("ggml_metal_devices"), 0 if expected == "0" else None)
+
+    def test_capture_accepts_scripted_interactive_turns(self):
+        from bench.reference import capture
+        host = Host(True, 1, False, False, 60, 0)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(Host, "read", return_value=host):
+            p = Path(tmp)
+            (p/"turns.txt").write_text("first\nsecond\n/quit\n")
+            args = [sys.executable, "-c", "import sys; print(sys.stdin.read(),end='')"]
+            with (p/"turns.txt").open() as stream:
+                self.assertEqual(capture(args, p, host, stdin=stream, plain_text=True),
+                                 "first\nsecond\n/quit\n")

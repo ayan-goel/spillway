@@ -104,3 +104,16 @@ Build `spillway-moe` in the release `build/context` directory. Run `python3 -m b
 The baseline waits until all reads complete before it dispatches the eight expert calculations. In the experimental schedule each worker processes one expert as soon as the corresponding payload is ready. Both reduce results in router order. Check all ordered routes, predictions, miss counts and useful and issued reads at every step. Reject a pair if any differ. Report the combined read and routed computation interval because their wall times now overlap. In the control this interval is the sum of the two stages.
 
 The measured control on code spent 85.65 ms waiting for weights and 11.21 ms computing routed results per step. Even perfect overlap could save at most the latter amount for that profile. Test whether removing the barrier saves enough to cover extra scheduling costs before promoting it.
+
+### Overlap measurements
+
+All four [paired 384-slot replays](results/overlap-384.json) used the same checkpoint, identical inputs and the same executable for both modes. At every step the modes agreed on all ordered expert IDs, greedy predictions, misses, issued predictions and useful predictions. The compact archive retains per-step durations, predictions and read counts. The full ordered routes are in the existing code and prose traces.
+
+| Trace | First | Barrier steps/s | Overlap steps/s | Change | Routed time, barrier / overlap (ms) | Pressure | Peak swap growth (MiB) |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: |
+| Code | Barrier | 6.49 | 6.66 | +2.69% | 101.48 / 93.98 | Normal | 0.0025 |
+| Prose | Overlap | 6.51 | 6.82 | +4.75% | 99.22 / 92.18 | Warning | 0 |
+| Prose | Barrier | 6.64 | 6.82 | +2.77% | 98.28 / 91.11 | Warning | 0 |
+| Code | Overlap | 6.60 | 6.83 | +3.37% | 101.01 / 95.57 | Warning | 0 |
+
+The median paired increase in model-step throughput was 3.07%. The first 0.0025 MiB observation is explained by [swap counter rounding](benchmarks.md#swap-precision). One earlier prose attempt stopped on background CPU load and is excluded. Each successive pair waited for two minutes without new swapouts. Higher background CPU on some baseline runs may account for part of the change. This measures the full instrumented model step before argmax. It is a scheduling comparison within Spillway, separate from the uninstrumented llama.cpp timings. Keep the new mode opt-in while checking more workloads.

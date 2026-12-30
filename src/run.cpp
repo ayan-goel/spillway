@@ -11,6 +11,7 @@ using namespace spillway;
 struct Options {
     unsigned tokens = 32, slots = 384;
     bool raw = false, ids = false, prefetch = false, metal = false;
+    Qwen35::Schedule schedule = Qwen35::Schedule::barrier;
 };
 
 Options parse(int argc, char** argv) {
@@ -20,6 +21,7 @@ Options parse(int argc, char** argv) {
         if (name == "--raw") options.raw = true;
         else if (name == "--ids") options.ids = true;
         else if (name == "--metal-head") options.metal = true;
+        else if (name == "--overlap") options.schedule = Qwen35::Schedule::overlap;
         else if (name == "--prefetch") options.prefetch = true;
         else if ((name == "--slots" || name == "--tokens") && i+1 < argc-1) {
             std::string_view arg(argv[++i]);
@@ -56,7 +58,7 @@ void reply(Qwen35& model, const Tokenizer& vocab, Conversation& chat,
 int main(int argc, char** argv) try {
     if (argc < 3) {
         std::cerr << "Usage: spillway-run MODEL [--tokens N] [--slots N] [--raw] "
-                     "[--prefetch] [--metal-head] [--ids] PROMPT|--interactive\n";
+                     "[--prefetch] [--metal-head] [--overlap] [--ids] PROMPT|--interactive\n";
         return 2;
     }
     const auto options = parse(argc, argv);
@@ -67,7 +69,8 @@ int main(int argc, char** argv) try {
     // Keep file alive until the borrowed GPU buffer has been released.
     Qwen35::Head head;
     if (options.metal) head = make_metal_head(file.data("output.weight"));
-    Qwen35 model(argv[1], options.slots, options.prefetch, std::move(head));
+    Qwen35 model(argv[1], options.slots, options.prefetch, std::move(head),
+                 Retention::lru, options.schedule);
     Conversation chat(Qwen35::capacity, tokenizer.special("<|im_end|>"), tokenizer.special("<|endoftext|>"));
     if (!interactive) {
         reply(model, tokenizer, chat, options, argv[argc-1]);

@@ -59,7 +59,7 @@ def summarize(rows, *, decode_only=False):
     return scores
 
 
-def capture(args, directory, initial, timeout=900, *, swap_baseline=None, plain_text=False):
+def capture(args, directory, initial, timeout=900, *, swap_baseline=None, plain_text=False, stdin=None):
     if swap_baseline is None:
         swap_baseline = initial.swap
     # All GGUF engines, including stock binaries, share one physical budget.
@@ -85,7 +85,7 @@ def capture(args, directory, initial, timeout=900, *, swap_baseline=None, plain_
             config["ggml_metal_devices"] = 0
         print(json.dumps(config), file=log, flush=True)
         # Direct execution keeps the child PID unambiguous for CPU accounting and cleanup.
-        child = subprocess.Popen(args, stdout=out, stderr=err, env=env)
+        child = subprocess.Popen(args, stdin=stdin, stdout=out, stderr=err, env=env)
         previous_high = False
         try:
             while True:

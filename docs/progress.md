@@ -337,3 +337,7 @@ Connected the independent slot callbacks to the routed expert calculation in the
 ## 2026-12-30 · First overlap pilot
 
 Code measured 6.49 model steps/s with the barrier and 6.66 with per-expert dispatch (+2.7%) at normal pressure. The recorded 0.0025 MiB swap delta matches a difference in measurement precision. Replaced the rounded launch reading with native bytes and tested the exact swap threshold. Excluded the first prose attempt after consecutive background CPU readings above 300%. The default remains unchanged.
+
+## 2026-12-30 · Overlap measured in both orders
+
+All four matched replays favored independent dispatch, by 2.69–4.75%. Median improvement was 3.07% at equal slot count. Three pairs encountered warning pressure with zero swap growth. One was normal with the earlier 0.0025 MiB rounding artifact. Added an opt-in standalone flag and a guarded test that exercises the interactive interface and reset.

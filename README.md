@@ -31,6 +31,7 @@ The default is a single turn with greedy decoding, 384 expert slots (696 MiB of 
 | `--ids` | Print generated token IDs as JSON |
 | `--slots N` | Set the total expert slot budget |
 | `--prefetch` | Reserve four slots for speculative reads during attention |
+| `--overlap` | Start each expert as soon as its weights are ready. [Four measured comparisons](docs/routing.md#overlap-measurements). |
 | `--metal-head` | Run the final 248,320-row vocabulary projection on the GPU |
 
 [Text interface](docs/text.md) · [35B decoder](docs/moe.md) · [Metal kernels](docs/metal.md)

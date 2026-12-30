@@ -11,7 +11,7 @@ from .routes import PROMPTS
 
 
 def check(label, *flags):
-    if not set(flags) <= {"--metal-head", "--prefetch"}:
+    if not set(flags) <= {"--metal-head", "--prefetch", "--overlap"}:
         raise ValueError("Unknown decoder option")
     host = Host.read()
     if reason := host.blocker():
