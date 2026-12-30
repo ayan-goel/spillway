@@ -65,3 +65,20 @@ The [full profiles](results/split-768.json) used 764 resident slots plus four st
 | Prose | Control | 8.3012 | 8.5140 | 86.43 | 83.06 |
 
 Each process matched all 64 CPU choices and 2,560 ordered routes. Both builds issued the same number of reads and used the same predictions at every position. All four recorded warning pressure, zero swap growth, peak RSS at most 3.16 GB and host use at most 13.71 GB. The isolated read test had a larger simulated cache and omitted competing prefetch and compute work. Here the candidate was flat on code and gained 2.56% on prose. With one pair per trace, there is insufficient evidence to change the default. The split option remains available to the storage replay.
+
+## Read whole pages into aligned expert buffers
+
+All 120 routed tensors in the pinned file start partway through a 16 KiB page. Each individual projection has a length divisible by 16 KiB. The candidate rounds the file offset down and the end up, clips the last read to EOF, then passes a view of only the tensor bytes to the kernel. Each gate, up and down region gets its own extra page. This costs 48 KiB per slot and avoids copying the weights back to a compact layout. The 768-slot pool grows from 1,392 MiB to 1,428 MiB. The preflight calculation and pool limit include this padding.
+
+The [isolated test](results/page-replay.json) used the same uncovered reads as the 1,280-slot replay above. Both modes used aligned scratch buffers, fetched different experts concurrently and read their three projections in sequence. The control requested the exact byte ranges. The candidate requested whole pages. Both orders include every suffix position.
+
+| Trace | First mode | Exact bytes, ms/step | Whole pages, ms/step |
+| --- | --- | ---: | ---: |
+| Code | Exact | 53.61 | 48.05 |
+| Code | Whole pages | 51.84 | 48.34 |
+| Prose | Whole pages | 47.37 | 41.62 |
+| Prose | Exact | 45.68 | 41.39 |
+
+The prototype checked nine experts across both read layouts and both projection schedules, for 36 byte comparisons. Peak RSS during the isolated replay stayed below 23 MB. Every process recorded warning pressure with zero swap growth. The 6.7–12.1% savings apply to these storage intervals alone.
+
+Use `python3 -m bench.profile code pages --slots 768` after building the diagnostic target in `build/context`. Compare with `overlap` on the same executable, then reverse the order on prose. Both modes keep four prefetch slots and perform identical computation. The diagnostic counts payload and padded pool bytes separately when exporting the profile.

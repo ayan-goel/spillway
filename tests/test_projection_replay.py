@@ -42,3 +42,20 @@ class ProjectionReplayTests(unittest.TestCase):
         verify(memory)
         verify_readings(row["host"], memory["conditions"]["pair_swap_mib"])
         self.assertEqual(memory["conditions"]["swap_growth_mib"], 0)
+
+    def test_whole_pages_preserve_the_uncovered_read_sequence(self):
+        root = Path("docs/results")
+        data = json.loads((root/"page-replay.json").read_text())
+        control = json.loads((root/"projection-replay.json").read_text())
+        self.check_budget(data["check"])
+        self.assertEqual(data["check"]["samples"], 36)
+        for label in ("code", "prose"):
+            expected = [count for count, _ in control[label][0]["samples"]]
+            order = ["original", "aligned"] if label == "code" else ["aligned", "original"]
+            self.assertEqual([r["mode"] for r in data[label]], order + order[::-1])
+            for row in data[label]:
+                self.check_budget(row)
+                actual, ns = zip(*row["samples"])
+                self.assertEqual(list(actual), expected)
+                self.assertGreater(min(ns), 0)
+                self.assertEqual(row["ms"], mean(ns)/1e6)

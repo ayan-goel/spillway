@@ -105,3 +105,19 @@ class CapacityTests(unittest.TestCase):
                                  [r[key] for r in runs[control]["steps"]])
             self.assertEqual(pair["ratio"],runs[candidate]["metrics"]["steps_per_sec"] /
                              runs[control]["metrics"]["steps_per_sec"])
+
+    def test_page_buffers_charge_padding_to_the_pool(self):
+        trace = json.loads(Path("docs/results/routes/code.json").read_text())
+        direct = inventory(trace, 768)
+        pages = inventory(trace, 768, pages=True)
+        self.assertEqual(pages["pool_bytes"], 768 * 1904 * 1024)
+        self.assertEqual(pages["payload_bytes"], direct["payload_bytes"])
+        self.assertEqual(pages["misses"], direct["misses"])
+        with self.assertRaises(ValueError):
+            inventory(trace, 3305, pages=True)
+
+    def test_preflight_accounts_for_page_padding(self):
+        self.assertEqual(private_slots(13_100_000_000), 1024)
+        self.assertEqual(private_slots(13_100_000_000, pages=True), 1024)
+        self.assertEqual(private_slots(13_140_000_000), 1024)
+        self.assertEqual(private_slots(13_140_000_000, pages=True), 896)

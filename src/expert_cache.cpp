@@ -4,9 +4,12 @@
 namespace spillway {
 
 namespace {
-unsigned available(unsigned slots, bool enabled) {
+unsigned available(unsigned slots, bool enabled, Backing backing) {
     const unsigned reserved = enabled ? Prefetch::limit : 0;
-    if (slots < 8 + reserved || slots > 6ULL * 1024*1024*1024 / ExpertReader::slot_bytes)
+    // Include padding in the pool limit even though only payload bytes
+    // contribute to the measured expert hit rate.
+    const auto stride = backing == Backing::pages ? ExpertReader::padded_bytes : ExpertReader::slot_bytes;
+    if (slots < 8 + reserved || slots > 6ULL * 1024*1024*1024 / stride)
         throw std::invalid_argument("Invalid total cache capacity");
     return slots - reserved;
 }
@@ -14,13 +17,23 @@ unsigned available(unsigned slots, bool enabled) {
 
 ExpertCache::ExpertCache(const std::filesystem::path& path, unsigned slots, bool prefetch,
                          Retention policy, Backing backing)
-    : reader_(path, backing), table_(available(slots, prefetch), policy), buffers_(slots),
-      capacity_(available(slots, prefetch)), pending_(reader_) {
+    : reader_(path, backing), table_(available(slots, prefetch, backing), policy), buffers_(slots),
+      capacity_(available(slots, prefetch, backing)), pending_(reader_) {
     // Stable addresses let an in-flight prediction finish even when its
     // descriptor is promoted into the resident table.
     if (backing == Backing::mapped) {
         mappings_ = std::make_unique<MappedExpert[]>(slots);
         for (unsigned i = 0; i < slots; ++i) buffers_[i].mapped = &mappings_[i];
+    } else if (backing == Backing::pages) {
+        static_assert(sizeof(PageSlot) == ExpertReader::padded_bytes);
+        pages_ = std::make_unique_for_overwrite<PageSlot[]>(slots);
+        // Jobs hold copies of the request. Store the actual views with
+        // the physical slot so promotion also transfers pending results.
+        views_ = std::make_unique<ExpertWeights[]>(slots);
+        for (unsigned i = 0; i < slots; ++i) {
+            buffers_[i].slot = pages_[i].bytes;
+            buffers_[i].padded = &views_[i];
+        }
     } else {
         constexpr auto bytes = ExpertReader::slot_bytes;
         storage_ = std::make_unique_for_overwrite<std::byte[]>(slots * bytes);

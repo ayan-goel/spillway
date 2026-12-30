@@ -87,8 +87,8 @@ int main(int argc, char** argv) try {
             if (pos != slot.end()) return 1;
         }
     }
-    for (auto backing : {Backing::direct, Backing::mapped}) check_cache(argv[1], reader, backing);
-    std::cout << "Direct and mapped projections match the checkpoint\n";
+    for (auto backing : {Backing::direct, Backing::mapped, Backing::pages}) check_cache(argv[1], reader, backing);
+    std::cout << "Direct, mapped and page-aligned projections match the checkpoint\n";
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';
     return 1;

@@ -1,5 +1,6 @@
 #include "expert_io.hpp"
 #include "parallel.hpp"
+#include <algorithm>
 #include <cerrno>
 #include <fcntl.h>
 #include <stdexcept>
@@ -15,7 +16,7 @@ DirectFile::DirectFile(const std::filesystem::path& path, Backing backing) {
     struct stat info{};
     // Private slots bypass the OS cache to avoid holding two copies.
     // Mapped windows depend on clean file pages that macOS can reclaim.
-    if (fstat(fd_, &info) != 0 || (backing == Backing::direct && fcntl(fd_, F_NOCACHE, 1) != 0)
+    if (fstat(fd_, &info) != 0 || (backing != Backing::mapped && fcntl(fd_, F_NOCACHE, 1) != 0)
             || fcntl(fd_, F_RDAHEAD, 0) != 0) {
         const int error = errno;
         close(fd_);
@@ -47,6 +48,21 @@ void DirectFile::read(std::size_t offset, std::span<std::byte> destination) cons
     }
 }
 
+std::span<const std::byte> DirectFile::read_pages(std::size_t offset, std::size_t length,
+                                                  std::span<std::byte> storage) const {
+    if (offset > size_ || length > size_ - offset)
+        throw std::runtime_error("Read past checkpoint end");
+    // Whole-page transfers avoid unaligned I/O. Clip the final page to EOF
+    // and expose only the original GGUF bytes to the matrix kernel.
+    const auto lead = offset % page;
+    const auto start = offset - lead;
+    const auto bytes = std::min(size_ - start, ((lead + length + page - 1) / page) * page);
+    if (!length || bytes > storage.size() || reinterpret_cast<std::uintptr_t>(storage.data()) % page)
+        throw std::invalid_argument("Invalid page buffer");
+    read(start, storage.first(bytes));
+    return storage.subspan(lead, length);
+}
+
 ExpertReader::ExpertReader(const std::filesystem::path& path, Backing backing) : file_(path, backing) {
     ModelFile model(path);
     if (model.architecture() != "qwen35moe" || model.integer("qwen35moe.block_count") != 40)
@@ -68,6 +84,7 @@ ExpertReader::ExpertReader(const std::filesystem::path& path, Backing backing) :
 }
 
 ExpertWeights ExpertRead::weights() const {
+    if (padded) return *padded;
     if (mapped) return {mapped->gate.bytes(), mapped->up.bytes(), mapped->down.bytes()};
     if (slot.size() != ExpertReader::slot_bytes) throw std::logic_error("Unfilled expert slot");
     constexpr auto stride = ExpertReader::gate_bytes;
@@ -75,8 +92,9 @@ ExpertWeights ExpertRead::weights() const {
 }
 
 void ExpertReader::read(const ExpertRead& request, bool split) const {
-    auto [layer, id, slot, mapped] = request;
-    if (layer >= offsets_.size() || id >= 256 || (mapped ? !slot.empty() : slot.size() != slot_bytes))
+    auto [layer, id, slot, mapped, padded] = request;
+    const auto required = padded ? padded_bytes : slot_bytes;
+    if (layer >= offsets_.size() || id >= 256 || (mapped ? padded || !slot.empty() : slot.size() != required))
         throw std::invalid_argument("Invalid expert read");
     const auto& base = offsets_[layer];
     auto gate = base.gate + id*gate_bytes;
@@ -86,6 +104,13 @@ void ExpertReader::read(const ExpertRead& request, bool split) const {
         file_.map(gate, gate_bytes, mapped->gate);
         file_.map(up, gate_bytes, mapped->up);
         file_.map(down, down_bytes, mapped->down);
+    } else if (padded) {
+        // Projection starts are independent. Leave one extra page per
+        // projection so the next read cannot overwrite its neighbor.
+        constexpr auto stride = gate_bytes + DirectFile::page;
+        *padded = {file_.read_pages(gate, gate_bytes, slot.first(stride)),
+                   file_.read_pages(up, gate_bytes, slot.subspan(stride, stride)),
+                   file_.read_pages(down, down_bytes, slot.subspan(2 * stride))};
     } else {
         auto fetch = [&](unsigned part) {
             if (part == 0) file_.read(gate, slot.first(gate_bytes));

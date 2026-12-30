@@ -51,6 +51,9 @@ private:
     ExpertReader reader_;
     SlotTable table_;
     std::unique_ptr<std::byte[]> storage_;
+    struct alignas(DirectFile::page) PageSlot { std::byte bytes[ExpertReader::padded_bytes]; };
+    std::unique_ptr<PageSlot[]> pages_;
+    std::unique_ptr<ExpertWeights[]> views_;
     std::unique_ptr<MappedExpert[]> mappings_;
     std::vector<ExpertRead> buffers_;
     unsigned capacity_;

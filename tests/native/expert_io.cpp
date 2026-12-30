@@ -13,7 +13,7 @@ int main() try {
     char path[] = "expert-test-XXXXXX";
     int fd = mkstemp(path);
     if (fd < 0) return 1;
-    std::array<std::byte, 65536> bytes{};
+    std::array<std::byte, 65537> bytes{};
     for (unsigned i = 0; i < bytes.size(); ++i) bytes[i] = std::byte(i % 251);
     if (write(fd, bytes.data(), bytes.size()) != sizeof(bytes)) return 1;
     close(fd);
@@ -35,6 +35,29 @@ int main() try {
             return 1;
         } catch (const std::runtime_error&) {}
     }
+    // Page padding must never leak into a tensor view, including at EOF.
+    alignas(16384) std::array<std::byte, 32768> block{};
+    for (unsigned offset : {0u, 17u, 16383u, 32768u, 49152u}) {
+        auto view = file.read_pages(offset, 16384, block);
+        if (view.size() != 16384 || !std::equal(view.begin(), view.end(), bytes.begin()+offset))
+            return 1;
+    }
+    auto tail = file.read_pages(65520, 17, block);
+    if (tail.size() != 17 || !std::equal(tail.begin(), tail.end(), bytes.end()-17)) return 1;
+    for (auto offset : {std::size_t(65521), SIZE_MAX}) {
+        try {
+            file.read_pages(offset, 17, block);
+            return 1;
+        } catch (const std::runtime_error&) {}
+    }
+    try {
+        file.read_pages(1, 16384, std::span(block).first(16384));
+        return 1;
+    } catch (const std::invalid_argument&) {}
+    try {
+        file.read_pages(0, 512, std::span(block).subspan(1));
+        return 1;
+    } catch (const std::invalid_argument&) {}
     std::array<std::byte, 512> sample{};
     file.read(4096, sample);
     if (!std::equal(sample.begin(), sample.end(), bytes.begin()+4096)) return 1;

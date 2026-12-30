@@ -5,7 +5,7 @@
 
 namespace spillway {
 
-enum class Backing { direct, mapped };
+enum class Backing { direct, mapped, pages };
 
 class WeightWindow {
 public:
@@ -31,6 +31,9 @@ public:
     DirectFile& operator=(const DirectFile&) = delete;
     void map(std::size_t offset, std::size_t length, WeightWindow& window) const;
     void read(std::size_t offset, std::span<std::byte> destination) const;
+    static constexpr std::size_t page = 16384;
+    std::span<const std::byte> read_pages(std::size_t offset, std::size_t length,
+                                          std::span<std::byte> storage) const;
 private:
     int fd_;
     std::size_t size_;
@@ -48,6 +51,7 @@ struct ExpertRead {
     unsigned layer, expert;
     std::span<std::byte> slot;
     MappedExpert* mapped = nullptr;
+    ExpertWeights* padded = nullptr;
     ExpertWeights weights() const;
 };
 
@@ -56,6 +60,8 @@ public:
     static constexpr std::size_t gate_bytes = 576 * 1024;
     static constexpr std::size_t down_bytes = 704 * 1024;
     static constexpr std::size_t slot_bytes = 2 * gate_bytes + down_bytes;
+
+    static constexpr std::size_t padded_bytes = slot_bytes + 3 * DirectFile::page;
 
     explicit ExpertReader(const std::filesystem::path& path, Backing backing = Backing::direct);
     void read(const ExpertRead& request, bool split = false) const;

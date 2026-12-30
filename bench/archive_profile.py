@@ -33,7 +33,7 @@ def collect(folder, label, slots, mode):
     suffix = rows[prefix:]
     # Include every stall. Logical misses count only confirmed demands and
     # omit any additional payload brought in by an incorrect prediction.
-    metrics = inventory(trace, slots)
+    metrics = inventory(trace, slots, pages=mode == "pages")
     metrics["steps_per_sec"] = len(suffix)*1e9/sum(row["ns"] for row in suffix)
     metrics["routed_ms"] = sum(stages[k]["mean_ms"] for k in ("reads", "experts", "overlap"))
     return dict(label=label, slots=slots, mode=mode, metrics=metrics, prefix=prefix, stages=stages,

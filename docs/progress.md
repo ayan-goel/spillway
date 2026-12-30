@@ -409,3 +409,7 @@ Splitting the three projections for one or two uncovered experts saved 5.18–9.
 ## 2026-12-30 · Full parallel read comparison
 
 The 768-slot comparison completed both traces with zero swap growth at warning pressure. Code was flat and prose improved by 2.56%. Preserved the default reader schedule and kept the [per-step evidence](tuning.md#full-decoder-at-768-slots). Routed reads and expert work still took 71–73% of each step.
+
+## 2026-12-30 · Whole-page reader
+
+The isolated [page replay](tuning.md#read-whole-pages-into-aligned-expert-buffers) saved 3.50–5.75 ms per suffix step. Added an opt-in page-aligned diagnostic with separate payload and allocation accounting. Verified unaligned starts, EOF, short buffers, cache reuse, eviction and in-flight promotion. The checkpoint fixture matched direct and mapped reads at warning pressure with zero swap growth and 106 MB peak RSS.
