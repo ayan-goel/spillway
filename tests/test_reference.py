@@ -111,7 +111,7 @@ class ReferenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, patch.object(Host, "read", return_value=host), \
              patch.dict(os.environ, {"GGML_METAL_DEVICES": "1"}):
             for name, expected in (("pair-reference8", "0"), ("turn-ref-0", "0"),
-                                   ("prefix-reference", "0"),
+                                   ("prefix-reference", "0"), ("score-ref-0", "0"), ("score-ref-24", "1"),
                                    ("pair-ref-1", "1"), ("pair-hybrid", "1")):
                 root = Path(folder)/name
                 root.mkdir()

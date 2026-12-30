@@ -353,3 +353,7 @@ Extended serial shader preparation to the four- and twelve-layer reference build
 ## 2026-12-30 · Completed four- and twelve-layer controls
 
 Spillway measured 2.47× and 2.36× the reference speed on the code trace with 4 and 12 GPU layers respectively. All 128 choices matched. Both pairs ran at warning pressure with zero swap growth. The larger setting used 812.11 MiB of mapped Metal weights. Added the 24- and 41-layer controls with the same expert override, input and runtime guards.
+
+## 2026-12-30 · 24-layer reference differs from CPU
+
+The standalone 24-layer reference measured 3.30 tokens/s at warning pressure with 34.25 MiB of swap growth. The cumulative swap check paused the batch before the native half. Two of its choices differed from the historical CPU reference on identical inputs, so held the 41-layer case and prepared an isolated comparison of llama.cpp scores through both positions.

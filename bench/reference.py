@@ -82,7 +82,7 @@ def capture(args, directory, initial, timeout=900, *, swap_baseline=None, plain_
         if memory:
             config["memory_budget_bytes"] = memory.limit_bytes
         env = None
-        if Path(args[0]).name in {"pair-reference", "pair-reference8", "turn-ref-0", "prefix-reference"}:
+        if Path(args[0]).name in {"pair-reference", "pair-reference8", "turn-ref-0", "prefix-reference", "score-ref-0"}:
             # b13791 registers Metal before reading CPU placement flags.
             # Avoid compiling unused shaders only for CPU-only reference drivers.
             env = dict(os.environ, GGML_METAL_DEVICES="0")

@@ -280,3 +280,9 @@ Each pair below matched all 64 predictions at warning pressure with zero swap gr
 | [12](results/pairs/code-metal-12.json) | 812.11 | 6.68 | 2.84 | 2.36× | 2.44 / 5.22 |
 
 The reference rate rose from the earlier 2.55 tokens/s output-only pilot. Run-to-run variation and host cache state can also change rates. With one pair per setting these data are a screen for further testing. To extend the screen, build `sh bench/build_head.sh 24` and `sh bench/build_head.sh 41`. The latter places the dense work in all 40 repeating layers and the vocabulary projection on Metal. Both still use CPU-mapped expert weights. Require the matching repeating-layer count and output placement in the captured log before accepting results.
+
+#### Standalone 24-layer observation
+
+The [24-layer reference](results/code-metal-24-reference.json) confirmed a 1,265.83 MiB Metal mapping, with the output and 23 repeating layers offloaded. Pressure was at warning level and swap increased by 34.25 MiB during the process. Peak RSS was 4.98 GB. The reference alone measured 3.30 tokens/s on the 49-step code suffix. System swap continued rising after exit, so the batch paused before launching Spillway. **No paired speed ratio** is available.
+
+With the same 64 inputs, this llama.cpp configuration changed the winning token relative to llama.cpp CPU at one-based steps 4 and 31. The latter falls inside the timed suffix. Keep this reference observation visible when discussing the fastest tested placement, even though it fails the exact-choice comparison. Run `sh bench/build_placement_check.sh` and `python3 -m bench.placement_check` to inspect the two leading scores through step 31 under each placement, using the same 128-position context, eight CPU threads and warmup as the short drivers.
