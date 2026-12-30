@@ -148,3 +148,21 @@ After [building the overlap drivers](tuning.md#compare-an-overlap-build-with-lla
 python3 -m bench.long orchard 0 128 reference --overlap --slots 3156
 python3 -m bench.long library 0 128 native --overlap --slots 3156
 ```
+
+## Rebuilt decoder with 2,560 slots
+
+The release at `5fa0934` includes concurrent shared experts and the Q4_K and Q5_K integer reduction change. The launcher chose 2,560 direct slots (4.87 GB of payload) from the available headroom and kept that setting for both conversations. The [eight-thread CPU reference](tuning.md#reference-placement-under-normal-pressure) and Spillway used the same file, 2,048-step context, 128-token cap per reply and 16 GB monitored budget. The launcher reversed the order of each conversation relative to the earlier 3,156-slot runs.
+
+| Conversation | First engine | Spillway tokens/s | llama.cpp tokens/s | Ratio | Peak RSS GB, Spillway / llama.cpp | Pressure, Spillway / llama.cpp |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| [Library story](results/library-2560.json) | llama.cpp | 14.21 | 9.11 | 1.56× | 6.56 / 10.23 | Warning / normal |
+| [Orchard arithmetic](results/orchard-2560.json) | Spillway | 10.92 | 4.21 | 2.59× | 6.57 / 9.01 | Normal / normal |
+
+The two engines independently generated the same 512 visible tokens. Each conversation rate covers the 254 tokens after the first token of each turn. On the story, time to first token was 5.35 and 3.60 seconds in Spillway versus 11.34 and 7.68 in llama.cpp. On arithmetic it was 5.64 and 3.97 seconds versus 15.52 and 12.01. Host use peaked at 14.03 GB. System swap remained zero across all four processes.
+
+There is one pair per conversation at this size. The two pool sizes were measured on different builds under different loads, so their rates cannot isolate either kernel change. In particular, the unchanged reference also varied between sessions. Use the [paired kernel data](tuning.md#same-process-kernel-comparison) to assess the arithmetic change.
+
+```sh
+python3 -m bench.long library 0 128 reference --overlap --slots 2560
+python3 -m bench.long orchard 0 128 native --overlap --slots 2560
+```

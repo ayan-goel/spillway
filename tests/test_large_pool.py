@@ -88,16 +88,22 @@ class LargePoolTests(unittest.TestCase):
             self.assertEqual([s["next"] for s in rows["native"]], [s["next"] for s in cpu])
 
     def test_large_pool_reproduces_all_four_replies(self):
-        for label, first in (("orchard", "reference"), ("library", "native")):
-            data = load(f"{label}-3156.json")
+        self.check_conversations(3156, (("orchard", "reference"), ("library", "native")))
+
+    def test_rebuilt_kernels_reproduce_all_replies_in_reverse_order(self):
+        self.check_conversations(2560, (("orchard", "native"), ("library", "reference")))
+
+    def check_conversations(self, slots, cases):
+        for label, first in cases:
+            data = load(f"{label}-{slots}.json")
             self.assertEqual(data["first"], first)
-            self.assertEqual(data["slots"], 3156)
+            self.assertEqual(data["slots"], slots)
             self.assertEqual(data["schedule"], "overlap")
             self.assertEqual(data["metal_layers"], 0)
             self.assertEqual(data["limit"], 128)
             prior = load(f"{label}-cpu-matched.json")["samples"]["reference"]["turns"]
             prompts = [t["input"] for t in prior]
-            programs = turn_commands(prompts, 0, 128, 3156, True)
+            programs = turn_commands(prompts, 0, 128, slots, True)
             for engine, args in programs.items():
                 verify(data["memory"][engine])
                 verify_readings(data["host"][engine], 0)

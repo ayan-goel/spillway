@@ -2,7 +2,7 @@
 
 Spillway runs [Qwen3.5-35B-A3B](https://huggingface.co/Qwen/Qwen3.5-35B-A3B) from a 22 GB GGUF on an 18 GiB Mac. It is an experimental C++20 inference engine for Apple silicon with a bounded expert cache, predictive SSD reads and an optional Metal output layer. It runs offline after the model download. The engine has no llama.cpp dependency.
 
-On a 12-core M3 Pro with a 6 GB expert pool, Spillway decoded **10.89 tokens/s on arithmetic and 15.04 on a story**. Eight-thread llama.cpp CPU reached 6.23 and 13.40 respectively. Both engines independently generated the same 512 tokens. Each [two-turn conversation](docs/long.md#two-turns-with-3156-slots) ran once. Only Spillway's arithmetic run saw warning pressure. Swap stayed at zero.
+On a 12-core M3 Pro, the [2,560-slot build](docs/long.md#rebuilt-decoder-with-2560-slots) decoded **10.92 tokens/s on arithmetic and 14.21 on a story**. Eight-thread llama.cpp CPU reached 4.21 and 9.11 respectively. Both engines generated the same 512 tokens. Each conversation ran once. The story reached warning pressure in Spillway. Swap stayed at zero. The [earlier 3,156-slot build](docs/long.md#two-turns-with-3156-slots) reached 10.89 and 15.04 tokens/s under different load.
 
 On a [fixed code replay](docs/tuning.md#reference-placement-under-normal-pressure), Spillway reached 9.26 and 10.87 tokens/s in opposite launch orders. The reference reached 6.35 and 6.78. CPU was the fastest of four llama.cpp placements screened on code. Both engines used the same Q4_K_M checkpoint and 16 GB physical budget. [Earlier trials under memory pressure](docs/benchmarks.md#monitored-replication-series) · [Progress](docs/progress.md)
 

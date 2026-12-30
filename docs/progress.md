@@ -445,3 +445,7 @@ Verified 1,536 exact row results and every reference choice on four paired profi
 ## 2026-12-30 · Verified vector reductions
 
 Adopted the integer reduction after all 64 paired kernel timings improved and all outputs matched. Rebuilt the engine and verified 1,536 rows against b13791. Added boundary cases for maximal quantized products and both activation signs. Kept the current prediction cutoff after two small, inconclusive gains. [Measurements](tuning.md#same-process-kernel-comparison)
+
+## 2026-12-30 · Generation after the integer reduction change
+
+Rebuilt the overlap driver and verified every token of the two previous conversations with engine order reversed. Both 2,560-slot pairs completed with zero swap growth. Decode reached 10.92 tokens/s on arithmetic and 14.21 on the story. [Rates, first-token latency and memory](long.md#rebuilt-decoder-with-2560-slots)
