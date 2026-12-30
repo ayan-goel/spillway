@@ -43,12 +43,13 @@ class Memory:
         self.peak_host_bytes = max(self.peak_host_bytes, host)
         self.check()
 
-    def finish(self, rss):
+    def finish(self, rss, *, enforce=True):
         # wait4 returns bytes on Darwin and captures transient RSS spikes
         # even when the last allocation was freed before the final sample.
         self.rss_confirmed = rss > 0
         self.peak_rss_bytes = max(self.peak_rss_bytes, rss)
-        self.check()
+        if enforce:
+            self.check()
 
     def wait(self, child, duration):
         until = time.monotonic() + duration
@@ -68,12 +69,12 @@ class Memory:
                 return
             time.sleep(min(INTERVAL, remaining))
 
-    def reap(self, child):
+    def reap(self, child, *, enforce=True):
         pid, status, usage = os.wait4(child.pid, os.WNOHANG)
         if not pid:
             return False
         child.returncode = os.waitstatus_to_exitcode(status)
-        self.finish(usage.ru_maxrss)
+        self.finish(usage.ru_maxrss, enforce=enforce)
         return True
 
 

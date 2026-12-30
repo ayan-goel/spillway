@@ -101,7 +101,7 @@ def capture(args, directory, initial, timeout=900, *, swap_baseline=None, plain_
             # a score. Re-raise the guard failure once the child is reaped.
             evidence = directory / "cleanup.json"
             try:
-                shutdown = stop_owned(child)
+                shutdown = stop_owned(child, memory=memory)
             except ExitUnverified:
                 evidence.write_text(json.dumps({"pid": child.pid, "reason": str(cause),
                                                 "forced": True, "reaped": False}))

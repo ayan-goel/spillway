@@ -269,3 +269,7 @@ Stopped the old queue before changing the protocol. Added physical memory accoun
 ## 2026-12-29 · First full-model eviction comparison
 
 Recovered and validated the completed code pair from the earlier queue. Aging frequency measured 4.79 model steps/s against 4.30 with LRU at 96 slots. The queued prose pair never started. This was one ordering with unequal background load before peak monitoring. The default remains unchanged.
+
+## 2026-12-29 · First monitored reference attempt
+
+Spillway completed the code replay at 6.47 tokens/s with 2.44 GB peak RSS. The output-only llama.cpp reference reached at least 3.59 GB before macOS reported warning pressure. The earlier shutdown path reaped the child without retaining the kernel RSS peak. Updated cleanup to use Darwin wait4 for both normal termination and escalation. Both paths passed with live test children. Stopped attempts remain ineligible for scoring.

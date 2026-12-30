@@ -186,3 +186,14 @@ This driver serially compiles the 39 embedded Metal libraries from the verified 
 | 1 | 0 | 397.86 | 20,587.78 | 18.58 |
 
 Both runs included the output projection on Metal. Both reached warning pressure before producing a complete sequence, even with constant system swap. The time until the guard fired includes preparation and setup and cannot be used to estimate decoding speed. These attempts establish no speed ratio against llama.cpp Metal. Defer larger GPU placements until the smaller control can finish under the same limits.
+
+### First monitored 35B code run
+
+The [December 29 capture](results/budget-code-first.json) used the same 16 GB budget and output-head placement for both processes on the pinned 35B file. Spillway ran first. The runner waited for a separate quiet window before starting llama.cpp. All sizes below use decimal GB.
+
+| Engine | Peak process RSS | Peak observed footprint | Peak host estimate | Outcome |
+| --- | ---: | ---: | ---: | --- |
+| Spillway, 384 slots | 2.440 GB | 0.909 GB | 12.893 GB | 6.47 tokens/s over 49 suffix steps |
+| llama.cpp b13791, 8 threads, output on Metal | ≥3.593 GB | ≥0.311 GB | 12.267 GB | Warning pressure after 4.11 s |
+
+All 64 Spillway predictions matched the earlier code reference. The new reference mapped 397.86 MiB on Metal and stopped before returning a sequence. Its RSS is the largest live observation, rounded down, because the earlier interruption path did not collect the kernel peak. No speed ratio or minimum RAM requirement follows from this attempt. Swap stayed at 1,030.19 MiB and the reference exited on SIGTERM within 47 ms. The independent macOS warning occurred below both byte thresholds.

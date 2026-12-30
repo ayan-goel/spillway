@@ -67,3 +67,24 @@ class MemoryTests(unittest.TestCase):
             self.assertTrue(json.loads((p/"cleanup.json").read_text())["reaped"])
             with self.assertRaises(ValueError):
                 verify(json.loads((p/"memory.json").read_text()))
+
+    @unittest.skipUnless(sys.platform == "darwin", "Darwin process accounting")
+    def test_interrupted_exit_keeps_kernel_rss_without_scoring(self):
+        from bench.cleanup import stop_owned
+        import subprocess
+        code = "import signal; x=bytearray(8000000); print('ready',flush=True); signal.pause()"
+        for ignore in (False, True):
+            program = ("import signal;signal.signal(signal.SIGTERM,signal.SIG_IGN);" if ignore else "") + code
+            m = Memory()
+            with subprocess.Popen([sys.executable, "-c", program], stdout=subprocess.PIPE, text=True) as child:
+                try:
+                    self.assertEqual(child.stdout.readline(), "ready\n")
+                    status = stop_owned(child, grace=0.1, memory=m)
+                    self.assertTrue(status["reaped"])
+                    self.assertEqual(status["forced"], ignore)
+                    self.assertTrue(m.rss_confirmed)
+                    self.assertGreaterEqual(m.peak_rss_bytes, 8_000_000)
+                finally:
+                    if child.poll() is None:
+                        child.kill()
+                        child.wait(timeout=3)
