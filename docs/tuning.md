@@ -14,3 +14,7 @@ The [two pairs](results/rows-1280.json) used the same 1,280 private slots, specu
 | Prose | Serial | 8.65 | 9.57 | +10.6% | 34.16 / 17.64 | 65.70 / 70.87 |
 
 All four processes recorded normal pressure, zero swap growth and at most 4.13 GB peak RSS. The peak host estimate was 14.13 GB. Each speed uses all 49 code or 48 prose suffix steps. There was one comparison per trace. Faster attention also shortened the time available to prefetch. The combined read and expert stage grew by 5–6 ms and now accounts for about 68–69% of each step. The overall gain is smaller than the change in the attention stage alone.
+
+## Private pool boundary with six workers
+
+The first test above 1,280 slots selected 1,664 slots, or 3.16 GB of payload, from 11.74 GB of starting host use. It [stopped during code](results/rows-1664-stop.json) after 271.81 MiB of system swap growth at warning pressure. Peak host use reached 15.27 GB and process RSS reached 4.56 GB. The guard confirmed exit in 106 ms. No speed is reported. Preflight headroom alone cannot predict reclaim or compression on this Mac. Hold the next kernel experiments at the 1,280 slots that completed both traces.

@@ -389,3 +389,7 @@ The system swap stop fired at 269.25 MiB of growth with warning pressure. Peak R
 ## 2026-12-30 · Large Q8 projection rows
 
 Six workers reduced attention to 17.64 ms per step on both code and prose at 1,280 slots. Throughput rose 14.9% and 10.6% respectively, with all routes, choices and read counts preserved. The four runs had normal pressure and zero swap growth. See the [paired measurements](tuning.md).
+
+## 2026-12-30 · Private capacity boundary
+
+The 1,664-slot attempt hit the swap guard and produced no eligible result. The next comparison holds the cache at 1,280 slots and tests parallel reads of the three expert projections only for groups with at most two unpredicted misses. The concurrent reader produced byte-identical projections in a small fixture at normal pressure with zero swap growth.
