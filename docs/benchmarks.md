@@ -203,3 +203,14 @@ All 64 Spillway predictions matched the earlier code reference. The new referenc
 ### CPU-only registration in monitored trials
 
 The pinned release can compile Metal libraries at backend registration even with zero layers on the GPU. For the CPU-only pair and conversation references, the runner now passes [`GGML_METAL_DEVICES=0`](https://github.com/ggml-org/llama.cpp/blob/fb89eb95f8936e56d5ca22241a37f5cb1075dadb/ggml/src/ggml-metal/ggml-metal.cpp#L1079-L1098) in the child's environment and records it in the launch log. Existing CPU placement flags remain in force. The native and GPU reference processes keep their ordinary environment. Older CPU evidence predates this startup change.
+
+### First completed comparison under the 16 GB budget
+
+**Warning pressure (level 2), 0 MiB swap growth.** The [December 29 code replay](results/pairs/code-cpu-warning.json) used 15 fixed prompt IDs followed by 49 timed IDs. All 64 next-token predictions agreed. The eight-thread CPU reference ran first with zero GPU layers. Spillway used the Metal vocabulary projection and four predictive buffers inside the 384-slot pool. Both used batch one and the same Q4_K_M file.
+
+| Engine | Decode tokens/s | Peak RSS (GB) | Observed peak footprint (GB) | Peak host estimate (GB) | Process seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| llama.cpp b13791 CPU | 2.94 | 5.94 | 0.19 | 13.77 | 39.96 |
+| Spillway hybrid | 6.73 | 2.44 | 0.91 | 13.40 | 12.89 |
+
+Spillway decoded **2.29×** as fast in this single pair. Both ran at warning pressure throughout the full host checks. Swap held at 2,056.69 MiB. RSS includes resident mapped pages, so a higher RSS can coexist with a lower private footprint. Treat this observation separately from normal-pressure trials. The launch order may favor Spillway through filesystem caching. These data establish neither a repeated speed ratio nor a comparison with llama.cpp Metal.

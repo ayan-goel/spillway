@@ -49,3 +49,19 @@ class PairTests(unittest.TestCase):
         pair = commands([17]*64, 384, True, layers=1)
         self.assertEqual(pair["native"], commands([17]*64, 384, True)["native"])
         self.assertEqual(pair["reference"][0], "build/context/pair-ref-1")
+
+    def test_monitored_cpu_replay(self):
+        import json
+        from bench.archive_pair import verify_readings
+        from bench.conditions import summary
+        from bench.memory import verify
+        data = json.loads(Path("docs/results/pairs/code-cpu-warning.json").read_text())
+        trace = json.loads(Path("docs/results/routes/code.json").read_text())
+        baseline = data["host"][data["first"]][0]["swap"]
+        for engine in ("native", "reference"):
+            verify(data["memory"][engine])
+            verify_readings(data["host"][engine], baseline)
+        result = score(data["samples"]["native"], data["samples"]["reference"],
+                       [row["token"] for row in trace], sum(row["prompt"] for row in trace))
+        self.assertEqual(list(result), data["rates_and_ratio"])
+        self.assertEqual(summary(data["memory"]), {"pressure": "warning", "swap_growth_mib": 0})

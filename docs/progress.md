@@ -281,3 +281,7 @@ Removed unused Metal registration from the CPU-only reference process through th
 ## 2026-12-29 · Warning-aware measurements
 
 Stopped the waiting normal-only job. The replacement CPU comparison accepts normal and warning pressure on both sides. A live child fixture verified shutdown at critical pressure before the next full host check. Tests also cover recovered warnings, transient swap growth, battery power and interference from the collector.
+
+## 2026-12-29 · Completed monitored CPU comparison
+
+The first matched budgeted code replay passed all prediction checks. At warning pressure with zero swap growth, Spillway measured 6.73 tokens/s and 2.44 GB peak RSS versus 2.94 tokens/s and 5.94 GB for eight-thread llama.cpp CPU. The reference ran first. Kept the pilot separate from the scheduled repeated trials.
