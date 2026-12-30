@@ -132,7 +132,7 @@ class LargePoolTests(unittest.TestCase):
                          [("code","control"), ("prose",candidate), ("code",candidate), ("prose","control")])
         return [self.check_profile_pair(pair, candidate, slots) for pair in data]
 
-    def check_profile_pair(self, pair, candidate, slots, *, normal=True, same_reads=True):
+    def check_profile_pair(self, pair, candidate, slots, *, same_reads=True):
         label = pair["label"]
         trace = load(f"routes/{label}.json")
         prefix = sum(t["prompt"] for t in trace)
@@ -140,12 +140,7 @@ class LargePoolTests(unittest.TestCase):
         cpu = json.loads(path.read_text())["samples"]["reference"]
         runs = pair["runs"]
         for run in runs.values():
-            memory = run["memory"]
-            verify(memory)
-            verify_readings(run["host"], memory["conditions"]["pair_swap_mib"])
-            if normal:
-                self.assertEqual(memory["conditions"]["label"], "normal")
-                self.assertEqual(memory["conditions"]["swap_growth_mib"], 0)
+            self.check_conditions(run["memory"], run["host"])
             self.assertEqual(run["slots"], slots)
             rows = run["steps"]
             self.assertEqual([r["next"] for r in rows], [r["next"] for r in cpu])
@@ -195,8 +190,10 @@ class LargePoolTests(unittest.TestCase):
         tensors = ["blk.0.attn_qkv.weight", "blk.0.ssm_out.weight", "blk.3.attn_q.weight"]
         self.assertEqual([(t,i) for t,i,a,b in probe["samples"]], [(t,i) for t in tensors for i in range(32)])
         self.assertTrue(all(a>0 and b>0 for _,_,a,b in probe["samples"]))
-        self.assertEqual({p["label"] for p in data["pairs"]}, {"code", "prose"})
+        self.assertEqual([(p["label"], p["first"]) for p in data["pairs"]],
+                         [("code","control"), ("prose","candidate"),
+                          ("code","candidate"), ("prose","control")])
         for pair in data["pairs"]:
-            self.check_profile_pair(pair, "candidate", 1280, normal=False)
+            self.check_profile_pair(pair, "candidate", 1280)
             for key, value in summary({k:r["memory"] for k,r in pair["runs"].items()}).items():
                 self.assertEqual(pair[key], value)

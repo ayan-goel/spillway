@@ -453,3 +453,7 @@ Rebuilt the overlap driver and verified every token of the two previous conversa
 ## 2026-12-30 · Paired Q8 block experiment
 
 The candidate kept both accumulators in registers and preserved every output in 96 alternating matrix trials. The first full code and prose pairs moved in opposite directions. All predictions, ordered routes, misses and prefetch counts agreed. [Q8 profile evidence](tuning.md#keep-q8-accumulators-in-registers)
+
+## 2026-12-30 · End of the 35B tuning pass
+
+Reversing the Q8 comparison gave +0.004% on code and +0.17% on prose. Kept the production Q8 loop unchanged. The last scheduling and prefetch experiments did not produce a repeatable improvement across inputs. [Measured plateau and remaining costs](tuning.md#where-throughput-leveled-off)

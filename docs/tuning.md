@@ -208,3 +208,20 @@ In the [isolated six-worker check](results/q8-pairs.json), each matrix had two w
 | Layer 3 query | 1.052× | 25 of 32 |
 
 The first full pairs used 1,280 slots, normal pressure and zero swap. Code ran the control first. Attention fell from 19.76 to 19.01 ms, while the combined expert and read interval rose from 67.91 to 69.23 ms. Overall throughput moved from 9.95 to 9.86 model steps/s. Prose ran the candidate first and moved from 9.04 to 10.33 steps/s. Background CPU reached 305% in the prose control, and 7.62 ms of the difference came from the combined expert and read interval. The experiment does not isolate SSD wait from compute within that interval.
+
+The [reversed pairs](results/q8-pairs.json) used the same binaries and slot count. The code candidate ran first, then the prose control ran first. Every process again matched all 64 predictions and 2,560 ordered routes. Pressure stayed normal and swap stayed at zero.
+
+| Trace | Control steps/s | Candidate steps/s | Change | Attention ms, control / candidate | Expert block ms, control / candidate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Code | 9.4009 | 9.4013 | +0.004% | 19.34 / 19.11 | 74.11 / 74.29 |
+| Prose | 9.8052 | 9.8216 | +0.17% | 19.90 / 19.40 | 69.15 / 69.11 |
+
+The isolated matrices ran faster in 81 of 96 comparisons. The improvement did not consistently carry through to the full decoder. The original Q8 loop remains in the engine.
+
+## Where throughput leveled off
+
+On this 18 GiB M3 Pro with the pinned 35B Q4_K_M checkpoint, [independent two-turn generation](long.md#rebuilt-decoder-with-2560-slots) reached 10.92 tokens/s on arithmetic and 14.21 on a story using 2,560 direct slots. An earlier build reached 10.89 and 15.04 on those same prompts with 3,156 slots. These observations describe two prompts under varying system load. They do not establish a hardware ceiling, a minimum rate or the effect of cache size alone.
+
+The combined expert and storage interval dominated the reversed 1,280-slot profiles, taking about 68–70% of each step. The code and prose suffixes still requested about 213 and 198 MiB of missing expert weights per step, respectively, before extra speculative reads. The 3,156-slot profiles reduced those amounts to about 100 and 80 MiB. Even there, many weights must arrive before the last expert can finish and the next layer can begin.
+
+The [parallel projection retry](#interactive-verification-and-read-scheduling-retry), [extra prefetch](#speculative-reads-when-the-top-four-are-resident) and [paired Q8 loop](#keep-q8-accumulators-in-registers) each failed to show a repeatable, substantial gain across inputs. A faster kernel can leave more time exposed waiting for data. The retained configuration uses direct reads, four predictive slots, concurrent shared and routed experts, six workers on large attention projections, integer vector reductions for Q4_K and Q5_K, and a Metal vocabulary head. The larger pool requires headroom and remains opt-in.

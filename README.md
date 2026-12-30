@@ -23,6 +23,8 @@ model=.local/models/Qwen3.5-35B-A3B-Q4_K_M.gguf
 build/spillway-run "$model" --prefetch --metal-head --tokens 12 "What is the capital of France?"
 ```
 
+The [tuned configuration](docs/tuning.md#where-throughput-leveled-off) uses `--overlap --prefetch --metal-head --slots 2560` when memory permits. That pool alone uses 4.87 GB. The 2,560-slot conversation runs reached 6.57 GB peak resident memory including the other model data. Leave room for macOS and other applications.
+
 The default is a single turn with greedy decoding, 384 expert slots (696 MiB of payload) and up to 32 generated tokens per reply. Use `--interactive` in place of the prompt to keep a conversation across lines. The 35B limit is **2,048 model steps** across all turns. The longest measured conversation used 363 steps. The standalone executable does not monitor system pressure. Use AC power with memory headroom.
 
 | Option | Effect |
