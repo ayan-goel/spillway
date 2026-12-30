@@ -437,3 +437,7 @@ Moved the shared expert into the read and compute interval for overlap mode. The
 ## 2026-12-30 · Interactive verification after shared scheduling
 
 Verified all 384 generated IDs through a follow-up and reset in the standalone program at 3,156 slots. Rechecked the earlier interrupted parallel read comparison at 1,280 slots. Changes of +1.02% on code and +0.02% on prose did not justify changing the default. [Checks and conditions](tuning.md#interactive-verification-and-read-scheduling-retry)
+
+## 2026-12-30 · Integer vector reduction screen
+
+Verified 1,536 exact row results and every reference choice on four paired profiles. A long attention interval in one control confounded the largest difference. Retained the [full results](tuning.md#delay-the-integer-reduction-in-q4_k-and-q5_k) and set up a same-process test with alternating kernel order.

@@ -157,3 +157,18 @@ All runs recorded normal pressure, zero swap growth, peak RSS below 7.70 GB and 
 The [standalone run](results/interactive-shared.json) used the concurrent shared expert with 3,156 slots. The initial queue reply, follow-up and first question repeated after `/reset` matched all 384 expected CPU tokens. Peak RSS was 7.71 GB and peak host use was 13.38 GB. Pressure stayed normal and swap stayed at zero.
 
 A [new 1,280-slot comparison](results/split-1280.json) repeated the earlier interrupted test with the same two binaries from before the shared expert change. Splitting the three projection reads for one or two cold experts raised code throughput from 8.85 to 8.94 model steps/s and prose from 9.565 to 9.566. Code ran the candidate first and prose ran it second. Both modes produced identical predictions, routes and read counts under normal pressure with zero swap growth. The small differences support keeping sequential reads within each expert. A separate 3,156-slot comparison with the shared expert did not start within the available memory window.
+
+## Delay the integer reduction in Q4_K and Q5_K
+
+The original expert kernel reduces each group of 32 products to a scalar, then multiplies by the group's scale. The candidate multiplies the four integer lanes by the same scale and accumulates even and odd groups separately. It adds the two vectors and reduces once at the end of the 256-value block. The absolute sum is bounded by 31 × 128 × 63 × 256, within signed 32-bit range. The floating-point accumulation order stays unchanged.
+
+The [four pairs at 2,048 slots](results/lanes-2048.json) used the same concurrent shared expert. The candidate matched all 1,536 dot products in the [row fixture](../bench/check_k.cpp). Every process matched all CPU choices and ordered routes. Read and prediction counts agreed at every position. All eight processes ran at normal pressure with zero swap growth. Peak RSS stayed below 5.59 GB and host use peaked at 14.71 GB.
+
+| Trace | First | Control steps/s | Candidate steps/s | Expert block ms, control / candidate | Attention ms, control / candidate |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Code | Control | 10.78 | 11.18 | 62.78 / 59.54 | 17.33 / 17.26 |
+| Prose | Candidate | 7.71 | 11.40 | 72.33 / 57.46 | 41.85 / 17.19 |
+| Code | Candidate | 11.10 | 11.14 | 60.01 / 60.03 | 17.23 / 17.18 |
+| Prose | Control | 11.23 | 11.37 | 58.98 / 57.63 | 17.05 / 17.16 |
+
+The first prose pair recorded a 47.9% throughput difference. The unchanged attention stage accounted for 24.66 ms of the roughly 42 ms difference per step. Background CPU also reached 269% in the control. The other order gained 1.2%. On the quieter code pair the combined expert interval barely changed. These data alone do not isolate the kernel's contribution.
