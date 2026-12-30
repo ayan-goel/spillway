@@ -263,3 +263,9 @@ Run `python3 -m unittest tests.test_replications` to recheck every scheduled pai
 ### Swap precision
 
 The first overlap pilot recorded 0.0025 MiB of growth. The launch check read the rounded CLI value of 3,569.06 MiB while the live guard read 3,569.0625 MiB from the kernel. The discrepancy is smaller than one 16 KiB page. The original sample remains unchanged. Subsequent host checks read the native byte counter at both cadences. This also avoids a rounding error near the 256 MiB cutoff.
+
+### Broader Metal placement screen
+
+Run `sh bench/build_partial.sh --serial` to build the four- and twelve-layer drivers using the same serial shader preparation as the output-only driver. The unflagged script retains the upstream startup path. The selected builds occupy the same local binary paths, so finish any active series before switching. The frozen CPU study and native binary are unaffected.
+
+Use the fixed 64-position code input with llama.cpp first and 384 slots on the native side, as in the output-only pilot. Each reference keeps all routed expert matrices CPU-mapped. The GPU layer counts include the vocabulary head. First check four layers, then twelve only after a valid pair. A mismatched greedy prediction excludes a speed ratio. Require stable paging for two minutes before each process, preserve the 16 GB budget and pause the batch if cumulative growth reaches 128 MiB.

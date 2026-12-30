@@ -345,3 +345,7 @@ All four matched replays favored independent dispatch, by 2.69–4.75%. Median i
 ## 2026-12-30 · Interactive overlap validation
 
 The release CLI with prefetch, Metal output and overlap reproduced all 384 expected tokens, including the repeated first answer after resetting the conversation. Peak RSS was 2.42 GB at warning pressure with zero swap growth.
+
+## 2026-12-30 · Broader Metal controls
+
+Extended serial shader preparation to the four- and twelve-layer reference builds without changing the upstream library. Checked all four short and long executables for the startup helper and verified that unknown build options fail. Queued the short code screen with the same frozen native binary and reference-first order as the output-only pilot.
