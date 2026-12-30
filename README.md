@@ -46,6 +46,7 @@ The CPU handles the hybrid recurrent and attention layers and the routed experts
 
 | Experiment | Observed result |
 | --- | --- |
+| [35B llama.cpp Metal placement screen](docs/benchmarks.md#what-the-placement-screen-establishes) | 6.68 vs 2.84 tokens/s for the 12-layer pair at warning pressure with zero swap growth. At 24 layers, llama.cpp reached 3.30 but changed two predictions. The 41-layer attempt hit the swap stop. |
 | [35B with both output layers on Metal](docs/benchmarks.md#matched-metal-output-on-code) | 7.21 vs 2.55 tokens/s on code. One reference-first pair at warning pressure, zero swap growth. |
 | [35B code replay under a 16 GB budget](docs/benchmarks.md#first-completed-comparison-under-the-16-gb-budget) | 6.73 vs 2.94 tokens/s for eight-thread llama.cpp CPU. Peak RSS 2.44 vs 5.94 GB. One pair at warning pressure, zero swap growth. |
 | [35B two-turn generation](docs/long.md#matched-two-turn-generation) | 2.18× vs eight-thread llama.cpp CPU after correcting attention rounding. All 256 tokens matched. Warning pressure, zero swap growth. |

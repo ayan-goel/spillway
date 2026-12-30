@@ -114,3 +114,19 @@ class LongTests(TestCase):
                     log.replace("output layer", "unknown")):
             with self.assertRaises(ValueError):
                 placement(bad, 41)
+
+    def test_b13791_full_offload_summary_needs_all_individual_assignments(self):
+        import json
+        from pathlib import Path
+        data = json.loads(Path("docs/results/metal-41-swap-stop.json").read_text())
+        log = "\n".join(data["placement_log"])
+        self.assertAlmostEqual(placement(log, 41), 1910.26)
+        self.assertTrue(data["cleanup"]["reaped"])
+        self.assertFalse(data["paired"])
+        self.assertNotIn("rates", data)
+        for bad in (log.replace("device MTL0", "device CPU", 1),
+                    log.replace("layer   0 assigned", "layer   1 assigned"),
+                    log.replace("39 repeating", "38 repeating"),
+                    log.replace("41/41", "40/41")):
+            with self.assertRaises(ValueError):
+                placement(bad, 41)

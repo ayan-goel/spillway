@@ -297,3 +297,13 @@ With the same 64 inputs, this llama.cpp configuration changed the winning token 
 | 31 | 725 / 369 | 0.02059 | 369 / 725 | 0.04170 |
 
 The vocabulary score checksums differed from the first position. Both placements repeated their original top choices at all 31 positions, including the two changes. This isolates the change to reference placement without identifying a particular kernel. Keep the exact-choice gate. The final screen uses 41 dense layers with routed expert matrices still on CPU and checks every reference choice before launching a paired native run.
+
+#### Maximum dense offload stopped on swap
+
+The [41-layer capture](results/metal-41-swap-stop.json) reached warning pressure and the first sample over the 256 MiB swap limit recorded 256.875 MiB of system growth. llama.cpp exited on SIGTERM within 31 ms without escalation. Process peak RSS was 2.77 GB and the peak system estimate was 13.86 GB. No timing sequence was returned. Spillway did not launch for this attempt, and there is no score for this placement.
+
+The reference mapped 1,910.26 MiB on Metal while keeping routed weights on CPU. The loader assigned IDs 0 through 40 to MTL0 and reported 41/41 offloaded, but its summary said 39 repeating layers. The [b13791 reporting code](https://github.com/ggml-org/llama.cpp/blob/fb89eb95f8936e56d5ca22241a37f5cb1075dadb/src/llama-model.cpp#L2183-L2196) clamps 41 to 40 and then subtracts one for the head. The [actual assignment loop](https://github.com/ggml-org/llama.cpp/blob/fb89eb95f8936e56d5ca22241a37f5cb1075dadb/src/llama-model.cpp#L1974-L1999) includes all 40 repeating layers and the output. The validator accepts this specific reporting discrepancy only with complete ordered assignment evidence. The swap stop still excludes the run.
+
+#### What the placement screen establishes
+
+For this code trace the fastest completed Metal reference with exactly matching choices used 12 GPU layers at 2.84 tokens/s. The 24-layer configuration ran at 3.30 tokens/s but changed two choices relative to the CPU reference. The maximum offload has no valid timing. The 2.49× median in the balanced study applies to eight-thread llama.cpp CPU. The Metal pilots do not establish a general speedup over every llama.cpp configuration.

@@ -34,7 +34,13 @@ def placement(log, layers):
     if not layers:
         return 0
     repeats = re.findall(r"offloading (\d+) repeating layers to GPU", log)
-    if "offloading output layer to GPU" not in log or repeats != [str(layers-1)]:
+    assigned = [int(i) for i in re.findall(r"layer\s+(\d+) assigned to device (?:MTL|Metal)\d+", log)]
+    if assigned and assigned != list(range(41-layers, 41)):
+        raise ValueError("Unexpected Metal layer assignments")
+    # b13791 clamps the count to 40 before subtracting the output head in
+    # its summary. Accept that off-by-one only with all 41 assignment lines.
+    full = layers == 41 and repeats == ["39"] and assigned == list(range(41))
+    if "offloading output layer to GPU" not in log or (repeats != [str(layers-1)] and not full):
         raise ValueError("Inconsistent output or repeating layer placement")
     sizes = re.findall(r"(?:MTL\d+|Metal\d*)(?:_Mapped)?\s+model buffer size\s*=\s*([0-9.]+) MiB", log)
     total = sum(map(float, sizes))

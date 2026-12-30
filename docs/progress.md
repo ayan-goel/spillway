@@ -361,3 +361,7 @@ The standalone 24-layer reference measured 3.30 tokens/s at warning pressure wit
 ## 2026-12-30 · Reproduced the Metal ranking change
 
 Two independent llama.cpp processes reproduced the different choices at steps 4 and 31 on identical inputs. At step 31 they ranked the same two leading candidates in opposite order. Both encountered warning pressure with no swap growth. The 24-layer rate remains standalone. Queued the largest dense offload placement under the same limits.
+
+## 2026-12-30 · Maximum dense placement and shutdown
+
+The 41-layer attempt stopped at 256.875 MiB of new swap during warning pressure, below the byte-limit stop. Verified exit and retained only placement and resource evidence. Rechecked all five Metal placements against the individual assignment logs after identifying the b13791 summary discrepancy. Ended the placement screen without rerunning the maximum configuration under pressure.
