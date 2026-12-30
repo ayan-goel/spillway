@@ -136,3 +136,18 @@ All 64 choices agreed. The screen and the fresh pair recorded normal pressure an
 ### Reverse launch order
 
 The [reference-first code pair](results/pairs/code-3156-reference.json) reached 10.87 tokens/s in Spillway and 6.78 in llama.cpp (1.60×). Both matched all 64 choices again. Peak RSS was 7.63 and 11.56 GB, respectively. Both processes ran at normal pressure with zero swap. The two launch orders each ran once. See the [separate conversation pairs](long.md#two-turns-with-3156-slots) for independent generation.
+
+## Overlap the shared expert with demand reads
+
+The shared expert and all eight selected experts read the same post-attention activation. The shared projection can run concurrently with the cache lookup, reads and routed computation. The decoder still adds its output last. In the new schedule the `shared` timer measures only that addition. Compare the full expert block by summing the nonoverlapping `reads`, `experts`, `overlap` and `shared` intervals. The diagnostic prints this as `expert_block_ms`.
+
+The [four pairs](results/shared-3156.json) compare the previous overlap implementation at `88b5781` with the concurrent shared projection. Both used 3,156 direct slots, the same Metal head and the same six-worker attention projections. Each prompt ran once per launch order. No system cache was cleared. All eight processes matched the reference routes and choices. Demand and prefetch counts matched at every position in each pair.
+
+| Trace | First | Control steps/s | Concurrent steps/s | Expert block ms, control / concurrent | Attention ms, control / concurrent |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Code | Control | 8.70 | 11.88 | 67.11 / 52.46 | 34.04 / 19.02 |
+| Prose | Concurrent | 12.64 | 12.69 | 49.35 / 45.20 | 17.16 / 20.65 |
+| Code | Concurrent | 11.40 | 11.93 | 55.31 / 53.14 | 19.74 / 17.64 |
+| Prose | Control | 11.58 | 13.21 | 50.29 / 46.01 | 22.98 / 17.31 |
+
+All runs recorded normal pressure, zero swap growth, peak RSS below 7.70 GB and peak host use below 14.32 GB. Expert time fell in every pair, by 2.17–4.28 ms in the last three. In the first pair even the unchanged attention code took 15 ms longer in the control. That run is included, but attributing its entire speed difference to scheduling would overstate the effect. These are fixed-input model steps before greedy selection. The earlier chat measurements predate this change.

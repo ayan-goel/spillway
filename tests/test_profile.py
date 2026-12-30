@@ -61,3 +61,11 @@ class ProfileTests(unittest.TestCase):
             altered = [dict(rows[0], **{field: None}), rows[1]]
             with self.assertRaises(ValueError):
                 check_pair(rows, altered)
+
+    def test_expert_interval_includes_shared_work_on_either_schedule(self):
+        from bench.profile import expert_block_ms
+        phases = {"reads": 0, "experts": 0, "overlap": 45, "shared": 0.1, "route": 2}
+        stages = {name: {"mean_ms": value} for name, value in phases.items()}
+        self.assertAlmostEqual(expert_block_ms(stages), 45.1)
+        phases.update(reads=40, experts=10, shared=3, overlap=0)
+        self.assertEqual(expert_block_ms({k: {"mean_ms": v} for k,v in phases.items()}), 53)

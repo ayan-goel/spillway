@@ -32,6 +32,12 @@ def report(rows, prefix):
     return {k: {"mean_ms": v / (len(suffix)*1e6), "pct": v*100/elapsed} for k, v in totals.items()}
 
 
+def expert_block_ms(stages):
+    # The shared projection runs inside the overlap interval in newer
+    # builds. Include its final addition once in either schedule.
+    return sum(stages[k]["mean_ms"] for k in ("reads", "experts", "overlap", "shared") if k in stages)
+
+
 def check_retention(trace, rows, slots, backend):
     # Early reads use four staging buffers. Only demand reservations can
     # change residency, so the same LRU oracle applies to the remaining slots.
@@ -77,8 +83,8 @@ def profile(label, backend="hybrid", ready=Host.read, *, slots=384,
     suffix = rows[prefix:]
     result = {"tokens_per_sec": len(suffix)*1e9/sum(row["ns"] for row in suffix),
               "misses": sum(row["misses"] for row in suffix), "reads_ms": summary["reads"]["mean_ms"]}
-    # Report the same interval for both schedules. Overlap has no separable
-    # read wait after the dependency moves into each individual worker.
+    # Keep the earlier routed counter for tools that read legacy profiles.
+    result["expert_block_ms"] = expert_block_ms(summary)
     result["routed_ms"] = sum(summary[k]["mean_ms"] for k in ("reads", "experts", "overlap") if k in summary)
     if backend in {"overlap", "mapped", "pages"}:
         del result["reads_ms"]

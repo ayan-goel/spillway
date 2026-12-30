@@ -8,7 +8,7 @@ from bench.long import metrics, placement, turn_commands
 from bench.conditions import summary
 from bench.memory import verify
 from bench.pairs import commands, score
-from bench.profile import check_retention, report
+from bench.profile import check_retention, expert_block_ms, report
 
 ROOT = Path("docs/results")
 
@@ -109,3 +109,33 @@ class LargePoolTests(unittest.TestCase):
             for key, value in {**rates, **summary(data["memory"])}.items():
                 self.assertEqual(data[key], value)
             self.assertEqual(data["swap_growth_mib"], 0)
+
+    def test_concurrent_shared_expert_preserves_work_in_both_orders(self):
+        data = load("shared-3156.json")
+        self.assertEqual([(p["label"], p["first"]) for p in data],
+                         [("code","control"), ("prose","shared"), ("code","shared"), ("prose","control")])
+        for pair in data:
+            label = pair["label"]
+            trace = load(f"routes/{label}.json")
+            prefix = sum(t["prompt"] for t in trace)
+            path, = (ROOT/"repeats").glob(f"0-{label}-*.pair.json")
+            cpu = json.loads(path.read_text())["samples"]["reference"]
+            runs = pair["runs"]
+            for run in runs.values():
+                self.check_conditions(run["memory"], run["host"])
+                self.assertEqual(run["slots"], 3156)
+                rows = run["steps"]
+                self.assertEqual([r["next"] for r in rows], [r["next"] for r in cpu])
+                check_retention(trace, rows, 3156, "overlap")
+                self.assertEqual(report(rows, prefix), run["stages"])
+                self.assertEqual(run["metrics"]["steps_per_sec"],
+                                 (64-prefix)*1e9 / sum(r["ns"] for r in rows[prefix:]))
+            for field in ("issued", "useful", "misses"):
+                self.assertEqual([s[field] for s in runs["shared"]["steps"]],
+                                 [s[field] for s in runs["control"]["steps"]])
+            # In the new schedule only the final addition remains in the
+            # shared interval. Compare the entire block across both schedules.
+            self.assertLess(expert_block_ms(runs["shared"]["stages"]),
+                            expert_block_ms(runs["control"]["stages"]))
+            self.assertEqual(pair["ratio"], runs["shared"]["metrics"]["steps_per_sec"] /
+                             runs["control"]["metrics"]["steps_per_sec"])

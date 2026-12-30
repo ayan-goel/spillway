@@ -59,8 +59,23 @@ Vec Qwen35::experts(unsigned layer, const std::string& p, const Vec& x, StageClo
         for (auto& v : out) v *= scale;
         results[i] = std::move(out);
     };
+    Vec shared;
+    auto compute_shared = [&] {
+        auto gate = project(p+"ffn_gate_shexp.weight", x, 512);
+        auto up = project(p+"ffn_up_shexp.weight", x, 512);
+        for (unsigned i = 0; i < 512; ++i) gate[i] = silu(gate[i]) * up[i];
+        shared = project(p+"ffn_down_shexp.weight", gate, 2048);
+        auto control = weights(p+"ffn_gate_inp_shexp.weight", 2048);
+        float scale = 1.0f/(1.0f+std::exp(-dot_f32(x.data(), control.data(), 2048)));
+        for (unsigned j = 0; j < 2048; ++j) shared[j] *= scale;
+    };
     if (schedule_ == Schedule::overlap) {
-        cache_.acquire(layer, ids, compute);
+        // The shared projection uses the same immutable input. Compute it
+        // during demand I/O and add it last to preserve reduction order.
+        parallel_eight(2, [&](unsigned branch) {
+            if (branch == 0) cache_.acquire(layer, ids, compute);
+            else compute_shared();
+        });
     } else {
         auto slots = cache_.acquire(layer, ids);
         clock.mark(Stage::reads);
@@ -75,13 +90,7 @@ Vec Qwen35::experts(unsigned layer, const std::string& p, const Vec& x, StageClo
     // A worker can compute while another reads. Charging both to separate
     // wall-clock intervals would overstate the work exposed to the user.
     clock.mark(schedule_ == Schedule::overlap ? Stage::overlap : Stage::experts);
-    auto gate = project(p+"ffn_gate_shexp.weight", x, 512);
-    auto up = project(p+"ffn_up_shexp.weight", x, 512);
-    for (unsigned i = 0; i < 512; ++i) gate[i] = silu(gate[i]) * up[i];
-    auto shared = project(p+"ffn_down_shexp.weight", gate, 2048);
-    auto control = weights(p+"ffn_gate_inp_shexp.weight", 2048);
-    float scale = 1.0f/(1.0f+std::exp(-dot_f32(x.data(), control.data(), 2048)));
-    for (unsigned j = 0; j < 2048; ++j) shared[j] *= scale;
+    if (schedule_ != Schedule::overlap) compute_shared();
     for (unsigned j = 0; j < 2048; ++j) result[j] += shared[j];
     clock.mark(Stage::shared);
     return result;

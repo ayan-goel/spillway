@@ -157,3 +157,7 @@ A layer previously waited for all reads before starting any expert. Give each sp
 The first expansion target is 3,157 slots, or 6,000,017,408 bytes of expert payload including four prediction buffers. The code trace predicts 2,699 suffix misses at this size, down from 9,330 at 384 slots. The Mac already used about 13 GB in wired, anonymous and compressed pages at preflight. A 6 GB private allocation would exceed the 15.5 GB stop unless macOS first freed substantial memory.
 
 Test two approaches separately. Scale private slots within actual headroom, then try read-only mappings of the original expert projections. A window maps a page-aligned range, exposes only validated tensor bytes and unmaps the previous range before reuse. A projection-specific read hint requests the pages without locking them. Clean pages can be reclaimed, so a slot hit can still incur storage latency. Measure end-to-end behavior before drawing conclusions from logical reuse.
+
+## 2026-12-30 · Include the shared projection in overlap mode
+
+Run the read-only shared branch beside the routed expert group when `--overlap` is enabled. Both branches join before the output is reduced, including on errors. Keeping separate vectors and applying the shared contribution last preserves the original floating-point addition order. The [four matched profiles](tuning.md#overlap-the-shared-expert-with-demand-reads) showed shorter combined expert time in both launch orders for both prompts. Keep the existing sequential schedule available for comparison.

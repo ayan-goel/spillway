@@ -429,3 +429,7 @@ The 41-layer llama.cpp configuration completed with normal pressure and zero swa
 ## 2026-12-30 · Independent generation with 3,156 slots
 
 Reproduced all 512 CPU tokens on the original two-turn prompts. Spillway reached 10.89 tokens/s on arithmetic and 15.04 on the story. The arithmetic pair saw warning pressure in Spillway, and all other processes were normal. No process grew swap. The reverse code replay reached 10.87 versus 6.78 tokens/s with identical predictions. [Conversation measurements](long.md#two-turns-with-3156-slots)
+
+## 2026-12-30 · Shared expert scheduling
+
+Moved the shared expert into the read and compute interval for overlap mode. The combined expert stage was shorter in all four comparisons. The unchanged attention stage varied enough to confound the largest overall difference. Rebuilt the standalone chat and diagnostic executables. [Results and measurement boundary](tuning.md#overlap-the-shared-expert-with-demand-reads)
