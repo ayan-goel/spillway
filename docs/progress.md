@@ -413,3 +413,7 @@ The 768-slot comparison completed both traces with zero swap growth at warning p
 ## 2026-12-30 · Whole-page reader
 
 The isolated [page replay](tuning.md#read-whole-pages-into-aligned-expert-buffers) saved 3.50–5.75 ms per suffix step. Added an opt-in page-aligned diagnostic with separate payload and allocation accounting. Verified unaligned starts, EOF, short buffers, cache reuse, eviction and in-flight promotion. The checkpoint fixture matched direct and mapped reads at warning pressure with zero swap growth and 106 MB peak RSS.
+
+## 2026-12-30 · Page-aligned capacity check
+
+Excluded the 768-slot attempt after the swap stop and confirmed process exit. Reduced both modes to 384 slots for the next comparison and required ten minutes without new swapouts before beginning it. The page-aligned buffers use 714 MiB at that capacity.
