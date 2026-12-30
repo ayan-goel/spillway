@@ -286,3 +286,14 @@ The reference rate rose from the earlier 2.55 tokens/s output-only pilot. Run-to
 The [24-layer reference](results/code-metal-24-reference.json) confirmed a 1,265.83 MiB Metal mapping, with the output and 23 repeating layers offloaded. Pressure was at warning level and swap increased by 34.25 MiB during the process. Peak RSS was 4.98 GB. The reference alone measured 3.30 tokens/s on the 49-step code suffix. System swap continued rising after exit, so the batch paused before launching Spillway. **No paired speed ratio** is available.
 
 With the same 64 inputs, this llama.cpp configuration changed the winning token relative to llama.cpp CPU at one-based steps 4 and 31. The latter falls inside the timed suffix. Keep this reference observation visible when discussing the fastest tested placement, even though it fails the exact-choice comparison. Run `sh bench/build_placement_check.sh` and `python3 -m bench.placement_check` to inspect the two leading scores through step 31 under each placement, using the same 128-position context, eight CPU threads and warmup as the short drivers.
+
+#### Reproducing the 24-layer split
+
+[Independent CPU and 24-layer Metal diagnostics](results/code-placement-scores.json) passed the same 31 input IDs to the same b13791 library. Both used a 128-position context, one warmup and a reset. Neither process loaded Spillway's engine. Both encountered warning pressure and recorded zero swap growth. Peak RSS was 6.43 GB for CPU and 4.99 GB for Metal.
+
+| Input step | CPU winner / runner-up | CPU margin | Metal winner / runner-up | Metal margin |
+| ---: | --- | ---: | --- | ---: |
+| 4 | 421 / 1510 | 0.07953 | 6725 / 421 | 0.00677 |
+| 31 | 725 / 369 | 0.02059 | 369 / 725 | 0.04170 |
+
+The vocabulary score checksums differed from the first position. Both placements repeated their original top choices at all 31 positions, including the two changes. This isolates the change to reference placement without identifying a particular kernel. Keep the exact-choice gate. The final screen uses 41 dense layers with routed expert matrices still on CPU and checks every reference choice before launching a paired native run.

@@ -32,3 +32,22 @@ class PlacementTests(unittest.TestCase):
         diff = [i for i,(a,b) in enumerate(zip(cpu,r["samples"],strict=True),1) if a["next"] != b["next"]]
         self.assertEqual(diff, [4,31])
         self.assertEqual(diff, r["different_choices"])
+
+    def test_independent_reference_diagnostic_reproduces_split(self):
+        import json
+        from pathlib import Path
+        from bench.archive_pair import verify_readings
+        from bench.conditions import summary
+        from bench.memory import verify
+        root = Path("docs/results")
+        evidence = json.loads((root/"code-placement-scores.json").read_text())
+        cpu = json.loads((root/"pairs/code-cpu-warning.json").read_text())["samples"]["reference"]
+        gpu = json.loads((root/"code-metal-24-reference.json").read_text())["samples"]
+        for name in ("0", "24"):
+            verify(evidence["memory"][name])
+            records = evidence["host"][name]
+            verify_readings(records, evidence["host"]["0"][0]["swap"])
+            self.assertEqual(records[0]["args"][2:], [f"s{r['token']}" for r in cpu[:31]])
+        self.assertEqual(summary(evidence["memory"]), {"pressure": "warning", "swap_growth_mib": 0})
+        self.assertEqual(compare_scores(evidence["scores"]["0"], evidence["scores"]["24"],
+                         [r["next"] for r in cpu[:31]], [r["next"] for r in gpu[:31]]), [4, 31])

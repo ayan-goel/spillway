@@ -357,3 +357,7 @@ Spillway measured 2.47× and 2.36× the reference speed on the code trace with 4
 ## 2026-12-30 · 24-layer reference differs from CPU
 
 The standalone 24-layer reference measured 3.30 tokens/s at warning pressure with 34.25 MiB of swap growth. The cumulative swap check paused the batch before the native half. Two of its choices differed from the historical CPU reference on identical inputs, so held the 41-layer case and prepared an isolated comparison of llama.cpp scores through both positions.
+
+## 2026-12-30 · Reproduced the Metal ranking change
+
+Two independent llama.cpp processes reproduced the different choices at steps 4 and 31 on identical inputs. At step 31 they ranked the same two leading candidates in opposite order. Both encountered warning pressure with no swap growth. The 24-layer rate remains standalone. Queued the largest dense offload placement under the same limits.
