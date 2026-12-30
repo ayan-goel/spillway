@@ -313,3 +313,7 @@ The first scheduled synthetic pair matched all predictions at 6.11 versus 3.95 t
 ## 2026-12-29 · Interrupted code replication
 
 The reference exited normally but the final two background CPU readings were 337% and 302% of one core. The guard excluded the attempt before Spillway launched. Peak reference RSS was 5.86 GB at warning pressure with zero swap growth. The retry begins both processes from scratch. The two-minute stability check tracks swapouts independently of transient CPU changes. The original CPU, power, memory, workload and swap checks still apply before and during each capture.
+
+## 2026-12-29 · Three verified replications
+
+Verified the scheduled code and prose pairs at warning pressure with zero swap growth. All 192 predictions across the first three completed pairs matched. The math reference stopped on swap growth. Kept the previous results and scheduled the whole math pair again after a longer period of stable paging. This series is incomplete.

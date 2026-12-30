@@ -235,3 +235,14 @@ In the [Spillway-first attempt](results/pairs-head-swap-stop.json), both process
 The [input manifest](results/repeats/inputs.json) pins both driver binaries, all four input traces, the memory budget and permitted pressure levels. The [first synthetic pair](results/repeats/0-synthetic-native.pair.json) ran Spillway first at 6.11 tokens/s (2.43 GB peak RSS), followed by eight-thread llama.cpp CPU at 3.95 tokens/s (6.36 GB peak RSS). All 64 predictions matched. Both processes encountered warning pressure. Swap growth was 0 MiB in Spillway and 186.69 MiB during the reference. The single 1.54× ratio has no reverse-order counterpart yet.
 
 The 256 MiB in-run stop remained active. A separate precaution paused the batch between pairs after 128 MiB of cumulative growth. Before continuing, require two minutes without an increase in the system swapout counter, with background CPU below 150% and the host estimate below 13.3 GB. A run can remain at warning pressure during that interval. Use `python3 -m unittest tests.test_replications` to verify the published prefix of the schedule.
+
+#### First-round code and prose observations
+
+The next two completed pairs had warning pressure and zero swap growth. Each matched all 64 choices on the frozen trace. Rates use only the generated suffix. The two rows have different workloads and launch orders, so neither isolates the effect of order.
+
+| Trace | First process | Timed steps | Spillway tokens/s | llama.cpp CPU tokens/s | Ratio | Peak RSS in GB, Spillway / reference |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [Code](results/repeats/0-code-reference.pair.json) | llama.cpp | 49 | 6.56 | 2.56 | 2.57× | 2.44 / 5.77 |
+| [Prose](results/repeats/0-prose-native.pair.json) | Spillway | 48 | 6.60 | 2.43 | 2.72× | 2.43 / 5.54 |
+
+The next math reference started at warning pressure and reached 5.95 GB peak RSS. The runner stopped it at the first observed swap increase above 256 MiB (289.19 MiB relative to the pair start). Its exit was confirmed in 42 ms. No math score was accepted. The next batch requires ten minutes without new system swapouts before the first attempt.
