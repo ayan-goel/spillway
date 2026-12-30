@@ -259,3 +259,7 @@ The [manifest](results/repeats/inputs.json) pins the two short drivers and four 
 Two additional attempts stopped before producing a valid pair. The first code reference hit the background CPU stop, and the first math reference triggered the 256 MiB swap stop at 289.19 MiB of observed growth. We repeated both pairs from scratch in the same order. After the first synthetic pair, the runner paused between batches after 128 MiB of cumulative swap growth and required two minutes without new swapouts before each pair. After the interrupted math attempt, it required ten minutes without new swapouts before resuming.
 
 Run `python3 -m unittest tests.test_replications` to recheck every scheduled pair, trace hash, launch contract, host and memory record, prediction and reported ratio from the committed evidence without loading the model.
+
+### Swap precision
+
+The first overlap pilot recorded 0.0025 MiB of growth. The launch check read the rounded CLI value of 3,569.06 MiB while the live guard read 3,569.0625 MiB from the kernel. The discrepancy is smaller than one 16 KiB page. The original sample remains unchanged. Subsequent host checks read the native byte counter at both cadences. This also avoids a rounding error near the 256 MiB cutoff.

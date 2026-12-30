@@ -333,3 +333,7 @@ The [384-slot code profile](results/profile-code-hybrid-384.json) measured 85.65
 ## 2026-12-30 · Experimental overlap in the profiler
 
 Connected the independent slot callbacks to the routed expert calculation in the diagnostic tool. The control and candidate share the same runtime, quantization and output head. A paired test rejects changes in expert order, predictions, cache misses or speculative reads. The cache, stage and pairing tests passed. Queued both schedules in both orders after stable paging.
+
+## 2026-12-30 · First overlap pilot
+
+Code measured 6.49 model steps/s with the barrier and 6.66 with per-expert dispatch (+2.7%) at normal pressure. The recorded 0.0025 MiB swap delta matches a difference in measurement precision. Replaced the rounded launch reading with native bytes and tested the exact swap threshold. Excluded the first prose attempt after consecutive background CPU readings above 300%. The default remains unchanged.

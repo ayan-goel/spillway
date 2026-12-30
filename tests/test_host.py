@@ -1,7 +1,7 @@
 import unittest
 from dataclasses import replace
 
-from bench.host import Host, call_active, swap_mib, workload
+from bench.host import Host, call_active, workload
 
 
 class HostTests(unittest.TestCase):
@@ -21,12 +21,6 @@ class HostTests(unittest.TestCase):
 
     def test_swap_growth(self):
         self.assertTrue(replace(self.ready, swap=400).blocker(self.ready.swap))
-
-    def test_swap_units(self):
-        self.assertEqual(swap_mib("total = 4G  used = 1.25G  free = 2.75G"), 1280)
-        self.assertEqual(swap_mib("used = 192.00M"), 192)
-        with self.assertRaises(ValueError):
-            swap_mib("unavailable")
 
     def test_call_indicators(self):
         self.assertTrue(call_active("pid 7(coreaudiod): AppleHDAEngineInput"))
@@ -60,3 +54,21 @@ class HostTests(unittest.TestCase):
         for change in (dict(ac=False), dict(call=True), dict(busy=True),
                        dict(swap=384), dict(pressure=4), dict(pressure=8)):
             self.assertTrue(replace(warning, **change).blocker(warning.swap))
+
+    def test_preflight_uses_same_precision_as_live_sampling(self):
+        from unittest.mock import patch
+        from bench.conditions import Conditions
+
+        def output(*args):
+            return {"ps": "101 30.0 worker", "pmset": "'AC Power'"}[args[0]]
+
+        with patch("bench.host.output", side_effect=output), \
+             patch("bench.darwin.conditions", return_value=(True, 1, 3569.0625)):
+            host = Host.read()
+        self.assertEqual(host.swap, 3569.0625)
+        c = Conditions()
+        c.observe(host.ac, host.pressure, host.swap)
+        c.observe(True, 1, 3569.0625)
+        self.assertEqual(c.swap_growth_mib, 0)
+        with self.assertRaisesRegex(RuntimeError, "swap grew"):
+            c.observe(True, 1, 3825.0625)

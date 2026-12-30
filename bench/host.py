@@ -5,18 +5,12 @@ import re
 import shutil
 import subprocess
 
+from . import darwin
 from .conditions import ALLOWED, SWAP_STOP_MIB
 
 
 def output(*args):
     return subprocess.check_output(args, text=True)
-
-
-def swap_mib(report):
-    match = re.search(r"used\s*=\s*([\d.]+)([KMGT])\b", report)
-    if not match:
-        raise ValueError("Unrecognized vm.swapusage report")
-    return float(match[1]) * 1024 ** ("KMGT".index(match[2]) - 1)
 
 
 def call_active(assertions):
@@ -54,14 +48,17 @@ class Host:
         rows = output("ps", "-Aco", "pid=,%cpu=,comm=").splitlines()
         other = [r.split(maxsplit=1)[1] for r in rows if int(r.split()[0]) != exclude_pid]
         busy, cpu = workload("\n".join(other))
+        # The sysctl command rounds swap to two decimals. Use the same
+        # underlying byte counter as the live guard to avoid false growth.
+        ac, pressure, swap = darwin.conditions()
         return cls(
-            ac="'AC Power'" in output("pmset", "-g", "batt"),
-            pressure=int(output("sysctl", "-n", "kern.memorystatus_vm_pressure_level")),
+            ac=ac and "'AC Power'" in output("pmset", "-g", "batt"),
+            pressure=pressure,
             call=call_active(output("pmset", "-g", "assertions")),
             busy=busy,
             background_cpu_pct=cpu,
             free_gib=round(shutil.disk_usage(".").free / 2**30, 3),
-            swap=swap_mib(output("sysctl", "-n", "vm.swapusage")),
+            swap=swap,
         )
 
     @property
